@@ -149,6 +149,10 @@ html[data-app]:has([data-gnb][data-app-hidden]) {
 .page-frame [data-page-top][data-gap='tight'] {
   margin-bottom: 0.5rem;
 }
+/* 공통 탭 바(TabBar, data-gap="snug")는 바로 아래 내용과 이어져 한 단계 덜 좁힌다 */
+.page-frame [data-page-top][data-gap='snug'] {
+  margin-bottom: 1rem;
+}
 .page-frame [data-page-top] [data-page-top] {
   margin-bottom: 0;
 }

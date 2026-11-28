@@ -44,6 +44,8 @@ const TabBarList = ({ items, barClassName, size, barStyle, ariaLabel }: TabBarLi
      밀리므로, 모양은 그대로 두고 바 밖으로 나간 부분만 자른다(clip은 sticky를 깨지 않음). */
   <div
     data-page-top
+    // 탭 바는 바로 아래 내용(검색·목록)과 한 덩어리라 바 밑 여백을 16px 로 둔다 (globals.css data-gap)
+    data-gap="snug"
     className={cn('frame-bleed overflow-x-clip border-b border-neutral-300 bg-white', barClassName)}
     style={barStyle}
   >
