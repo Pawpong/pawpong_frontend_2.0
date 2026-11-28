@@ -13,7 +13,8 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
     <div className="flex min-h-dvh flex-col">
       <Gnb />
       <AppContentRightsNotice />
-      <main className="flex flex-1 flex-col">
+      {/* 내용이 짧아도 본문이 첫 화면(화면 높이 - 로고 바)을 채워 푸터는 항상 스크롤해야 보이게 한다 */}
+      <main className="flex min-h-[calc(100dvh-var(--header-h))] flex-1 flex-col">
         <PlaygroundPayments>{children}</PlaygroundPayments>
       </main>
       <SiteFooter />
