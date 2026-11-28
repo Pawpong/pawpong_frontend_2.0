@@ -14,7 +14,7 @@ type FilterButtonProps = Omit<
 
 /**
  * 목록 조건을 여는 필터 아이콘 버튼 — 커뮤니티 세부 조건·탐색 필터 공통.
- * 정사각 아이콘 버튼(40px)에 22px 진한 회색 아이콘(옆 검색창과 같은 회색 계열 — 갈색은 '고른 상태'에 쓴다), 걸린 개수는 아이콘 오른쪽 위 배지로 얹어 버튼 폭이 변하지 않는다.
+ * 정사각 아이콘 버튼(40px)에 22px 아이콘 — 옆 목록 개수 글자(TEXT.meta)와 같은 neutral-700, 걸린 개수는 아이콘 오른쪽 위 배지로 얹어 버튼 폭이 변하지 않는다.
  */
 const FilterButton = ({ label, count, ...props }: FilterButtonProps) => (
   <IconButton
@@ -23,7 +23,7 @@ const FilterButton = ({ label, count, ...props }: FilterButtonProps) => (
     aria-label={count > 0 ? `${label}, ${count}개 적용됨` : label}
     {...props}
   >
-    <FilterIcon className="size-5.5" />
+    <FilterIcon className="size-5.5 text-neutral-700" />
     {count > 0 && (
       <span
         aria-hidden

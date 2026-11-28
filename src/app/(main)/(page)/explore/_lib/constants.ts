@@ -5,9 +5,9 @@ import type { AdoptionSortType, AnimalCategory } from '@/shared/types'
 export type ExploreType = 'adoption' | 'breeder'
 export type ExploreStatus = 'all' | 'available' | 'reserved'
 
-// 목록 섹션 위아래 간격 — 세로 mo 20px(spacing/20)→tab+ 40px(spacing/40). 좌우는 페이지 틀이 정한다.
+// 목록 섹션 아래 간격 — mo 20px → tab+ 40px. 위는 '총 N명' 줄과의 줄 간격(gap-3)이 맡고, 좌우는 페이지 틀이 정한다.
 // (그리드/featured 레이아웃 클래스는 단일 소비자인 ExploreListingSection 로컬 상수로 이동)
-export const EXPLORE_SECTION_CONTAINER = 'pt-3.5 pb-5 tab:pb-10'
+export const EXPLORE_SECTION_CONTAINER = 'pb-5 tab:pb-10'
 
 // PC 는 왼쪽 필터 칸만큼 목록이 좁아져 공통 5열 대신 3열(1024) → 4열(1440)로 둔다
 export const EXPLORE_GRID = 'lap:grid-cols-3 pc:grid-cols-4'

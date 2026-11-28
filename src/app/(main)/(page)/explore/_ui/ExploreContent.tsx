@@ -21,7 +21,7 @@ import { useGnbHeight } from '@/shared/lib/useGnbHeight'
 import { AdoptionCardGrid } from '@/features/adoption'
 import type { AdoptionSortType } from '@/shared/types'
 import { BreederExploreContent } from './BreederExploreContent'
-import { ExploreMobileFilters, ExploreSideFilters } from './ExploreFilters'
+import { ExploreCategoryChips, ExploreFilterPanel, ExploreSideFilters } from './ExploreFilters'
 import {
   ALL_REGIONS,
   EXPLORE_GRID,
@@ -30,9 +30,9 @@ import {
   SORT_OPTIONS,
 } from '../_lib/constants'
 import type { ExploreType } from '../_lib/constants'
-import { adoptionExploreQuery } from '../_lib/exploreQueries'
+import { adoptionExploreQuery, useExploreTotal } from '../_lib/exploreQueries'
 import { countExploreFilters, hasNarrowedQuery, useExploreQuery } from '../_lib/useExploreQuery'
-import { flattenPages, getTotalItems } from '@/shared/lib/infiniteList'
+import { flattenPages } from '@/shared/lib/infiniteList'
 
 const SEARCH_PLACEHOLDER = {
   breeder: {
@@ -49,7 +49,8 @@ const ExploreContent = () => {
   const selectedType = query.type
   const gnbHeight = useGnbHeight()
   const narrowed = hasNarrowedQuery(query)
-  // 모바일 필터 펼침 — 버튼은 검색창 옆, 펼침 칸은 그 아래(ExploreMobileFilters)
+  const total = useExploreTotal(query)
+  // 모바일 필터 펼침 — 버튼은 '총 N명' 줄 오른쪽, 펼침 칸은 그 바로 아래(ExploreFilterPanel)
   const filterPanelId = useId()
   const [filterOpen, setFilterOpen] = useState(false)
 
@@ -119,27 +120,26 @@ const ExploreContent = () => {
           <ExploreSideFilters query={query} onChange={setQuery} />
 
           <div className="flex min-w-0 flex-col gap-3">
-            {/* 모바일 필터 아이콘 버튼은 둘레 여백이 있어 검색창과 8px 만 띄운다 */}
-            <div className="flex items-center gap-2 lap:gap-4">
-              {/* 탭을 바꾸거나 초기화로 검색어가 비면 입력칸도 비운다 */}
-              <SearchBar
-                size="lg"
-                key={`${query.type}-${query.keyword}`}
-                defaultValue={query.keyword}
-                placeholder={SEARCH_PLACEHOLDER[query.type]}
-                onSubmit={(keyword) => setQuery({ keyword })}
-              />
-              <div className="lap:hidden">
-                <FilterButton
-                  label="필터"
-                  count={countExploreFilters(query)}
-                  aria-expanded={filterOpen}
-                  aria-controls={filterPanelId}
-                  onClick={() => setFilterOpen((open) => !open)}
-                />
-              </div>
-              {/* 모바일 정렬은 필터 펼침 칸에 있다 */}
-              <div className="hidden lap:block">
+            {/* 탭을 바꾸거나 초기화로 검색어가 비면 입력칸도 비운다 */}
+            <SearchBar
+              size="lg"
+              key={`${query.type}-${query.keyword}`}
+              defaultValue={query.keyword}
+              placeholder={SEARCH_PLACEHOLDER[query.type]}
+              onSubmit={(keyword) => setQuery({ keyword })}
+            />
+            <ExploreCategoryChips query={query} onChange={setQuery} />
+
+            {/* 목록 머리 — 개수 · (PC) 정렬 · (모바일) 필터. 목록 밖에 둬서 0건이어도 필터를 풀 수 있다.
+                줄 높이는 32px. 개수·정렬·필터를 모두 아래쪽(카드 쪽)에 붙이고, 버튼은 아래로 넘쳐 가운데가 글자 가운데와 맞는다 */}
+            <div className="flex min-h-8 items-end justify-between gap-3">
+              <p className={TEXT.meta}>
+                {total !== undefined &&
+                  (query.type === 'breeder'
+                    ? `총 ${total.toLocaleString()}명의 브리더`
+                    : `총 ${total.toLocaleString()}개의 분양글`)}
+              </p>
+              <div className="-mb-1.5 hidden lap:block">
                 <Dropdown
                   appearance="bare"
                   ariaLabel="정렬"
@@ -148,14 +148,25 @@ const ExploreContent = () => {
                   onValueChange={(sort) => setQuery({ sort: sort as AdoptionSortType })}
                 />
               </div>
+              {/* 모바일 정렬은 필터 펼침 칸에 있다. 둘레 여백만큼 바깥으로 빼 아이콘 끝을 본문 끝에 맞춘다 */}
+              <div className="-mr-2 -mb-2.5 lap:hidden">
+                <FilterButton
+                  label="필터"
+                  count={countExploreFilters(query)}
+                  aria-expanded={filterOpen}
+                  aria-controls={filterPanelId}
+                  onClick={() => setFilterOpen((open) => !open)}
+                />
+              </div>
             </div>
-            <ExploreMobileFilters
-              query={query}
-              onChange={setQuery}
-              open={filterOpen}
-              panelId={filterPanelId}
-              onClose={() => setFilterOpen(false)}
-            />
+            {filterOpen && (
+              <ExploreFilterPanel
+                query={query}
+                onChange={setQuery}
+                panelId={filterPanelId}
+                onClose={() => setFilterOpen(false)}
+              />
+            )}
 
             {query.type === 'breeder' ? (
               <BreederExploreContent
@@ -184,9 +195,6 @@ const ExploreContent = () => {
                     }
                     emptyAction={emptyAction}
                   >
-                    <p className={TEXT.meta}>
-                      총 {getTotalItems(listData).toLocaleString()}개의 분양글
-                    </p>
                     <AdoptionCardGrid listings={listings} className={EXPLORE_GRID} />
                   </ListState>
                 </section>
