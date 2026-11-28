@@ -4,8 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { RetryButton, buttonVariants, PageShell, NavigationBar } from '@/shared/ui'
-import { cn } from '@/shared/lib/cn'
+import { RetryButton, buttonVariants, PageShell } from '@/shared/ui'
 import { transientQueryRecoveryOptions } from '@/shared/api'
 import { profileQueries } from '@/entities/profile'
 import { activityConfigOptions } from '@/entities/gamification'
@@ -15,7 +14,6 @@ import { PetResultLink } from '@/features/playground-pet'
 import { MyPetPostingList } from '@/widgets/my-pet-postings'
 import { toMyProfileCardProps } from '../_lib/toMyProfileCardProps'
 import { ProfileCard } from './ProfileCard'
-import { MyHomeActionMenu } from './MyHomeActionMenu'
 import { BreederIntroduction } from './BreederIntroduction'
 import { HomeTabs, TabsContent } from './HomeTabs'
 import { MyPostsTab } from './MyPostsTab'
@@ -26,7 +24,6 @@ import {
   MY_ACTIVITY_HREF,
   MY_HOME_SIDE_LINKS,
   BREEDER_MY_HOME_SIDE_LINKS,
-  MY_PHOTO_GRID,
   MY_HOME_TAB_PANEL,
   MY_HOME_LISTINGS_PANEL,
 } from '../_lib/constants'
@@ -65,7 +62,6 @@ const MyHomeContent = () => {
   if (!profileCardProps) {
     return (
       <div className="flex w-full flex-col">
-        <NavigationBar title="마이홈" className="page-shell" />
         {profileQuery.isPending ? (
           <HomeSkeleton />
         ) : (
@@ -92,21 +88,7 @@ const MyHomeContent = () => {
 
   return (
     <div className="flex w-full flex-col">
-      {/* 스크롤 시 GNB 아래 고정(sticky) — tab+만. PC는 사이드바가 프로필/현재 위치를 이미 보여줘
-          타이틀 바가 GNB의 '마이홈' 활성 표시와 겹쳐 위계가 흐트러지므로 숨긴다 */}
-      <div className="bg-white tab:hidden">
-        <NavigationBar
-          title="마이홈"
-          titleVariant="page"
-          titleClassName="px-10"
-          className="relative page-shell min-h-12"
-          right={
-            <div className="absolute top-1/2 right-4 -translate-y-1/2">
-              <MyHomeActionMenu isBreeder={isBreeder} />
-            </div>
-          }
-        />
-      </div>
+      {/* 모바일은 로고 바 바로 아래 프로필부터 — '마이홈' 제목 줄과 작성 메뉴(+)는 두지 않는다 */}
 
       <HomeTabs
         tabs={tabs}
@@ -114,11 +96,7 @@ const MyHomeContent = () => {
         onTabChange={setSelectedTab}
         sidebar={
           <>
-            <ProfileCard
-              {...profileCardProps}
-              layout="sidebar"
-              menu={<MyHomeActionMenu isBreeder={isBreeder} />}
-            />
+            <ProfileCard {...profileCardProps} layout="sidebar" />
             {isBreeder && <BreederIntroduction {...introProps} placement="profile" />}
           </>
         }
@@ -131,16 +109,14 @@ const MyHomeContent = () => {
           <TabsContent value="listings">
             <BreederIntroduction {...introProps} placement="tab" />
 
-            {/* 작성 진입점은 + 메뉴(모바일 상단 바·2단 프로필 카드)가 맡는다 */}
+            {/* 새 분양글 작성은 '분양 목록 n건' 제목 줄의 + 가 맡는다 (모든 화면 폭) */}
             <PageShell className={MY_HOME_LISTINGS_PANEL}>
               <MyPetPostingList
                 pageSize={HOME_LISTING_PAGE_SIZE}
                 showTotalCount
+                create={{ href: '/adoption/create', label: '새 분양글 등록' }}
                 emptyAction={
-                  <Link
-                    href="/adoption/create"
-                    className={cn(buttonVariants({ size: 'md' }), 'hidden tab:inline-flex')}
-                  >
+                  <Link href="/adoption/create" className={buttonVariants({ size: 'md' })}>
                     첫 분양글 작성하기
                   </Link>
                 }
@@ -149,12 +125,12 @@ const MyHomeContent = () => {
           </TabsContent>
         )}
 
-        {/* Figma 4145:721426 — 모바일·태블릿 3열, PC 4열의 정사각 미디어 그리드 */}
+        {/* 내가 쓴 글 — 입양자 공개 홈과 같은 1열 피드 카드 */}
         <TabsContent value="posts">
           {/* 작성한 글 / 댓글 단 글 / 좋아요한 글 / 저장한 글 칩 전환 — 내 글 조회는 profile 로드 후 활성화.
               분양 목록·AI 사진 탭과 같은 여백이라 제목 줄이 탭을 바꿔도 같은 자리에 온다 */}
           <PageShell className={MY_HOME_TAB_PANEL}>
-            <MyPostsTab enabled={!!myProfile} gridClassName={MY_PHOTO_GRID} />
+            <MyPostsTab enabled={!!myProfile} />
           </PageShell>
         </TabsContent>
 
