@@ -1,3 +1,4 @@
+import { ANIMAL_FACE_IMAGE } from '@/shared/config'
 import type { TabBarItem } from '@/shared/ui'
 import type { AdoptionSortType, AnimalCategory } from '@/shared/types'
 
@@ -28,18 +29,17 @@ export const SORT_OPTIONS: ReadonlyArray<{ value: AdoptionSortType; label: strin
   { value: 'latest', label: '최신순' },
 ]
 
-// 동물 종류 앞 얼굴 그림 — 커뮤니티 동물 목록과 같은 그림, '전체'는 탐색의 발바닥
+// 동물 종류 앞 얼굴 그림 — 커뮤니티 동물 목록과 같은 공통 그림, '전체'만 탐색의 발바닥
 export const CATEGORY_ICON: Record<AnimalCategory, string> = {
   all: '/images/category/cta-paw.svg',
-  cat: '/images/community/face-cat.png',
-  dog: '/images/community/face-dog.png',
-  lizard: '/images/community/face-lizard.png',
+  ...ANIMAL_FACE_IMAGE,
 }
 
 export const ALL_REGIONS = 'all'
 
 // 지역은 시·도 묶음으로 고른다 — 탐색 API 가 시·도 여러 개(province 배열)를 한 번에 받는다.
-// 이름은 지역 API(/districts)의 시·도 이름과 같아야 걸린다.
+// 이름은 지역 API(/districts)의 시·도 정식 이름 — '부산'·'전북특별자치도' 처럼 줄이거나 바뀐 이름으로
+// 저장된 브리더는 백엔드가 앞부분으로 맞춰 걸러 준다 (pawpong_backend#332).
 export const REGION_GROUPS = [
   { value: 'capital', label: '서울·경기·인천', provinces: ['서울특별시', '경기도', '인천광역시'] },
   {

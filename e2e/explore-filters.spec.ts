@@ -51,14 +51,18 @@ test('화면 안 검색창으로 검색하면 검색어가 URL 에 남고, 비�
 }) => {
   await page.goto('/explore?type=adoption', { waitUntil: 'domcontentloaded' })
 
-  const input = page.getByRole('textbox', { name: '검색해서 원하는 동물 찾기' })
-  await expect(async () => {
-    await input.fill('푸들')
-    await input.press('Enter')
-    await expect(page).toHaveURL(/keyword=%ED%91%B8%EB%93%A4/, { timeout: 1000 })
-  }).toPass()
+  // 하이드레이션 전에 Enter 를 누르면 브라우저 기본 제출로 type 이 빠진다 — 필터가 펼쳐지는지로 준비를 확인한다
+  await clickUntil(page.getByRole('button', { name: /^필터/ }), () =>
+    expect(page.getByRole('group', { name: '분양 상태' })).toBeVisible({ timeout: 1000 }),
+  )
 
-  await page.getByRole('textbox', { name: '검색해서 원하는 동물 찾기' }).fill('')
-  await page.getByRole('textbox', { name: '검색해서 원하는 동물 찾기' }).press('Enter')
+  const input = page.getByRole('textbox', { name: '검색해서 원하는 동물 찾기' })
+  await input.fill('푸들')
+  await input.press('Enter')
+  await expect(page).toHaveURL(/type=adoption/)
+  await expect(page).toHaveURL(/keyword=%ED%91%B8%EB%93%A4/)
+
+  await input.fill('')
+  await input.press('Enter')
   await expect(page).not.toHaveURL(/keyword=/)
 })

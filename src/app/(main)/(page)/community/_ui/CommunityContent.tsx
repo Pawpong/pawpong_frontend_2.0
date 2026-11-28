@@ -157,11 +157,9 @@ const CommunityContent = ({
       <div>
         <div className="grid min-w-0 grid-cols-1 lap:grid-cols-[13rem_minmax(0,1fr)] lap:items-start lap:gap-12">
           <aside className="sticky top-24 hidden lap:block" aria-label="커뮤니티 탐색">
-            <p aria-hidden className="mb-2 px-4 text-xs font-semibold text-neutral-700">
-              동물
-            </p>
             <SideNav
               label="동물별 이야기"
+              title="동물"
               items={PET_OPTIONS.map((option) => ({
                 key: option.value || 'all',
                 label: option.label,
@@ -172,12 +170,9 @@ const CommunityContent = ({
               }))}
             />
             {experienceEnabled && (
-              <>
-                <p aria-hidden className="mt-6 mb-2 px-4 text-xs font-semibold text-neutral-700">
-                  카테고리
-                </p>
+              <div className="mt-6">
                 <CommunityCategoryNav value={discovery} onChange={setDiscovery} />
-              </>
+              </div>
             )}
             <div className="mt-6 border-t border-neutral-100 pt-6">
               <Button onClick={writePost} width="full" size="lg">

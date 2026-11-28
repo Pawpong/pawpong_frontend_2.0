@@ -1,10 +1,11 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import {
   Button,
   Dropdown,
+  FilterButton,
   InfiniteScrollTrigger,
   ListState,
   ListingCardGridSkeleton,
@@ -30,7 +31,7 @@ import {
 } from '../_lib/constants'
 import type { ExploreType } from '../_lib/constants'
 import { adoptionExploreQuery } from '../_lib/exploreQueries'
-import { hasNarrowedQuery, useExploreQuery } from '../_lib/useExploreQuery'
+import { countExploreFilters, hasNarrowedQuery, useExploreQuery } from '../_lib/useExploreQuery'
 import { flattenPages, getTotalItems } from '@/shared/lib/infiniteList'
 
 const SEARCH_PLACEHOLDER = {
@@ -48,6 +49,9 @@ const ExploreContent = () => {
   const selectedType = query.type
   const gnbHeight = useGnbHeight()
   const narrowed = hasNarrowedQuery(query)
+  // 모바일 필터 펼침 — 버튼은 검색창 옆, 펼침 칸은 그 아래(ExploreMobileFilters)
+  const filterPanelId = useId()
+  const [filterOpen, setFilterOpen] = useState(false)
 
   // 입양 탐색 실데이터 — 카테고리는 petType, 필터는 sort/status 로 v2 API 조회 (서버 필터링)
   const {
@@ -124,6 +128,15 @@ const ExploreContent = () => {
                 placeholder={SEARCH_PLACEHOLDER[query.type]}
                 onSubmit={(keyword) => setQuery({ keyword })}
               />
+              <div className="lap:hidden">
+                <FilterButton
+                  label="필터"
+                  count={countExploreFilters(query)}
+                  aria-expanded={filterOpen}
+                  aria-controls={filterPanelId}
+                  onClick={() => setFilterOpen((open) => !open)}
+                />
+              </div>
               {/* 모바일 정렬은 필터 펼침 칸에 있다 */}
               <div className="hidden lap:block">
                 <Dropdown
@@ -135,7 +148,13 @@ const ExploreContent = () => {
                 />
               </div>
             </div>
-            <ExploreMobileFilters query={query} onChange={setQuery} />
+            <ExploreMobileFilters
+              query={query}
+              onChange={setQuery}
+              open={filterOpen}
+              panelId={filterPanelId}
+              onClose={() => setFilterOpen(false)}
+            />
 
             {query.type === 'breeder' ? (
               <BreederExploreContent

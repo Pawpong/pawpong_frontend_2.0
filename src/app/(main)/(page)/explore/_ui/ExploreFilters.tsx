@@ -1,12 +1,10 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
 import Image from 'next/image'
-import { ChevronDownIcon } from '@/shared/assets'
 import { cn } from '@/shared/lib/cn'
 import { ANIMAL_CATEGORIES, CATEGORY_LABEL } from '@/shared/types'
 import type { AnimalCategory } from '@/shared/types'
-import { Button, FilterTab, SideNav, Switch } from '@/shared/ui'
+import { Button, FilterTab, SideNav, SideNavTitle, Switch } from '@/shared/ui'
 import {
   ADOPTION_STATUS_OPTIONS,
   ALL_REGIONS,
@@ -15,7 +13,7 @@ import {
   SORT_OPTIONS,
 } from '../_lib/constants'
 import { useExploreTotal } from '../_lib/exploreQueries'
-import { countExploreFilters, type ExploreQuery } from '../_lib/useExploreQuery'
+import type { ExploreQuery } from '../_lib/useExploreQuery'
 
 interface ExploreFiltersProps {
   query: ExploreQuery
@@ -44,65 +42,58 @@ const AvailableSwitch = ({ query, onChange }: ExploreFiltersProps) => (
   </label>
 )
 
-const GroupTitle = ({ children }: { children: ReactNode }) => (
-  <p aria-hidden className="mb-2 px-4 text-xs font-semibold text-neutral-700">
-    {children}
-  </p>
-)
-
 /** PC 왼쪽 필터 — 커뮤니티 사이드바와 같은 목록(SideNav)으로 동물 종류·분양 상태·지역을 고른다 */
 export const ExploreSideFilters = ({ query, onChange }: ExploreFiltersProps) => {
   const isBreeder = query.type === 'breeder'
   return (
+    // 스크롤해도 상단바(--header-h) + 고정 탭 바(태블릿 이상 약 4.8rem) 아래에 머문다.
+    // 탭 바 높이(Tabs.tsx underline)가 바뀌면 이 값도 같이 바꾼다.
     <aside
       aria-label="탐색 조건"
       className="sticky top-[calc(var(--header-h)+5rem)] hidden flex-col gap-6 lap:flex"
     >
-      <div>
-        <GroupTitle>동물 종류</GroupTitle>
-        <SideNav
-          label="동물 종류"
-          items={ANIMAL_CATEGORIES.map((category) => ({
-            key: category,
-            label: CATEGORY_LABEL[category],
-            icon: <CategoryIcon category={category} className="size-7" />,
-            selected: query.category === category,
-            onSelect: () => onChange({ category }),
-          }))}
-        />
-      </div>
-      <div>
-        <GroupTitle>분양 상태</GroupTitle>
-        {isBreeder ? (
+      <SideNav
+        label="동물 종류"
+        title="동물 종류"
+        items={ANIMAL_CATEGORIES.map((category) => ({
+          key: category,
+          label: CATEGORY_LABEL[category],
+          icon: <CategoryIcon category={category} className="size-7" />,
+          selected: query.category === category,
+          onSelect: () => onChange({ category }),
+        }))}
+      />
+      {isBreeder ? (
+        <div>
+          <SideNavTitle>분양 상태</SideNavTitle>
           <div className="px-4">
             <AvailableSwitch query={query} onChange={onChange} />
           </div>
-        ) : (
-          <SideNav
-            label="분양 상태"
-            items={ADOPTION_STATUS_OPTIONS.map((option) => ({
-              key: option.value,
-              label: option.label,
-              selected: query.status === option.value,
-              onSelect: () => onChange({ status: option.value }),
-            }))}
-          />
-        )}
-      </div>
+        </div>
+      ) : (
+        <SideNav
+          label="분양 상태"
+          title="분양 상태"
+          items={ADOPTION_STATUS_OPTIONS.map((option) => ({
+            key: option.value,
+            label: option.label,
+            selected: query.status === option.value,
+            onSelect: () => onChange({ status: option.value }),
+          }))}
+        />
+      )}
       {/* 지역은 브리더 탐색만 거를 수 있다 (입양 목록 API 에 지역 조건이 없다) */}
       {isBreeder && (
-        <div>
-          <GroupTitle>지역</GroupTitle>
-          <SideNav
-            label="지역"
-            items={REGION_OPTIONS.map((option) => ({
-              key: option.value,
-              label: option.label,
-              selected: query.region === option.value,
-              onSelect: () => onChange({ region: option.value }),
-            }))}
-          />
-        </div>
+        <SideNav
+          label="지역"
+          title="지역"
+          items={REGION_OPTIONS.map((option) => ({
+            key: option.value,
+            label: option.label,
+            selected: query.region === option.value,
+            onSelect: () => onChange({ region: option.value }),
+          }))}
+        />
       )}
     </aside>
   )
@@ -139,55 +130,30 @@ const ChipRow = <Value extends string>({
   </div>
 )
 
+interface ExploreMobileFiltersProps extends ExploreFiltersProps {
+  /** 검색창 옆 필터 버튼(ExploreContent)이 여닫는 펼침 칸 */
+  open: boolean
+  panelId: string
+  onClose: () => void
+}
+
 /**
- * 모바일 필터 — 동물 종류 칩은 늘 보이고, 나머지(정렬·지역·분양 상태)는 '필터' 칩으로 아래에 펼친다.
+ * 모바일 필터 — 동물 종류 칩은 늘 보이고, 나머지(정렬·지역·분양 상태)는 검색창 옆 필터 버튼으로 아래에 펼친다.
  * 고르는 즉시 목록에 걸리고(URL), 아래 버튼은 걸린 개수를 보여 주며 펼친 칸을 닫는다.
  */
-export const ExploreMobileFilters = ({ query, onChange }: ExploreFiltersProps) => {
-  const panelId = useId()
-  const [open, setOpen] = useState(false)
+export const ExploreMobileFilters = ({
+  query,
+  onChange,
+  open,
+  panelId,
+  onClose,
+}: ExploreMobileFiltersProps) => {
   const total = useExploreTotal(query)
-  const count = countExploreFilters(query)
   const isBreeder = query.type === 'breeder'
 
   return (
     // 검색창과의 간격은 탭 바 → 검색창 간격(16px, data-gap="snug")과 같게 — 부모 줄 간격 12px + mt-1
     <div className="mt-1 flex flex-col gap-3 lap:hidden">
-      <div className="flex items-center gap-2">
-        {/* 포커스 테두리가 잘리지 않게 둔 위아래 여백(py-1)은 바깥 간격에 셈하지 않는다(-my-1) */}
-        <div
-          role="group"
-          aria-label="동물 종류"
-          className="-mx-1 -my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-1"
-        >
-          {ANIMAL_CATEGORIES.map((category) => (
-            <FilterTab
-              key={category}
-              look="chip"
-              selected={query.category === category}
-              aria-pressed={query.category === category}
-              onClick={() => onChange({ category })}
-            >
-              <CategoryIcon category={category} className="size-5" />
-              {CATEGORY_LABEL[category]}
-            </FilterTab>
-          ))}
-        </div>
-        <FilterTab
-          look="chip"
-          selected={open || count > 0}
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((value) => !value)}
-        >
-          필터{count > 0 && ` ${count}`}
-          <ChevronDownIcon
-            aria-hidden
-            className={cn('size-3.5 transition-transform', open && 'rotate-180')}
-          />
-        </FilterTab>
-      </div>
-
       {open && (
         <div id={panelId} className="flex flex-col gap-4 rounded-xl bg-neutral-50 p-4">
           <ChipRow
@@ -225,13 +191,32 @@ export const ExploreMobileFilters = ({ query, onChange }: ExploreFiltersProps) =
             </Button>
             <div className="flex flex-[2]">
               {/* 주요 동작은 공통 primary(노랑) — 팔로우·글쓰기와 같은 버튼 */}
-              <Button intent="primary" size="md" width="fill" onClick={() => setOpen(false)}>
+              <Button intent="primary" size="md" width="fill" onClick={onClose}>
                 {`${total.toLocaleString()}${isBreeder ? '명의 브리더 보기' : '개의 분양글 보기'}`}
               </Button>
             </div>
           </div>
         </div>
       )}
+      {/* 포커스 테두리가 잘리지 않게 둔 위아래 여백(py-1)은 바깥 간격에 셈하지 않는다(-my-1) */}
+      <div
+        role="group"
+        aria-label="동물 종류"
+        className="-mx-1 -my-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 py-1"
+      >
+        {ANIMAL_CATEGORIES.map((category) => (
+          <FilterTab
+            key={category}
+            look="chip"
+            selected={query.category === category}
+            aria-pressed={query.category === category}
+            onClick={() => onChange({ category })}
+          >
+            <CategoryIcon category={category} className="size-5" />
+            {CATEGORY_LABEL[category]}
+          </FilterTab>
+        ))}
+      </div>
     </div>
   )
 }

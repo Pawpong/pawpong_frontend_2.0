@@ -1,11 +1,13 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
+import { ANIMAL_FACE_IMAGE } from '@/shared/config'
 import { cn } from '@/shared/lib/cn'
 
+// 커뮤니티는 도마뱀을 파충류(reptile)로 부른다 — 그림은 탐색과 같은 공통 얼굴
 const ANIMALS = {
-  cat: '/images/community/face-cat.png',
-  dog: '/images/community/face-dog.png',
-  reptile: '/images/community/face-lizard.png',
+  cat: ANIMAL_FACE_IMAGE.cat,
+  dog: ANIMAL_FACE_IMAGE.dog,
+  reptile: ANIMAL_FACE_IMAGE.lizard,
 } as const
 
 // 24px 격자의 계단형 윤곽과 프로젝트 색상 토큰을 공유한다.
