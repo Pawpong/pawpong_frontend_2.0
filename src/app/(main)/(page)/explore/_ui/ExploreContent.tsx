@@ -103,8 +103,10 @@ const ExploreContent = () => {
       onValueChange={(value) => handleTypeChange(value as ExploreType)}
       className="w-full"
     >
+      {/* 바로 아래 검색창과 한 덩어리라 바 밑 여백을 16px 로 좁힌다 (globals.css data-gap) */}
       <div
         data-page-top
+        data-gap="snug"
         className="sticky z-sticky frame-bleed bg-white"
         style={{ top: gnbHeight }}
       >
