@@ -11,11 +11,10 @@ import {
   ListingCardGridSkeleton,
 } from '@/shared/ui'
 import { dedupeBy } from '@/shared/lib/dedupeBy'
-import { flattenPages, getTotalItems } from '@/shared/lib/infiniteList'
+import { flattenPages } from '@/shared/lib/infiniteList'
 import { BreederCard } from '@/app/(main)/home/_ui/BreederCard'
 import { EXPLORE_GRID, EXPLORE_SECTION_CONTAINER } from '../_lib/constants'
 import { breederExploreQuery } from '../_lib/exploreQueries'
-import { TEXT } from '@/shared/config'
 import type { ExploreQuery } from '../_lib/useExploreQuery'
 import type { Breeder, FavoriteBreeder } from '@/shared/types'
 
@@ -69,7 +68,6 @@ const BreederExploreContent = ({ query, emptyText, emptyAction }: BreederExplore
           emptyText={emptyText}
           emptyAction={emptyAction}
         >
-          <p className={TEXT.meta}>총 {getTotalItems(data).toLocaleString()}명의 브리더</p>
           <ListingCardGrid
             className={EXPLORE_GRID}
             items={breeders}

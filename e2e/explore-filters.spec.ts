@@ -14,7 +14,7 @@ test('입양 탐색 필터를 고르면 URL 에 남고 뒤로가기로 직전 �
   await page.goto('/explore?type=adoption', { waitUntil: 'domcontentloaded' })
 
   const status = page.getByRole('group', { name: '분양 상태' })
-  await clickUntil(page.getByRole('button', { name: /^필터/ }), () =>
+  await clickUntil(page.getByRole('button', { name: /^필터(,|$)/ }), () =>
     expect(status).toBeVisible({ timeout: 1000 }),
   )
   await status.getByRole('button', { name: '분양중' }).click()
@@ -34,7 +34,7 @@ test('브리더 탐색에서만 지역 필터가 보인다', async ({ page }) =>
   await page.goto('/explore?type=breeder', { waitUntil: 'domcontentloaded' })
 
   const region = page.getByRole('group', { name: '지역' })
-  await clickUntil(page.getByRole('button', { name: /^필터/ }), () =>
+  await clickUntil(page.getByRole('button', { name: /^필터(,|$)/ }), () =>
     expect(region).toBeVisible({ timeout: 1000 }),
   )
   await region.getByRole('button', { name: '서울·경기·인천' }).click()
@@ -52,7 +52,7 @@ test('화면 안 검색창으로 검색하면 검색어가 URL 에 남고, 비�
   await page.goto('/explore?type=adoption', { waitUntil: 'domcontentloaded' })
 
   // 하이드레이션 전에 Enter 를 누르면 브라우저 기본 제출로 type 이 빠진다 — 필터가 펼쳐지는지로 준비를 확인한다
-  await clickUntil(page.getByRole('button', { name: /^필터/ }), () =>
+  await clickUntil(page.getByRole('button', { name: /^필터(,|$)/ }), () =>
     expect(page.getByRole('group', { name: '분양 상태' })).toBeVisible({ timeout: 1000 }),
   )
 

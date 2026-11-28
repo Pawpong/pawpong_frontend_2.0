@@ -28,7 +28,7 @@ export const adoptionExploreQuery = (query: ExploreQuery) =>
   )
 
 /**
- * 지금 조건에 걸린 전체 개수 (첫 페이지 응답 기준).
+ * 지금 조건에 걸린 전체 개수 (첫 페이지 응답 기준). 처음 불러오기 전에는 undefined.
  * 조건을 바꿔 새로 불러오는 동안 0 으로 깜빡이지 않게 직전 개수를 들고 있는다 (이 개수 표시에만 건다).
  */
 export const useExploreTotal = (query: ExploreQuery) => {
@@ -42,5 +42,6 @@ export const useExploreTotal = (query: ExploreQuery) => {
     enabled: query.type === 'adoption',
     placeholderData: keepPreviousData,
   })
-  return query.type === 'breeder' ? getTotalItems(breeders.data) : getTotalItems(listings.data)
+  if (query.type === 'breeder') return breeders.data ? getTotalItems(breeders.data) : undefined
+  return listings.data ? getTotalItems(listings.data) : undefined
 }
