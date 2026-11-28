@@ -1,4 +1,5 @@
 export * from './adoptionSurvey'
+export * from './animalFace'
 export * from './mainNav'
 export * from './typography'
 export * from './apiBaseUrl'

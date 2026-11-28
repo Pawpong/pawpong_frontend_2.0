@@ -20,14 +20,16 @@ import {
   InfiniteScrollTrigger,
   ListState,
   LoginPromptModal,
-  NavigationBar,
+  RootHeader,
   SearchBar,
+  SideNav,
   SortOptions,
 } from '@/shared/ui'
 import { PlusIcon } from '@/shared/assets'
 import {
   COMMUNITY_LOGIN_PROMPT,
   CommunityFeedCardSkeleton,
+  CommunityPixelIcon,
   communityQueries,
   getFirstPhotoPostId,
   toCommunityPreviewProps,
@@ -45,7 +47,6 @@ import {
   CommunityCategoryBand,
   CommunityDetailFilter,
   CommunityPetTiles,
-  CommunitySideNav,
   CommunitySubTopics,
   discoveryTitle,
 } from './CommunityDiscovery'
@@ -142,47 +143,36 @@ const CommunityContent = ({
 
   return (
     <>
-      <NavigationBar
+      {/* PC 는 사이드바가 화면 이름·글쓰기를 맡아 머리를 두지 않는다 */}
+      <RootHeader
         title="커뮤니티"
-        titleVariant="page"
         onBack={goBack}
+        className="lap:hidden"
         right={
-          <>
-            {/* PC 는 사이드바 글쓰기 버튼이 맡는다 */}
-            <div className="flex pc:hidden">
-              <IconButton tone="brand" aria-label="커뮤니티 글쓰기" onClick={writePost}>
-                <PlusIcon aria-hidden className="size-7.5" />
-              </IconButton>
-            </div>
-            {/* PC 에서 + 버튼이 빠진 자리를 뒤로가기 폭만큼 채워 제목을 가운데에 둔다 */}
-            <div aria-hidden className="hidden size-6 pc:block" />
-          </>
+          <IconButton tone="brand" edge="both" aria-label="커뮤니티 글쓰기" onClick={writePost}>
+            <PlusIcon aria-hidden className="size-6" />
+          </IconButton>
         }
       />
       <div>
-        <div className="grid min-w-0 grid-cols-1 pc:grid-cols-[13rem_minmax(0,1fr)] pc:items-start pc:gap-12">
-          <aside className="sticky top-24 hidden pc:block" aria-label="커뮤니티 탐색">
-            <p aria-hidden className="mb-2 px-4 text-xs font-semibold text-neutral-700">
-              동물
-            </p>
-            <CommunitySideNav
+        <div className="grid min-w-0 grid-cols-1 lap:grid-cols-[13rem_minmax(0,1fr)] lap:items-start lap:gap-12">
+          <aside className="sticky top-24 hidden lap:block" aria-label="커뮤니티 탐색">
+            <SideNav
               label="동물별 이야기"
-              iconClassName="size-8" // [refactored] 동물 그림은 도트 아이콘보다 크게
+              title="동물"
               items={PET_OPTIONS.map((option) => ({
                 key: option.value || 'all',
                 label: option.label,
-                icon: option.icon,
+                // 동물 그림은 도트 아이콘보다 크게
+                icon: <CommunityPixelIcon name={option.icon} className="size-8" />,
                 selected: petType === option.value,
                 onSelect: () => changeNavigation({ petType: option.value }),
               }))}
             />
             {experienceEnabled && (
-              <>
-                <p aria-hidden className="mt-6 mb-2 px-4 text-xs font-semibold text-neutral-700">
-                  카테고리
-                </p>
+              <div className="mt-6">
                 <CommunityCategoryNav value={discovery} onChange={setDiscovery} />
-              </>
+              </div>
             )}
             <div className="mt-6 border-t border-neutral-100 pt-6">
               <Button onClick={writePost} width="full" size="lg">
