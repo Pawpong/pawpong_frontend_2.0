@@ -14,7 +14,7 @@ on:
       - src/app/layout.tsx
       - src/app/robots.ts
       - src/app/humans.txt/**
-      - src/app/(main)/playground/cards/**
+      - src/app/(main)/(page)/playground/cards/**
       - tests/share-metadata.test.cjs
       - tests/managed-deep-link.test.cjs
       - tests/growth-discovery.test.cjs
@@ -48,7 +48,7 @@ jobs:
         run: pnpm audit --audit-level low
       - name: 린트와 타입 확인
         run: |
-          pnpm exec eslint next.config.ts src/shared/config/makers.ts src/shared/lib/makerCredit.ts src/shared/lib/MakerCreditConsole.tsx src/shared/lib/mobileApp.ts src/app/layout.tsx src/app/robots.ts src/app/humans.txt/route.ts 'src/app/(main)/playground/cards/[cardId]/page.tsx' --max-warnings 0
+          pnpm exec eslint next.config.ts src/shared/config/makers.ts src/shared/lib/makerCredit.ts src/shared/lib/MakerCreditConsole.tsx src/shared/lib/mobileApp.ts src/app/layout.tsx src/app/robots.ts src/app/humans.txt/route.ts 'src/app/(main)/(page)/playground/cards/[cardId]/page.tsx' --max-warnings 0
           pnpm type-check
       - name: 관련 회귀 테스트
         run: node --test tests/share-metadata.test.cjs tests/managed-deep-link.test.cjs tests/growth-discovery.test.cjs tests/vercel-deployment-policy.test.cjs tests/steiger-security.test.mjs
