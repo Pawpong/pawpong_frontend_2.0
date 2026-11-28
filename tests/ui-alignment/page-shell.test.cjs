@@ -28,7 +28,12 @@ test('페이지 폭·여백 값은 globals.css 에만 있다 (KREAM 방식 1280 
   // 바 밑 여백도 여기 한 곳에서만 준다 — 지우면 바에 기대는 화면이 전부 바에 붙는다
   assert.match(css, /\.page-frame \[data-page-top\] \{\s*margin-bottom: var\(--page-pad-top\);/)
   assert.match(source('src/shared/ui/NavigationBar.tsx'), /<div\s+data-page-top\s/)
-  assert.match(source('src/shared/ui/TabBar.tsx'), /data-page-top\s+className=\{cn\('frame-bleed /)
+  // 탭 바는 바로 아래 내용과 이어져 바 밑 여백을 한 단계 좁힌다(snug 16px)
+  assert.match(
+    source('src/shared/ui/TabBar.tsx'),
+    /data-page-top\s+[\s\S]*?data-gap="snug"\s+className=\{cn\('frame-bleed /,
+  )
+  assert.match(css, /\.page-frame \[data-page-top\]\[data-gap='snug'\] \{\s*margin-bottom: 1rem;/)
 })
 
 test('페이지 틀은 라우트 레이아웃만 씌운다 — 폴더 위치가 곧 틀', () => {
