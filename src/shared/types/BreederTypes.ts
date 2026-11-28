@@ -260,6 +260,8 @@ export interface Breeder {
   totalReviews: number
   averageRating: number
   createdAt: string
+  /** 공개 활동 레벨 — 탐색 목록에서만 온다. 레벨 공개가 꺼져 있거나 공개 조건이 아니면 null */
+  level?: { value: number; family: string } | null
 }
 
 export interface SearchBreederParams {

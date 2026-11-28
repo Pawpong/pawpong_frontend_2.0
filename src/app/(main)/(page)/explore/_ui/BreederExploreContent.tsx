@@ -1,6 +1,6 @@
 'use client'
 
-import { usePublicActivityBadges } from '@/features/gamification'
+import { toBreederLevel } from '@/entities/gamification'
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
@@ -45,11 +45,8 @@ const BreederExploreContent = ({ query, emptyText, emptyAction }: BreederExplore
 
   // 서버 페이지 경계에서 항목이 겹쳐도 React key가 중복되지 않도록 방어 (입양 탭과 동일)
   const breeders = useMemo(
-    () => dedupeBy(flattenPages(data).map(toBreederCardModel), (breeder) => breeder.id),
+    () => dedupeBy(flattenPages(data), (breeder) => breeder.breederId),
     [data],
-  )
-  const levels = usePublicActivityBadges(
-    breeders.map((breeder) => ({ ownerId: breeder.id, role: 'breeder' })),
   )
 
   return (
@@ -71,14 +68,18 @@ const BreederExploreContent = ({ query, emptyText, emptyAction }: BreederExplore
           <ListingCardGrid
             className={EXPLORE_GRID}
             items={breeders}
-            getKey={(breeder) => breeder.id}
-            renderItem={(breeder, index) => (
-              <BreederCard
-                level={levels.find((owner) => owner.ownerId === breeder.id)?.level}
-                breeder={breeder}
-                preload={index < 4 && Boolean(breeder.imageUrl)}
-              />
-            )}
+            getKey={(breeder) => breeder.breederId}
+            renderItem={(breeder, index) => {
+              const card = toBreederCardModel(breeder)
+              return (
+                // 공개 레벨은 탐색 응답 카드에 함께 온다 (레벨 공개가 꺼져 있으면 null) — 따로 요청하지 않는다
+                <BreederCard
+                  level={toBreederLevel(breeder.level)}
+                  breeder={card}
+                  preload={index < 4 && Boolean(card.imageUrl)}
+                />
+              )
+            }}
           />
         </ListState>
       </section>
