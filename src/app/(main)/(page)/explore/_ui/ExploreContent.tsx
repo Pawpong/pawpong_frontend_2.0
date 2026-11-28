@@ -103,15 +103,12 @@ const ExploreContent = () => {
       onValueChange={(value) => handleTypeChange(value as ExploreType)}
       className="w-full"
     >
-      {/* 바로 아래 검색창과 한 덩어리라 바 밑 여백을 16px 로 좁힌다 (globals.css data-gap) */}
-      <div
-        data-page-top
-        data-gap="snug"
-        className="sticky z-sticky frame-bleed bg-white"
-        style={{ top: gnbHeight }}
-      >
-        <TabBarList items={EXPLORE_TABS} ariaLabel="탐색 유형" />
-      </div>
+      <TabBarList
+        items={EXPLORE_TABS}
+        ariaLabel="탐색 유형"
+        barClassName="sticky z-sticky"
+        barStyle={{ top: gnbHeight }}
+      />
 
       <TabsContent value={selectedType}>
         <div className="grid min-w-0 grid-cols-1 lap:grid-cols-[13rem_minmax(0,1fr)] lap:items-start lap:gap-12">
