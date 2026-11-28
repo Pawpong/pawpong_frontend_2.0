@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import {
   CommunityPixelIcon,
   type CommunityExperienceConfig,
@@ -9,8 +8,9 @@ import {
 } from '@/entities/community'
 import type { CommunityDiscoveryFilters } from '@/shared/types'
 import { cn } from '@/shared/lib/cn'
-import { Button } from '@/shared/ui/Button'
 import { Dialog, DialogContent, DialogTrigger } from '@/shared/ui/Dialog'
+import { FilterButton } from '@/shared/ui/FilterButton'
+import { SideNav } from '@/shared/ui/SideNav'
 import { CommunityDiscoveryPanel } from './discovery/CommunityDiscoveryPanel'
 import {
   categoryOf,
@@ -64,7 +64,7 @@ export function CommunityPetTiles<T extends string>({
       role="group"
       aria-label="동물별 이야기"
       className={cn(
-        'grid grid-cols-4 gap-0.5 bg-secondary-50 p-1.5 pc:hidden',
+        'grid grid-cols-4 gap-0.5 bg-secondary-50 p-1.5 lap:hidden',
         connected ? 'rounded-t-xl border-b border-secondary-200' : 'mb-4 rounded-xl',
       )}
     >
@@ -107,7 +107,7 @@ export function CommunityCategoryBand({
   const current = categoryOf(value)?.key
   return (
     // [refactored] 늘 동물 타일 아래에 붙어 그려져(connected) 위는 각지고 아래만 둥글다 — 쓰이지 않던 분기 제거
-    <div className="mb-4 rounded-b-xl bg-secondary-50 pc:hidden">
+    <div className="mb-4 rounded-b-xl bg-secondary-50 lap:hidden">
       <div
         role="group"
         aria-label="카테고리"
@@ -152,56 +152,17 @@ export function CommunityCategoryNav({
 }) {
   const current = categoryOf(value)?.key
   return (
-    <CommunitySideNav
+    <SideNav
       label="카테고리"
+      title="카테고리"
       items={CATEGORY_ITEMS.map(({ key, label, icon }) => ({
         key: label,
         label,
-        icon,
+        icon: <CommunityPixelIcon name={icon} className="size-5" />,
         selected: current === key,
         onSelect: () => onChange(withCategory(value, key)),
       }))}
     />
-  )
-}
-
-/** PC 사이드바 목록 — 동물·카테고리가 같은 결(도트 아이콘 + 이름)을 쓴다 */
-export function CommunitySideNav({
-  label,
-  items,
-  iconClassName = 'size-5',
-}: {
-  label: string
-  // [refactored] 아이콘 크기를 라벨 글자 비교 대신 prop 으로 받는다 (동물 그림은 size-8)
-  iconClassName?: string
-  items: readonly {
-    key: string
-    label: string
-    icon: CommunityPixelIconName
-    selected: boolean
-    onSelect: () => void
-  }[]
-}) {
-  return (
-    <nav aria-label={label} className="flex flex-col gap-0.5">
-      {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          aria-pressed={item.selected}
-          onClick={item.onSelect}
-          className={cn(
-            'flex min-h-10 items-center gap-2.5 rounded-xl px-4 text-left text-body-md focus-ring transition-colors',
-            item.selected
-              ? 'bg-neutral-100 font-semibold text-neutral-850'
-              : 'font-medium text-neutral-700 hover:bg-neutral-50 hover:text-neutral-850',
-          )}
-        >
-          <CommunityPixelIcon name={item.icon} className={iconClassName} />
-          {item.label}
-        </button>
-      ))}
-    </nav>
   )
 }
 
@@ -217,7 +178,7 @@ export function CommunitySubTopics({
 }) {
   if (!subTopicsOf(value)) return null // [refactored]
   return (
-    <div className="mb-4 hidden rounded-xl bg-secondary-50 pc:block">
+    <div className="mb-4 hidden rounded-xl bg-secondary-50 lap:block">
       <SubTopicTabs value={value} onChange={onChange} topicLabel={topicLabel} />
     </div>
   )
@@ -289,26 +250,7 @@ export function CommunityDetailFilter({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        {/* 테두리 없는 아이콘 버튼 — 옆 정렬(글자 버튼)과 같은 무게로 둔다 */}
-        <Button
-          intent="ghost"
-          size="sm"
-          aria-label={count > 0 ? `세부 조건, ${count}개 적용됨` : '세부 조건'}
-        >
-          {/* 탐색 화면 필터 버튼과 같은 아이콘 — 글자 대신 아이콘으로 '조건 고르기'를 알린다 */}
-          <Image
-            src="/images/category/filter.svg"
-            alt=""
-            width={20}
-            height={20}
-            className="size-5"
-          />
-          {count > 0 && (
-            <span className="flex size-5 items-center justify-center rounded-full bg-primary-700 text-[0.6875rem] text-white">
-              {count}
-            </span>
-          )}
-        </Button>
+        <FilterButton label="세부 조건" count={count} />
       </DialogTrigger>
       <DialogContent className="top-auto bottom-0 flex max-h-[90dvh] w-full max-w-none translate-y-0 flex-col gap-0 overflow-hidden rounded-t-3xl rounded-b-none p-0 tab:top-1/2 tab:bottom-auto tab:max-h-[85dvh] tab:w-[calc(100%-3rem)] tab:max-w-[42rem] tab:-translate-y-1/2 tab:rounded-2xl tab:p-0">
         {open && (

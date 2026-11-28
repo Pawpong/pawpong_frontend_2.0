@@ -1,7 +1,8 @@
 'use client'
 
 import { MyLevelBadge, PublicActivityLevel } from '@/features/gamification'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   useInfiniteQuery,
@@ -10,6 +11,7 @@ import {
 } from '@tanstack/react-query'
 import {
   Button,
+  buttonVariants,
   ShareButton,
   LocationText,
   ProfileAvatar,
@@ -31,7 +33,6 @@ import type {
   FollowUserCard,
   PaginationResponse,
 } from '@/shared/types'
-import { FavoriteBreederIconButton } from './FavoriteBreederIconButton'
 import { PublicProfileActions } from './PublicProfileActions'
 
 // 백엔드 FollowUserCard → 모달이 쓰는 FollowUser (맞팔 여부는 두 플래그 조합)
@@ -77,10 +78,7 @@ interface ProfileCardBreederProps {
   layout?: ProfileCardLayout
 }
 
-type ProfileCardProps = (ProfileCardBaseProps | ProfileCardBreederProps) & {
-  /** 내 홈 작성·수정 메뉴 — 2단(tab+)에서 아바타 줄 오른쪽 끝에 둔다 (모바일은 상단 바가 맡는다) */
-  menu?: ReactNode
-}
+type ProfileCardProps = ProfileCardBaseProps | ProfileCardBreederProps
 
 // [refactored] 아바타 미리보기 + "친구 목록" 라벨 → 실제 팔로워/팔로잉 숫자.
 // 카운트는 profile 에 이미 있는데 모달에만 넘기고 있어서, 카드가 공간만 쓰고 정보는 없었다.
@@ -107,12 +105,12 @@ const FollowCounts = ({
 /* ── mode별 하단 액션 (디자인: pill border 버튼) ── */
 
 // 팔로우·메시지 공통 폭 — flex-1 로 컨테이너 폭을 나눠 갖는다.
-// 최소 폭을 두면 PC 사이드바(260px)에서 별 버튼까지 한 줄이 넘쳐 본문을 침범한다
+// 좁은 PC 사이드바에서도 두 버튼이 같은 폭으로 나란히 놓인다
 const ACTION_LAYOUT = 'flex min-w-0 flex-1'
 
 /* ── 남의 홈에서 보이는 액션 (Figma 3349-2026986) ── */
 
-// 흰 배경 + border/secondary(#cacaca) pill
+// 흰 배경 + 테두리(secondary). 팔로우와 나란히 낮은 높이(sm)로 둔다.
 // 누르면 채팅방 생성(또는 기존 방 조회) 후 /chat 으로 이동
 const MessageButton = ({ targetId }: { targetId: string }) => {
   const router = useRouter()
@@ -125,7 +123,7 @@ const MessageButton = ({ targetId }: { targetId: string }) => {
       <div className={ACTION_LAYOUT}>
         <Button
           intent="secondary"
-          size="md"
+          size="sm"
           disabled={isPending}
           onClick={guard(() =>
             startChat(
@@ -163,7 +161,8 @@ interface VisitorActionsProps {
   isFollowing: boolean
 }
 
-// 시안의 팔로우는 point 색 BaseButton(최대 258). 처리 중 문구·에러 안내가 있어 공통 FollowButton 대신 직접 쓴다
+// 팔로우는 메시지와 아래 줄의 폭을 반씩 나누고 낮은 높이(sm)를 유지한다.
+// 처리 중 문구·에러 안내가 있어 공통 FollowButton 대신 직접 쓴다
 const FollowActionButton = ({ targetId, isFollowing }: VisitorActionsProps) => {
   const follow = useFollowUser()
   const unfollow = useUnfollowUser()
@@ -175,7 +174,7 @@ const FollowActionButton = ({ targetId, isFollowing }: VisitorActionsProps) => {
     <div className={cn(ACTION_LAYOUT, 'flex-col gap-1')}>
       <Button
         intent={isFollowing ? 'secondary' : 'primary'}
-        size="md"
+        size="sm"
         disabled={isPending}
         onClick={guard(() => (isFollowing ? unfollow : follow).mutate(targetId))}
         width="full"
@@ -196,16 +195,9 @@ const FollowActionButton = ({ targetId, isFollowing }: VisitorActionsProps) => {
   )
 }
 
-const VisitorActions = (props: VisitorActionsProps) => (
-  <>
-    <FollowActionButton {...props} />
-    <MessageButton targetId={props.targetId} />
-  </>
-)
-
 /* ── ProfileCard ── */
 
-const ProfileCard = ({ profile, mode = 'mine', layout = 'strip', menu }: ProfileCardProps) => {
+const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardProps) => {
   // 세로 배치는 2단(tab+)에서만 — 모바일은 두 레이아웃 모두 같은 가로 스트립이다
   const isSidebar = layout === 'sidebar'
   const [followOpen, setFollowOpen] = useState(false)
@@ -224,8 +216,6 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip', menu }: Profile
   )
   const { mutate: unfollow } = useUnfollowUser()
   const { mutate: removeFollower } = useRemoveFollower()
-  // 남의 브리더 홈에서만 팔로우·메시지 옆에 즐겨찾기 버튼을 둔다
-  const favoriteBreeder = mode === 'breeder' ? breederProfile : null
   // 특별시·광역시는 city/district 가 사실상 같은 지역이라(서울특별시/서울시) 그대로
   // 이어 붙이면 중복 표시된다 — 브리더 탐색 카드에서 고친 것과 같은 기준을 여기서도 적용
   const locationText = breederProfile
@@ -239,55 +229,37 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip', menu }: Profile
   const following = toFollowUsers(followingsQuery)
   const mutualFollowers = isVisitor ? toMutualFollowers(followersQuery) : []
 
-  // 공유(+남의 브리더 홈은 ⋯ 신고) — 2단(tab+)은 아바타 줄 오른쪽.
-  // 모바일에서 남의 홈은 상단 바가 같은 묶음을 갖고, 내 홈만 이름 줄에 공유를 둔다
-  const profileActions = isVisitor ? (
-    <PublicProfileActions profile={profile} />
-  ) : (
-    <ShareButton
-      url={`/home/${profileUserId}`}
-      title={`${profile.nickname}님의 홈`}
-      description={profile.bio}
-      imageUrl={profile.profileImageUrl}
-      ariaLabel="프로필 공유하기"
-    />
-  )
-  const cornerActions = (
-    <div className="flex items-center gap-1">
-      {profileActions}
-      {menu}
-    </div>
-  )
+  // 남의 홈 즐겨찾기·공유(+브리더 홈은 ⋯ 신고) — 2단(tab+)은 아바타 줄 오른쪽, 모바일은 상단 바가 같은 묶음을 갖는다.
+  // 내 홈 공유는 아이콘 대신 프로필 편집 옆 '내 홈 공유' 버튼이 맡는다
+  const profileActions = isVisitor && <PublicProfileActions profile={profile} />
 
   return (
     <>
-      {/* [refactored] 아바타 + (이름·카운트·소개) + 액션을 한 행으로.
-          모바일에서는 액션만 다음 줄로 감싸(w-full) 두 버튼이 눌리기 좋은 폭을 갖는다.
-          sidebar 레이아웃은 PC 에서만 세로로 쌓는다.
-          즐겨찾기는 팔로우·메시지 옆 정사각 아이콘 버튼으로 둔다 — 두 버튼은 폭을 나눠 갖고
-          별만 고정 폭이라 위계가 유지된다. 이름 줄에 공유·별·신고를 늘어놓으면 모바일에서
-          긴 이름이 잘리고 어수선해서 옮겼다 (공유·신고는 상단 바·아바타 줄의 PublicProfileActions). */}
+      {/* 아바타 줄(아바타 · 이름/메타) → 소개(풀폭) → 남의 홈 팔로우·메시지 / 내 홈 편집·공유.
+          소개를 아바타 옆 좁은 칸에 두면 한 줄로 잘려서, 아바타 줄 아래 전체 폭으로 내렸다.
+          즐겨찾기·공유·신고는 모바일 상단 바, 2단(tab+)은 아바타 줄 오른쪽의 PublicProfileActions 가 맡는다.
+          sidebar 레이아웃은 2단(tab+)에서만 세로로 쌓는다. */}
       <div
         className={cn(
-          'mx-auto flex w-full max-w-168 flex-wrap items-start gap-x-4 gap-y-3',
-          isSidebar ? 'tab:max-w-none tab:flex-col tab:gap-4' : 'pc:max-w-[48.75rem]',
+          'mx-auto flex w-full max-w-168 flex-col gap-3',
+          isSidebar ? 'tab:max-w-none tab:gap-4' : 'pc:max-w-[48.75rem]',
         )}
       >
         <div
           className={cn(
-            'flex min-w-0 flex-1 items-start gap-3 pc:gap-4',
-            isSidebar && 'tab:w-full tab:flex-none tab:flex-col',
+            'flex min-w-0 items-center gap-3 pc:gap-4',
+            isSidebar && 'tab:flex-col tab:items-stretch',
           )}
         >
           {isSidebar ? (
-            <div className="flex items-start gap-3 tab:w-full tab:justify-between">
+            <div className="flex shrink-0 items-start tab:w-full tab:justify-between">
               <ProfileAvatar
                 size="responsiveProfile"
                 src={profile.profileImageUrl}
                 alt={profile.nickname}
                 className="shrink-0 tab:size-20 pc:size-24"
               />
-              {cornerActions && <div className="hidden tab:block">{cornerActions}</div>}
+              <div className="hidden tab:block">{profileActions}</div>
             </div>
           ) : (
             <ProfileAvatar
@@ -298,64 +270,80 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip', menu }: Profile
             />
           )}
           <div className="flex w-full min-w-0 flex-1 flex-col gap-0.5">
-            {/* 내 홈만 모바일 이름 줄에 공유를 둔다 (2단에서는 아바타 줄로 옮겨가 숨긴다).
-                남의 홈은 이름만 — 공유·더보기는 상단 바(모바일)와 아바타 줄(tab+)이 맡는다 */}
-            <div className="flex items-start gap-1">
-              {/* 이름 앞에 레벨 배지 그림만 붙인다 (남의 홈도 같은 자리). 긴 이름은 이름만 줄인다 */}
-              <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                {/* 입양자 'mine'·브리더 'mine-breeder' 모두 내 홈이다 */}
-                {isVisitor ? (
-                  <PublicActivityLevel
-                    owner={{ ownerId: profileUserId, role: breederProfile ? 'breeder' : 'adopter' }}
-                  />
-                ) : (
-                  <MyLevelBadge userId={profileUserId} />
-                )}
-                <p className="min-w-0 truncate text-lg leading-[1.5] font-semibold text-neutral-850 pc:text-xl">
-                  {profile.nickname}
-                </p>
-              </div>
-              {!isVisitor && <div className={cn(isSidebar && 'tab:hidden')}>{profileActions}</div>}
+            {/* 이름 앞에 레벨 배지 그림만 붙인다 (남의 홈도 같은 자리). 긴 이름은 이름만 줄인다 */}
+            <div className="flex min-w-0 items-center gap-1.5">
+              {/* 입양자 'mine'·브리더 'mine-breeder' 모두 내 홈이다 */}
+              {isVisitor ? (
+                <PublicActivityLevel
+                  owner={{ ownerId: profileUserId, role: breederProfile ? 'breeder' : 'adopter' }}
+                />
+              ) : (
+                <MyLevelBadge userId={profileUserId} />
+              )}
+              <p className="min-w-0 truncate text-lg leading-[1.5] font-semibold text-neutral-850 pc:text-xl">
+                {profile.nickname}
+              </p>
             </div>
-            {/* 위치 → 카운트 순으로 이름 아래에 각각 한 줄씩 (같은 줄에 묶지 않는다) */}
-            {locationText && <LocationText location={locationText} />}
-            <div className="flex">
+            {/* 메타 한 줄 — 지역 · 팔로워 N · 팔로잉 N (좁으면 다음 줄로 넘긴다) */}
+            <div className="flex min-w-0 flex-wrap items-center gap-x-1">
+              {locationText && (
+                <>
+                  <LocationText location={locationText} tone="muted" />
+                  <span aria-hidden className="text-neutral-300">
+                    ·
+                  </span>
+                </>
+              )}
               <FollowCounts
                 followerCount={profile.followerCount}
                 followingCount={profile.followingCount}
                 onClick={() => setFollowOpen(true)}
               />
             </div>
-            {/* 스트립은 한 줄, 사이드바는 폭이 좁으니 세 줄까지 편다 */}
-            <p
-              className={cn(
-                'text-sm leading-[1.5] font-medium break-words text-neutral-700',
-                isSidebar ? 'truncate tab:line-clamp-3 tab:text-clip' : 'truncate',
-              )}
-            >
-              {profile.bio}
-            </p>
           </div>
         </div>
 
-        {/* 팔로우 + 메시지 — 동급 액션 두 개가 폭을 반씩 나눠 갖는다(ACTION_SIZE의 flex-1).
-            남의 브리더 홈은 끝에 즐겨찾기 정사각 버튼이 붙는다 */}
-        {isVisitor && (
+        {/* 소개 — 아바타 줄 아래 전체 폭, 세 줄까지 */}
+        {profile.bio && (
+          <p className="line-clamp-3 text-sm leading-[1.5] font-medium break-words whitespace-pre-line text-neutral-700">
+            {profile.bio}
+          </p>
+        )}
+
+        {/* 내 홈 — 프로필 편집 · 내 홈 공유. 남의 홈 팔로우·메시지 줄과 같은 배치·버튼 모양(secondary) */}
+        {!isVisitor && (
           <div
             className={cn(
               'flex w-full shrink-0 items-center gap-2.5 pc:gap-3',
-              // 좁은 컬럼에 팔로우+메시지를 나란히 두면 라벨이 두 줄로 깨진다
               isSidebar ? 'tab:w-full' : 'pc:w-auto',
             )}
           >
-            <VisitorActions targetId={profileUserId} isFollowing={isFollowing} />
-            {favoriteBreeder && (
-              <FavoriteBreederIconButton
-                breederId={favoriteBreeder.breederId}
-                isFavorited={favoriteBreeder.isFavorited}
-                size="action"
+            <div className={ACTION_LAYOUT}>
+              <Link
+                href="/profile/edit"
+                className={buttonVariants({ intent: 'secondary', size: 'md', width: 'full' })}
+              >
+                프로필 편집
+              </Link>
+            </div>
+            <div className={ACTION_LAYOUT}>
+              <ShareButton
+                trigger="button"
+                label="내 홈 공유"
+                url={`/home/${profileUserId}`}
+                title={`${profile.nickname}님의 홈`}
+                description={profile.bio}
+                imageUrl={profile.profileImageUrl}
               />
-            )}
+            </div>
+          </div>
+        )}
+
+        {/* 남의 홈 팔로우·메시지 — 같은 폭으로 나란히, 낮은 높이 유지 */}
+        {isVisitor && (
+          <div className="flex w-full items-start gap-2.5 pc:gap-3">
+            <FollowActionButton targetId={profileUserId} isFollowing={isFollowing} />
+            <MessageButton targetId={profileUserId} />
           </div>
         )}
       </div>

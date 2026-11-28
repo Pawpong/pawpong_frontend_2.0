@@ -24,14 +24,14 @@ test('격자 스켈레톤은 실제 격자 틀에 빈 칸을 채우고 안내 �
   assert.match(html, /motion-reduce:animate-none/)
 })
 
-test('마이홈 글 격자와 AI 사진 보관함은 로딩 중에 같은 격자의 스켈레톤을 보여줌', () => {
+test('홈 글 목록과 AI 사진 보관함은 로딩 중에 목록과 같은 틀의 스켈레톤을 보여줌', () => {
   assert.match(
     source('src/shared/ui/ListState.tsx'),
     /loadingFallback \?\? <AsyncState status="loading"/,
   )
   const grid = source('src/app/(main)/home/_ui/HomePostGrid.tsx')
-  assert.match(grid, /loadingFallback=\{\s*<GridSkeleton[\s\S]*?className=\{gridClasses\}/)
-  assert.match(grid, /<div className=\{gridClasses\}>/)
+  assert.match(grid, /loadingFallback=\{[\s\S]*?<GridSkeleton[\s\S]*?className=\{FEED_LIST\}/)
+  assert.match(grid, /<div className=\{FEED_LIST\}>/)
   assert.match(
     source('src/features/ai-image/ui/AiPhotoArchive.tsx'),
     /<GridSkeleton\s+label="보관함을 불러오는 중이에요\."/,
@@ -74,7 +74,7 @@ test('탐색 목록은 불러오는 동안 같은 격자에 카드 모양 스켈
     'src/app/(main)/(page)/explore/_ui/ExploreContent.tsx',
     'src/app/(main)/(page)/explore/_ui/BreederExploreContent.tsx',
   ])
-    assert.match(source(file), /loadingFallback=\{<ListingCardGridSkeleton label=/, file)
+    assert.match(source(file), /loadingFallback=\{\s*<ListingCardGridSkeleton\s+label=/, file)
 })
 
 test('홈 분양·자랑하기 영역은 불러온 카드와 같은 배치의 스켈레톤으로 자리를 잡아 둠', () => {

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { PawPrintIcon, PixelCheckIcon, PixelHourglassIcon, PixelMessageIcon } from '@/shared/assets'
+import { PawPrintIcon, PixelCheckIcon, PixelHourglassIcon, MessageIcon } from '@/shared/assets'
 import styles from './StatusLabel.module.css'
 
 // 상태는 작은 픽셀 기호와 옅은 띠로 표시한다. 필터 버튼과는 별도의 읽기 전용 UI다.
@@ -8,6 +8,8 @@ type StatusTone = 'available' | 'waiting' | 'talk' | 'done' | 'neutral' | 'writi
 interface StatusLabelProps {
   tone: StatusTone
   children: string
+  /** sm: 목록 카드처럼 좁은 자리 — 원본 배지 에셋을 한 단계 작게 그린다 */
+  size?: 'md' | 'sm'
 }
 
 function StatusSymbol({ tone }: { tone: StatusTone }) {
@@ -16,7 +18,7 @@ function StatusSymbol({ tone }: { tone: StatusTone }) {
   if (tone === 'talk') {
     return (
       <span className={styles.message}>
-        <PixelMessageIcon />
+        <MessageIcon />
         <PixelCheckIcon className={styles.messageCheck} />
       </span>
     )
@@ -52,14 +54,22 @@ const ORIGINAL_BADGES: Record<string, { x: number; width: number }> = {
   상담완료: { x: 1584, width: 344 },
 }
 
-const StatusLabel = ({ tone, children }: StatusLabelProps) => {
+const StatusLabel = ({ tone, children, size = 'md' }: StatusLabelProps) => {
   const original = ORIGINAL_BADGES[children.replace(/\s/g, '')]
   if (original) {
     const spriteStyle = {
       '--sprite-x': `${original.x}px`,
       '--sprite-width': `${original.width}px`,
     } as CSSProperties
-    return <span className={styles.original} style={spriteStyle} role="img" aria-label={children} />
+    return (
+      <span
+        className={styles.original}
+        data-size={size}
+        style={spriteStyle}
+        role="img"
+        aria-label={children}
+      />
+    )
   }
   return (
     <span className={styles.label} data-tone={tone}>
