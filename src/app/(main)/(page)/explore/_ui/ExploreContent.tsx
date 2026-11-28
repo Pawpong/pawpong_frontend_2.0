@@ -119,7 +119,8 @@ const ExploreContent = () => {
           <ExploreSideFilters query={query} onChange={setQuery} />
 
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex items-center gap-4">
+            {/* 모바일 필터 아이콘 버튼은 둘레 여백이 있어 검색창과 8px 만 띄운다 */}
+            <div className="flex items-center gap-2 lap:gap-4">
               {/* 탭을 바꾸거나 초기화로 검색어가 비면 입력칸도 비운다 */}
               <SearchBar
                 size="lg"
