@@ -27,7 +27,7 @@ export const NATIVE_MESSAGE = {
   HAPTIC: 'HAPTIC',
 } as const
 
-// [refactored] requestNative·subscribeNativeMessage 가 같이 쓰는 앱 메시지 확인 — 같은 창·같은 출처의 JSON 만 받는다
+// requestNative·subscribeNativeMessage 가 같이 쓰는 앱 메시지 확인 — 같은 창·같은 출처의 JSON 만 받는다
 const readNativeMessage = (event: MessageEvent): Record<string, unknown> | null => {
   if (event.source && event.source !== window) return null
   if (event.origin && event.origin !== window.location?.origin) return null
@@ -70,7 +70,7 @@ export function requestNative(
       reject(new DOMException('Aborted', 'AbortError'))
     }
     const onMessage = (event: MessageEvent) => {
-      const data = readNativeMessage(event) // [refactored]
+      const data = readNativeMessage(event)
       if (!data || data.type !== responseType || data.requestId !== requestId) return
       cleanup()
       resolve(data)
@@ -155,7 +155,7 @@ export function subscribeNativeMessage(
   onMessage: (data: Record<string, unknown>) => void,
 ): () => void {
   const listener = (event: MessageEvent) => {
-    const data = readNativeMessage(event) // [refactored]
+    const data = readNativeMessage(event)
     if (data?.type === type) onMessage(data)
   }
   window.addEventListener('message', listener)

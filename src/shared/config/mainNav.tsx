@@ -6,7 +6,7 @@ import { NAV_ICON_DATA, NavIconSvg, type NavIconData } from '@/shared/assets'
 // Figma nav icon 세트 (1019:38520) — status=Default / hover-press 두 변형.
 // Default 는 단색이라 currentColor 로 그린다 (하단 내비 회색 / PC 헤더 브라운).
 // hover-press 는 노란 채움 + 브라운 외곽의 투톤이다.
-// [refactored] 그림은 NAV_ICON_DATA 한 곳에 두고 헤더·하단바·앱 탭 바(TAB_CONFIG)가 같이 쓴다.
+// 그림은 NAV_ICON_DATA 한 곳에 두고 헤더·하단바·앱 탭 바(TAB_CONFIG)가 같이 쓴다.
 
 interface NavIconProps {
   className?: string

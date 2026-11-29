@@ -30,7 +30,7 @@ const NativeTabSync = () => {
   const searchParams = useSearchParams()
   const { me } = useMe()
   const profileImageUrl = me?.profileImageUrl ?? null
-  const chatUnread = useChatUnreadCount() // [refactored] 웹 하단바와 같은 조회를 훅으로
+  const chatUnread = useChatUnreadCount() // 웹 하단바와 같은 조회를 훅으로
   const isChatRoom = pathname === '/chat' && searchParams.has('roomId')
   const activeHref = resolveActiveHref(pathname)
 

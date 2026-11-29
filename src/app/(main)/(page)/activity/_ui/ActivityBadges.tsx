@@ -1,4 +1,4 @@
-// [refactored] ReviewTypeBadge 는 shared/ui 로 옮겼다. 기존 import 경로를 깨지 않으려고 여기서 재수출한다.
+// ReviewTypeBadge 는 shared/ui 로 옮겼다. 기존 import 경로를 깨지 않으려고 여기서 재수출한다.
 import { ReviewTypeBadge, StatusLabel, type StatusTone } from '@/shared/ui'
 import type { ApplicationStatus } from '@/shared/types'
 

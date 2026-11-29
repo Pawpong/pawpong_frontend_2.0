@@ -16,7 +16,7 @@ interface ChatRoomFilterableListProps {
   gutterClassName?: string
 }
 
-// [refactored] sidebar/list가 공유하던 "필터 탭 바 + 빈 상태 + 방 아이템 맵" 블록을 공통 컴포넌트로 추출
+// sidebar/list가 공유하던 "필터 탭 바 + 빈 상태 + 방 아이템 맵" 블록을 공통 컴포넌트로 추출
 const ChatRoomFilterableList = ({
   activeRoomId,
   onSelectRoom,
@@ -77,7 +77,7 @@ const ChatRoomFilterableList = ({
         // PC 사이드바는 헤어라인 대신 행 사이를 띄워, 고른 방이 둥근 카드로 떨어져 보이게 한다
         <div
           className={cn(
-            // [refactored] 검색·필터는 고정, 방 목록만 스크롤 — 목록 화면·사이드바가 같다
+            // 검색·필터는 고정, 방 목록만 스크롤 — 목록 화면·사이드바가 같다
             'flex-1 divide-y divide-neutral-150 overflow-y-auto bg-white lap:space-y-1 lap:divide-y-0',
             gutterClassName,
           )}

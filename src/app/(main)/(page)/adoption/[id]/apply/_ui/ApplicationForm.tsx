@@ -161,7 +161,7 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
                   />
                 ))}
 
-              {/* [refactored] 인라인이던 문구를 상수로 — 조사 항목과 같은 형태로 통일 */}
+              {/* 인라인이던 문구를 상수로 — 조사 항목과 같은 형태로 통일 */}
               <CountedTextareaField {...ADOPTION_PLAN_FIELD} register={register} watch={watch} />
 
               {/* 입양준비 확인 체크 */}

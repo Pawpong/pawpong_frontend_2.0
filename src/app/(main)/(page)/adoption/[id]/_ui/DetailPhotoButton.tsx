@@ -7,7 +7,7 @@ interface DetailPhotoButtonProps {
   onClick?: () => void
 }
 
-// [refactored] 부모 정보·사육 환경이 같이 쓰는 정사각 사진 버튼 — 누르면 호출부가 사진 뷰어를 연다
+// 부모 정보·사육 환경이 같이 쓰는 정사각 사진 버튼 — 누르면 호출부가 사진 뷰어를 연다
 const DetailPhotoButton = ({ src, alt, sizes, onClick }: DetailPhotoButtonProps) => (
   <button
     type="button"

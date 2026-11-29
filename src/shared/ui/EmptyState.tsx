@@ -3,7 +3,7 @@ import { tv } from '@/shared/lib/tv'
 import { EmptyIllustration } from '@/shared/assets'
 import { cn } from '@/shared/lib/cn'
 
-// [refactored] 반복되던 여백 조합을 variant 로 고정 (px-0 py-6 하드코딩 제거)
+// 반복되던 여백 조합을 variant 로 고정 (px-0 py-6 하드코딩 제거)
 const emptyState = tv({
   base: 'flex flex-col items-center justify-center gap-3 text-center text-sm font-medium text-neutral-700',
   variants: {

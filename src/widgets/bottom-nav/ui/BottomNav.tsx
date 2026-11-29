@@ -20,7 +20,7 @@ const isServer = () => false
 
 const BottomNavView = ({ pathname }: { pathname: string }) => {
   const { me } = useMe()
-  const unreadChatCount = useChatUnreadCount() // [refactored] NativeTabSync 와 같은 조회를 훅으로
+  const unreadChatCount = useChatUnreadCount() // NativeTabSync 와 같은 조회를 훅으로
   // Suspense 안이라 늦게 하이드레이션된다. 그사이 NavBar 가 받아 둔 숫자로 첫 렌더를 그리면
   // 배지 없는 서버 HTML 과 어긋나므로, 하이드레이션이 끝난 뒤에만 배지를 보여 준다
   const hydrated = useSyncExternalStore(subscribeNothing, isClient, isServer)

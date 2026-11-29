@@ -60,7 +60,7 @@ const CommentComposerBar = ({ thread, className }: CommentComposerBarProps) => {
       <LoginPromptModal
         open={isPromptOpen}
         onOpenChange={setPromptOpen}
-        description={COMMUNITY_LOGIN_PROMPT.comment} // [refactored]
+        description={COMMUNITY_LOGIN_PROMPT.comment}
       />
     </div>
   )

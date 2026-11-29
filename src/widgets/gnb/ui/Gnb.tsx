@@ -45,7 +45,7 @@ const Gnb = () => {
               mo·tab 은 헤더가 좁아 12px 로 줄인다.
               비로그인은 nav 대신 로그인/회원가입 (Figma GNB '로그인' 상태) */}
           <div className="flex items-center gap-3 lap:gap-5">
-            {/* [refactored] 노출 조건은 AuthActions 가 판단한다. PC 는 NavBar 안 마이홈 자리에서 렌더 */}
+            {/* 노출 조건은 AuthActions 가 판단한다. PC 는 NavBar 안 마이홈 자리에서 렌더 */}
             <AuthActions placement="header-mobile" className="lap:hidden" />
             <NavBar className="hidden lap:flex" />
             {/* 알림은 상시 확인하는 정보라 메뉴 안에 숨기지 않고 헤더에 상주시킨다.

@@ -99,7 +99,7 @@ const CommunityContent = ({
   const filterPanelId = useId()
   const hasDiscovery = countCommunityDiscovery(discovery) > 0
   const filterUnavailable = hasDiscovery && experience.isError
-  const filtered = experienceEnabled && hasDiscovery // [refactored] 같은 개수 계산을 두 번 하지 않는다
+  const filtered = experienceEnabled && hasDiscovery // 같은 개수 계산을 두 번 하지 않는다
   const topicLabel = useCallback(
     (key: string) => experience.data?.topics.find((topic) => topic.key === key)?.label ?? key,
     [experience.data],

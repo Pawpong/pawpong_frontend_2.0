@@ -11,7 +11,7 @@ const OnboardingStepPage = ({ params }: { params: Promise<{ type: string; step: 
     notFound()
   }
 
-  // [refactored] 타입 가드 덕분에 as 캐스팅 제거
+  // 타입 가드 덕분에 as 캐스팅 제거
   if (!isStepForUser(type, step)) {
     notFound()
   }

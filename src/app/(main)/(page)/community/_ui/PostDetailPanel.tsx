@@ -45,7 +45,7 @@ interface PostDetailPanelProps {
   className?: string
 }
 
-// [refactored] 두 레이아웃 분기에 같은 값이 있어 상수로
+// 두 레이아웃 분기에 같은 값이 있어 상수로
 const COMPOSER_CLASS =
   'shrink-0 border-t border-neutral-150 bg-base-white px-4 pb-[env(safe-area-inset-bottom)]'
 
@@ -260,7 +260,7 @@ const PostDetailPanel = ({
       <LoginPromptModal
         open={isPromptOpen}
         onOpenChange={setPromptOpen}
-        description={COMMUNITY_LOGIN_PROMPT.reaction} // [refactored]
+        description={COMMUNITY_LOGIN_PROMPT.reaction}
       />
     </>
   )

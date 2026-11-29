@@ -18,7 +18,7 @@ const ChatSidebar = ({ activeRoomId, onSelectRoom, onRoomClosed }: ChatSidebarPr
         <ChatUserSearch onSelectRoom={onSelectRoom} />
       </div>
 
-      {/* [refactored] 필터 탭 + 방 목록 공통 컴포넌트로 대체 (사이드바는 독립 스크롤 유지) */}
+      {/* 필터 탭 + 방 목록 공통 컴포넌트로 대체 (사이드바는 독립 스크롤 유지) */}
       <ChatRoomFilterableList
         activeRoomId={activeRoomId}
         onSelectRoom={onSelectRoom}

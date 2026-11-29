@@ -18,7 +18,7 @@ const HEADER_AUTH_ITEM =
   'gap-0 rounded pr-1 pl-0 text-sm font-medium hover:bg-transparent tab:gap-0 tab:pr-1 tab:pl-0 tab:text-sm'
 
 /**
- * [refactored] GNB 인증 액션 — 비로그인 로그인 버튼 / 로그인 로그아웃 버튼.
+ * GNB 인증 액션 — 비로그인 로그인 버튼 / 로그인 로그아웃 버튼.
  * 노출 조건(쿠키를 읽기 전에는 그리지 않는다)을 여기서 판단해 헤더·nav 가 같은 분기를 복제하지 않게 한다.
  * 소셜 전용 서비스라 가입도 /login 에서 시작하므로 회원가입 버튼을 따로 두지 않는다.
  */
@@ -34,7 +34,7 @@ const AuthActions = ({ className, placement = 'header' }: AuthActionsProps) => {
   if (isLoggedIn && !showsLogout) return null
   if (!isLoggedIn && placement === 'menu-footer') return null
 
-  // [refactored] 로그인/로그아웃 분기가 같은 계산을 두 벌 갖고 있던 것을 하나로
+  // 로그인/로그아웃 분기가 같은 계산을 두 벌 갖고 있던 것을 하나로
   const itemClass = cn(AUTH_ITEM, placement === 'header' && HEADER_AUTH_ITEM)
   const iconClass = placement === 'header' ? 'size-7.5 shrink-0' : 'size-6 shrink-0'
 

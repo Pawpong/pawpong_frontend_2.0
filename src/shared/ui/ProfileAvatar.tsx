@@ -1,5 +1,5 @@
 import { cn } from '@/shared/lib/cn'
-import { PawPrintIcon } from '@/shared/assets' // [refactored] 빈 아바타 폴백 아이콘 유저글리프 → paw
+import { PawPrintIcon } from '@/shared/assets' // 빈 아바타 폴백 아이콘 유저글리프 → paw
 import { Avatar, AvatarFallback, AvatarImage } from './Avatar'
 
 interface ProfileAvatarProps {

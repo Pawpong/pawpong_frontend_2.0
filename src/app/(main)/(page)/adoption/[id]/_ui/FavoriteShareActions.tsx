@@ -19,7 +19,7 @@ interface FavoriteShareActionsProps {
   className?: string
 }
 
-// [refactored] 피그마 Frame1707484443 (관심있어요 + 공유) — 히어로/리스트 카드 공통 액션 행
+// 피그마 Frame1707484443 (관심있어요 + 공유) — 히어로/리스트 카드 공통 액션 행
 // 아이콘 32, 아이콘↔텍스트 gap-0, 텍스트 12px semibold #3e3e3e, 행 gap-16
 const FavoriteShareActions = ({
   isFavorite,

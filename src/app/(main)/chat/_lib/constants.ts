@@ -42,7 +42,7 @@ const CHAT_PANEL_HEIGHT = 'h-[calc(100dvh-var(--header-h))]'
 const CHAT_LIST_HEIGHT =
   'h-[calc(100dvh-var(--header-h)-3.5rem-env(safe-area-inset-bottom))] lap:h-[calc(100dvh-var(--header-h))]'
 
-// [refactored] 콘텐츠 폭 — 태블릿 이하는 꽉 채우고, PC에서만 880px 가운데 정렬
+// 콘텐츠 폭 — 태블릿 이하는 꽉 채우고, PC에서만 880px 가운데 정렬
 const CHAT_CONTENT_WIDTH = 'mx-auto w-full lap:max-w-[55rem]'
 
 export {

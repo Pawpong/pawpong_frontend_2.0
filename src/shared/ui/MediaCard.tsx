@@ -26,7 +26,7 @@ interface MediaCardProps {
   preload?: boolean
 }
 
-// [refactored] function 선언 → 화살표 함수, 주석 한국어화
+// function 선언 → 화살표 함수, 주석 한국어화
 /** 세로 카드 — 모양(크기·글자·배지 위치)은 이 컴포넌트가 정하고 호출부는 내용만 넘긴다. */
 const MediaCard = ({
   href,

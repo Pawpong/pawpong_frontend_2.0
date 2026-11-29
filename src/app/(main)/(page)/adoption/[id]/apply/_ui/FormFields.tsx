@@ -11,10 +11,10 @@ import { cn } from '@/shared/lib/cn'
 import type { ApplicationFormQuestion } from '@/shared/types'
 import type { ApplicationFormValues, ApplicationTextField } from '../_lib/schema'
 
-// [refactored] textarea 글자 수 제한(100)을 공통 컴포넌트 옆으로 이동 (ApplicationForm에서 옮겨옴)
+// textarea 글자 수 제한(100)을 공통 컴포넌트 옆으로 이동 (ApplicationForm에서 옮겨옴)
 const TEXTAREA_MAX_LENGTH = 100
 
-// [refactored] 라벨 + 필드 래퍼 — 라벨은 공통 TextLabel(Figma 926-25253 label-필수)에 위임
+// 라벨 + 필드 래퍼 — 라벨은 공통 TextLabel(Figma 926-25253 label-필수)에 위임
 const LabeledField = ({
   title,
   size = 'md',
@@ -36,7 +36,7 @@ const LabeledField = ({
   </div>
 )
 
-// [refactored] LabeledField + TextareaField + 글자 수 카운터 패턴(5회 반복) 통합
+// LabeledField + TextareaField + 글자 수 카운터 패턴(5회 반복) 통합
 const CountedTextareaField = ({
   title,
   placeholder,
@@ -62,7 +62,7 @@ const CountedTextareaField = ({
   </LabeledField>
 )
 
-// [refactored] 읽기 전용 입력(입양하는 동물) — 규격이 공통 Input과 같아 readOnly로 대체
+// 읽기 전용 입력(입양하는 동물) — 규격이 공통 Input과 같아 readOnly로 대체
 const ReadonlyInput = ({ value }: { value: string }) => <Input readOnly value={value} />
 
 /** 브리더가 신청서 질문 관리에서 추가한 커스텀 질문 — 간편 등록은 항상 textarea 타입이지만
@@ -109,7 +109,7 @@ const CheckboxField = ({
     control={control}
     name={name}
     render={({ field }) => (
-      // [refactored] 브랜드 스타일이 공통 Checkbox 기본값으로 이동 — 커스텀 className 제거
+      // 브랜드 스타일이 공통 Checkbox 기본값으로 이동 — 커스텀 className 제거
       <label className="flex w-full cursor-pointer items-center gap-1.5">
         <Checkbox checked={!!field.value} onCheckedChange={(v) => field.onChange(v === true)} />
         <span className="flex-1 text-sm leading-[1.5] font-medium text-neutral-850 tab:text-base">

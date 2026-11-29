@@ -36,7 +36,7 @@ export const MediaDialog = ({
         onKeyDown={onKeyDown}
         className={cn(
           'fixed top-1/2 left-1/2 z-modal flex w-[calc(100vw-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-neutral-150 bg-white text-neutral-850 shadow-lg',
-          // [refactored] 두 사진 뷰어가 각자 덮어쓰던 높이 규칙을 prop 으로
+          // 두 사진 뷰어가 각자 덮어쓰던 높이 규칙을 prop 으로
           fitContent ? 'max-h-[calc(100dvh-2rem)]' : 'h-[min(44rem,calc(100dvh-2rem))]',
           className,
         )}

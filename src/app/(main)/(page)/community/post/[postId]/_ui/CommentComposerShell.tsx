@@ -13,7 +13,7 @@ interface CommentComposerShellProps {
 }
 
 /**
- * [refactored] 댓글 입력 영역의 공통 골격 (py-3 + 아바타 + 본체).
+ * 댓글 입력 영역의 공통 골격 (py-3 + 아바타 + 본체).
  * 이전에는 CommentComposer와 CommentComposerBar의 비로그인 대체 UI가 같은 마크업을
  * 각자 들고 있어 한쪽만 고치면 어긋났다 — 껍데기를 여기로 모으고 본체만 갈아 끼운다.
  */

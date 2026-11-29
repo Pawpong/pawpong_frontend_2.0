@@ -41,7 +41,7 @@ export const getFavoriteBreeders = async (
 /** 친구 목록 세그먼트 — followers(나를 팔로우) / followings(내가 팔로우) */
 export type FollowSegment = 'followers' | 'followings'
 
-// [refactored] getFollowers/getFollowings 한 줄 래퍼 제거 — segment 인자 하나로 통일
+// getFollowers/getFollowings 한 줄 래퍼 제거 — segment 인자 하나로 통일
 /** 친구 목록 (팔로워/팔로잉) — 팔로우 최신순, 비로그인도 조회 가능 */
 export const getFollowList = async (
   userId: string,

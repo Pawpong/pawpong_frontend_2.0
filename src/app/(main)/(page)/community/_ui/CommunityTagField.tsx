@@ -99,7 +99,7 @@ export function CommunityTagField({
         </div>
       </div>
       <p id={`${id}-hint`} className="sr-only">
-        {/* [refactored] 개수 한도는 상수에서 */}
+        {/* 개수 한도는 상수에서 */}
         Enter 또는 쉼표로 추가 · 태그당 20자, 최대 {COMMUNITY_MAX_TAGS}개
       </p>
       {error && (

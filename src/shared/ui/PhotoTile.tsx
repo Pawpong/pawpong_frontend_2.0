@@ -16,7 +16,7 @@ interface PhotoTileProps {
   status?: ReactNode
 }
 
-// [refactored] function 선언 → 화살표 함수, 인라인 props 타입 → interface, 주석 한국어화
+// function 선언 → 화살표 함수, 인라인 props 타입 → interface, 주석 한국어화
 /** 사진만 있는 정사각 카드. 폭은 카드가 아니라 목록이 정한다. */
 const PhotoTile = ({
   href,

@@ -13,7 +13,7 @@ interface ParentInfoCardProps {
 }
 
 const ParentInfoCard = ({ detail, onImageClick }: ParentInfoCardProps) => {
-  // [refactored] onClick마다 재계산하던 부모 이미지 배열을 한 번만 계산
+  // onClick마다 재계산하던 부모 이미지 배열을 한 번만 계산
   const parentImages = detail.parents.map((p) => p.imageUrl)
 
   return (
@@ -26,7 +26,7 @@ const ParentInfoCard = ({ detail, onImageClick }: ParentInfoCardProps) => {
       <div className={cn(PHOTO_GRID_COLS, 'gap-4 tab:gap-5')}>
         {detail.parents.map((parent, i) => (
           <div key={parent.role} className="flex flex-col items-start gap-3">
-            {/* [refactored] 사육 환경과 같은 사진 버튼 */}
+            {/* 사육 환경과 같은 사진 버튼 */}
             <DetailPhotoButton
               src={parent.imageUrl}
               alt={`${parent.role} 사진`}

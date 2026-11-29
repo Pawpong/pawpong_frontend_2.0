@@ -1,7 +1,7 @@
 import { createQuery, createInfiniteQuery, STALE_TIME } from '@/shared/api'
 import { getMyProfile, getFavoriteBreeders, getFollowList, type FollowSegment } from './profile.api'
 
-// [refactored] 팔로워/팔로잉 쿼리가 segment만 다르고 동일 — 설정을 한 곳으로
+// 팔로워/팔로잉 쿼리가 segment만 다르고 동일 — 설정을 한 곳으로
 const followListQuery = (
   segment: FollowSegment,
   userId: string,

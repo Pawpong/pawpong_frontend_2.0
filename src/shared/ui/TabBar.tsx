@@ -33,7 +33,7 @@ interface TabBarProps {
 type TabBarListProps = Omit<TabBarProps, 'value' | 'onValueChange' | 'children' | 'className'>
 
 /**
- * [refactored] Tabs 루트에서 분리한 탭 바 본체.
+ * Tabs 루트에서 분리한 탭 바 본체.
  * 한 Tabs 안에서 가로 바와 세로 메뉴를 해상도별로 갈아끼워야 하는 화면(마이홈 2단)이 있어,
  * 루트 없이 리스트만 렌더할 수 있어야 한다. TabBar 는 이 컴포넌트에 루트만 씌운 것이다.
  */
