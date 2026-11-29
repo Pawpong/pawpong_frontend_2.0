@@ -1,21 +1,12 @@
 'use client'
 
-import { useState } from 'react'
-import {
-  CommunityPixelIcon,
-  type CommunityExperienceConfig,
-  type CommunityPixelIconName,
-} from '@/entities/community'
+import { CommunityPixelIcon, type CommunityPixelIconName } from '@/entities/community'
 import type { CommunityDiscoveryFilters } from '@/shared/types'
 import { cn } from '@/shared/lib/cn'
-import { Dialog, DialogContent, DialogTrigger } from '@/shared/ui/Dialog'
-import { FilterButton } from '@/shared/ui/FilterButton'
 import { SideNav } from '@/shared/ui/SideNav'
-import { CommunityDiscoveryPanel } from './discovery/CommunityDiscoveryPanel'
 import {
   categoryOf,
   COMMUNITY_CATEGORIES,
-  countDetailFilters,
   subTopicOf,
   subTopicsOf,
   withCategory,
@@ -23,6 +14,8 @@ import {
 } from './discovery/categories'
 
 export { AppliedFilters } from './discovery/AppliedFilters'
+export { CommunityDiscoveryPanel } from './discovery/CommunityDiscoveryPanel'
+export { countDetailFilters } from './discovery/categories'
 
 type Change = (value: CommunityDiscoveryFilters) => void
 
@@ -232,38 +225,5 @@ function SubTopicTabs({
         )
       })}
     </div>
-  )
-}
-
-/** 세부 조건 — 목록 정렬 옆 필터 아이콘 버튼. 기록·태그·담긴 자료·올린 시기를 고른다 */
-export function CommunityDetailFilter({
-  config,
-  value,
-  onChange,
-}: {
-  config: CommunityExperienceConfig
-  value: CommunityDiscoveryFilters
-  onChange: Change
-}) {
-  const [open, setOpen] = useState(false)
-  const count = countDetailFilters(value)
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <FilterButton label="세부 조건" count={count} />
-      </DialogTrigger>
-      <DialogContent className="top-auto bottom-0 flex max-h-[90dvh] w-full max-w-none translate-y-0 flex-col gap-0 overflow-hidden rounded-t-3xl rounded-b-none p-0 tab:top-1/2 tab:bottom-auto tab:max-h-[85dvh] tab:w-[calc(100%-3rem)] tab:max-w-[42rem] tab:-translate-y-1/2 tab:rounded-2xl tab:p-0">
-        {open && (
-          <CommunityDiscoveryPanel
-            config={config}
-            initialValue={value}
-            onApply={(next) => {
-              onChange(next)
-              setOpen(false)
-            }}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
   )
 }
