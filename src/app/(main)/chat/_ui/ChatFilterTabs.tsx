@@ -24,7 +24,6 @@ const ChatFilterTabs = ({ value, onChange, className }: ChatFilterTabsProps) => 
       {tabs.map((tab) => (
         <FilterTab
           key={tab.value}
-          look="chip"
           selected={value === tab.value}
           onClick={() => onChange(tab.value)}
         >

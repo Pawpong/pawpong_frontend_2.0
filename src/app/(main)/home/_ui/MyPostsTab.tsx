@@ -154,7 +154,6 @@ const MyPostsTab = ({ enabled }: { enabled: boolean }) => {
         {POST_FILTERS.map((option) => (
           <FilterTab
             key={option.value}
-            look="chip"
             selected={filter === option.value}
             onClick={() => setFilter(option.value)}
           >
