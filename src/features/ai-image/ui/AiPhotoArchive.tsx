@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { aiImageQueries } from '@/entities/ai-image'
 import { useAuthReadSession } from '@/shared/lib/useAuthReadSession'
@@ -16,9 +15,7 @@ import {
   DialogTitle,
   EmptyState,
   DeleteConfirmModal,
-  ListHeader,
 } from '@/shared/ui'
-import { EmptyStateLink } from '@/shared/ui/EmptyStateLink'
 import { GridSkeleton } from '@/shared/ui/Skeleton'
 import { useAiArchiveAction } from '../lib/useAiArchiveAction'
 import { ArchivePhotoCompare } from './ArchivePhotoCompare'
@@ -27,12 +24,6 @@ import { AiPostShareChoice } from './AiPostShareChoice'
 interface AiPhotoArchiveProps {
   /** 비로그인이면 조회하지 않는다 */
   enabled: boolean
-  /** 앞에서 몇 장만 보여줄지 (필터 탭 하단 미리보기용). 없으면 전부 */
-  limit?: number
-  /** limit 로 잘렸을 때 전체 보기 링크 */
-  moreHref?: string
-  /** 목록 위에 'AI 사진 n장' 제목과 새 사진 만들기 + 버튼을 둔다(마이홈 탭처럼 만들기 화면 밖에서 볼 때). */
-  createHref?: string
   /** 크게 본 사진 아래 붙일 이어가기 버튼(예: 반려동물 캐릭터 만들기). 다른 기능은 화면 조립 계층에서 넣는다. */
   renderResultAction?: (jobId: string, className?: string) => ReactNode
 }
@@ -54,22 +45,13 @@ const formatDate = (iso: string) =>
  * 사진을 누르면 크게 보고 저장·커뮤니티에 올리기·보관함에서 지우기를 할 수 있다.
  * 실패한 변환은 보여주지 않고, 진행 중인 것은 '만드는 중' 칸으로 둔다.
  */
-export function AiPhotoArchive({
-  enabled,
-  limit,
-  moreHref,
-  createHref,
-  renderResultAction,
-}: AiPhotoArchiveProps) {
+export function AiPhotoArchive({ enabled, renderResultAction }: AiPhotoArchiveProps) {
   const session = useAuthReadSession()
   if (!enabled || !session) return null
   return (
     <AiArchiveContent
       key={session.scope}
       session={session}
-      limit={limit}
-      moreHref={moreHref}
-      createHref={createHref}
       renderResultAction={renderResultAction}
     />
   )
@@ -77,9 +59,6 @@ export function AiPhotoArchive({
 
 function AiArchiveContent({
   session,
-  limit,
-  moreHref,
-  createHref,
   renderResultAction,
 }: Omit<AiPhotoArchiveProps, 'enabled'> & { session: AuthReadSession }) {
   const generationsQuery = useQuery(aiImageQueries.myGenerations(true, session))
@@ -92,7 +71,6 @@ function AiArchiveContent({
     filtersQuery.data?.find((filter) => filter.filterId === filterId)?.name ?? 'AI 필터'
 
   const items = (generationsQuery.data ?? []).filter((job) => job.status !== 'failed')
-  const visible = limit ? items.slice(0, limit) : items
   const opened = items.find((job) => job.jobId === openJobId) ?? null
   const action = useAiArchiveAction(session, opened?.jobId ?? null)
 
@@ -102,58 +80,28 @@ function AiArchiveContent({
     setConfirmHide(false)
     setShareComparison(false)
   }
-  // 마이홈 탭처럼 만들기 화면 밖에서 볼 때만 분양 목록과 같은 '제목 n장 +' 줄을 둔다
-  const header = createHref && (
-    <div className="mb-4">
-      <ListHeader
-        title="AI 사진"
-        count={generationsQuery.data ? items.length : undefined}
-        unit="장"
-        create={{ href: createHref, label: '새 사진 만들기' }}
-      />
-    </div>
-  )
   if (generationsQuery.isPending) {
-    return (
-      <>
-        {header}
-        <GridSkeleton
-          label="보관함을 불러오는 중이에요."
-          count={limit ?? 8}
-          className={ARCHIVE_GRID}
-        />
-      </>
-    )
+    return <GridSkeleton label="보관함을 불러오는 중이에요." count={8} className={ARCHIVE_GRID} />
   }
   if (generationsQuery.isError && !generationsQuery.data) {
     return (
-      <>
-        {header}
-        <EmptyState
-          role="alert"
-          illustration={false}
-          size="compact"
-          message="보관함을 불러오지 못했어요."
-          action={
-            <RetryButton
-              onRetry={() => void generationsQuery.refetch()}
-              isRetrying={generationsQuery.isFetching}
-            />
-          }
-        />
-      </>
+      <EmptyState
+        role="alert"
+        illustration={false}
+        size="compact"
+        message="보관함을 불러오지 못했어요."
+        action={
+          <RetryButton
+            onRetry={() => void generationsQuery.refetch()}
+            isRetrying={generationsQuery.isFetching}
+          />
+        }
+      />
     )
   }
+  // 보관함은 AI 필터 화면 아래에만 있어, 만들기로 가는 링크 없이 안내만 둔다
   if (items.length === 0) {
-    return (
-      <>
-        {header}
-        <EmptyState
-          message="아직 만든 AI 사진이 없어요. 첫 작품을 만들어 볼까요?"
-          action={<EmptyStateLink href="/ai-filter">AI 필터 써 보기</EmptyStateLink>}
-        />
-      </>
-    )
+    return <EmptyState message="아직 만든 AI 사진이 없어요. 첫 작품을 만들어 볼까요?" />
   }
 
   return (
@@ -170,9 +118,8 @@ function AiArchiveContent({
           />
         </div>
       )}
-      {header}
       <ul className={ARCHIVE_GRID} aria-label="내 AI 사진">
-        {visible.map((job) => {
+        {items.map((job) => {
           const done = job.status === 'succeeded' && !!job.resultImageUrl
           return (
             <li key={job.jobId}>
@@ -210,14 +157,6 @@ function AiArchiveContent({
           )
         })}
       </ul>
-      {limit && items.length > limit && moreHref && (
-        <Link
-          href={moreHref}
-          className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline underline-offset-4 focus-ring"
-        >
-          보관함 전체 보기 ({items.length})
-        </Link>
-      )}
 
       <Dialog
         open={!!opened}

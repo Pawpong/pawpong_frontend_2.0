@@ -11,7 +11,6 @@ test('개인 목록이 비면 같은 모양의 버튼으로 다음 행동을 안
     ['src/app/(main)/(page)/bookmarks/_ui/FavoritesTab.tsx', '/explore?type=adoption'],
     // 저장 피드 탭은 마이홈 게시글 탭의 '저장한 글' 칩으로 옮겼다
     ['src/app/(main)/home/_ui/MyPostsTab.tsx', '/community'],
-    ['src/features/ai-image/ui/AiPhotoArchive.tsx', '/ai-filter'],
   ]
   for (const [file, href] of cases) {
     const code = source(file)
