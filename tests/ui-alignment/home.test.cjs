@@ -31,3 +31,26 @@ test('마이홈 왼쪽 메뉴 링크는 모바일 전체 메뉴에도 있고, �
   }
   assert.match(source('src/widgets/gnb/ui/MobileMenu.tsx'), /\(isBreeder \|\| !item\.breederOnly\)/)
 })
+
+test('모바일 마이홈은 AI 사진 탭 자리에 관리 탭을 두고, 태블릿 이상 왼쪽 메뉴에는 관리 탭을 넣지 않음', () => {
+  const { loadTypescript } = require('../helpers/load-typescript.cjs')
+  const { MY_HOME_TABS, BREEDER_MY_HOME_TABS, BREEDER_ADMIN_LINKS } = loadTypescript(
+    'src/app/(main)/home/_lib/constants.ts',
+  )
+  for (const tabs of [MY_HOME_TABS, BREEDER_MY_HOME_TABS]) {
+    const values = tabs.map((tab) => tab.value)
+    assert.ok(!values.includes('ai-photos'))
+    assert.deepEqual(tabs.at(-1), { value: 'manage', label: '관리', mobileOnly: true })
+  }
+  assert.deepEqual(
+    BREEDER_ADMIN_LINKS.map((link) => link.href),
+    ['/adoption/application-form', '/profile/verification'],
+  )
+  assert.match(
+    source('src/app/(main)/home/_ui/HomeTabs.tsx'),
+    /\.filter\(\(tab\) => !tab\.mobileOnly\)/,
+  )
+  const content = source('src/app/(main)/home/_ui/MyHomeContent.tsx')
+  assert.match(content, /<TabsContent value="manage">\s*<MyHomeManage/)
+  assert.match(content, /adminLinks=\{isBreeder \? BREEDER_ADMIN_LINKS : \[\]\}/)
+})

@@ -15,8 +15,13 @@ import { cn } from '@/shared/lib/cn'
 import { useGnbHeight } from '@/shared/lib/useGnbHeight'
 import { HomeColumns } from './HomeColumns'
 
-/** 공통 탭 항목에 모바일용 짧은 이름만 더한다 */
-type HomeTabConfig = TabBarItem & { label: string; mobileLabel?: string }
+/** 공통 탭 항목에 모바일용 짧은 이름·모바일 전용 여부를 더한다 */
+type HomeTabConfig = TabBarItem & {
+  label: string
+  mobileLabel?: string
+  /** 모바일 가로 탭에만 — 태블릿 이상 왼쪽 메뉴에서는 뺀다 (관리 탭: 왼쪽 메뉴가 같은 링크를 나열) */
+  mobileOnly?: boolean
+}
 
 interface HomeSideLink {
   label: string
@@ -66,19 +71,21 @@ const SideNav = ({ tabs, sideLinks }: { tabs: HomeTabConfig[]; sideLinks: HomeSi
       className="h-auto flex-col items-stretch gap-1 bg-transparent p-0"
       aria-label="마이홈 콘텐츠"
     >
-      {tabs.map((tab) => (
-        <TabsTrigger
-          key={tab.value}
-          value={tab.value}
-          className={cn(
-            SIDE_ITEM,
-            'justify-start text-neutral-700 hover:bg-neutral-50',
-            'data-[state=active]:bg-primary-50 data-[state=active]:font-semibold data-[state=active]:text-primary-500',
-          )}
-        >
-          {tab.label}
-        </TabsTrigger>
-      ))}
+      {tabs
+        .filter((tab) => !tab.mobileOnly)
+        .map((tab) => (
+          <TabsTrigger
+            key={tab.value}
+            value={tab.value}
+            className={cn(
+              SIDE_ITEM,
+              'justify-start text-neutral-700 hover:bg-neutral-50',
+              'data-[state=active]:bg-primary-50 data-[state=active]:font-semibold data-[state=active]:text-primary-500',
+            )}
+          >
+            {tab.label}
+          </TabsTrigger>
+        ))}
     </TabsList>
 
     {sideLinks.length > 0 && (

@@ -1,10 +1,10 @@
 'use client'
 
 import { ChatPrivacySetting } from '@/features/chat-directory'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { AlertCircleIcon, CheckIcon, PixelArrowRightIcon } from '@/shared/assets'
+import { AlertCircleIcon, CheckIcon } from '@/shared/assets'
 import { profileQueries } from '@/entities/profile'
 import { useDeleteAdopterAccount } from '@/features/adopter'
 import { useLogoutAndRedirect } from '@/features/auth'
@@ -13,26 +13,33 @@ import { normalizeApiError } from '@/shared/api'
 import { cn } from '@/shared/lib/cn'
 import { useToast } from '@/shared/lib/useToast'
 import { WithdrawReason } from '@/shared/types'
-import { AlertMessage, PageShell, CtaModal, NavigationBar, ProfileAvatar } from '@/shared/ui'
+import {
+  AlertMessage,
+  PageShell,
+  CtaModal,
+  MENU_PRESSABLE,
+  MENU_ROW,
+  MenuGroup,
+  MenuLinkRow,
+  MenuRowArrow,
+  NavigationBar,
+  ProfileAvatar,
+  type MenuLink,
+} from '@/shared/ui'
 
 interface SettingsContentProps {
   userRole: 'adopter' | 'breeder'
 }
 
-interface SettingsLink {
-  href: string
-  label: string
-}
-
 // 신청·후기는 두 역할 모두에게 보인다 (전체 메뉴·마이홈과 같음) — 입양자는 보낸 신청·후기,
 // 브리더는 받은 신청·후기(와 예전에 보낸 기록)를 본다
-const ACTIVITY_LINKS: SettingsLink[] = [
+const ACTIVITY_LINKS: MenuLink[] = [
   { href: '/notifications', label: '알림센터' },
   { href: '/activity', label: '신청·후기 내역' },
 ]
 
 // 웹은 푸터에 같은 링크가 있고, 푸터를 숨기는 앱에서만 이 묶음을 보여준다
-const INFO_LINKS: SettingsLink[] = [
+const INFO_LINKS: MenuLink[] = [
   { href: '/about', label: '서비스 소개' },
   { href: '/faq', label: '자주 묻는 질문' },
   { href: '/terms-of-service', label: '이용약관' },
@@ -50,59 +57,19 @@ const LEAVE_DESCRIPTION = (
   </>
 )
 
-// 누르는 동안 옅은 회색이 깔린다 (hover 는 마우스 기기에서만) — 행과 프로필 줄이 같이 쓴다
-const PRESSABLE = 'focus-ring-inset transition-colors hover:bg-neutral-50 active:bg-neutral-100'
-
-// 토스 설정처럼 글자 한 줄 + 오른쪽 화살표
-const ROW = cn(
-  'flex min-h-14 w-full items-center gap-3 px-5 text-left disabled:cursor-not-allowed disabled:opacity-50',
-  PRESSABLE,
-)
-
 // 목록 밖 작은 글자 링크 (탈퇴하기·계정 영구삭제)
 const FOOT_LINK =
   'flex min-h-11 items-center rounded px-3 text-body-sm font-medium text-neutral-700 underline-offset-4 focus-ring hover:underline disabled:opacity-50'
-
-const RowArrow = () => (
-  <PixelArrowRightIcon aria-hidden className="size-3 shrink-0 text-neutral-300" />
-)
-
-const SettingsRow = ({ href, label }: SettingsLink) => (
-  <Link href={href} className={ROW}>
-    <span className="min-w-0 flex-1 text-body-lg font-medium text-neutral-850">{label}</span>
-    <RowArrow />
-  </Link>
-)
-
-/**
- * 묶음 하나 — 흰 바탕에 여백과 제목으로만 나눈다.
- * 묶음 제목은 포퐁 제목 글꼴(cafe24) 갈색으로 둔다.
- */
-const SettingsGroup = ({
-  title,
-  className,
-  children,
-}: {
-  title?: string
-  className?: string
-  children: ReactNode
-}) => (
-  <section className={cn('py-2', className)}>
-    {title && (
-      <h2 className="px-5 pt-3 pb-1 font-cafe24 text-body-md text-primary-600 tab:text-body-lg">
-        {title}
-      </h2>
-    )}
-    {children}
-  </section>
-)
 
 /** 맨 위 내 프로필 — 누르면 프로필 수정으로 간다 (토스 설정의 내 정보 카드) */
 const ProfileSummary = ({ userRole }: SettingsContentProps) => {
   const { data: me } = useQuery({ ...profileQueries.me(), throwOnError: false })
   return (
     <section>
-      <Link href="/profile/edit" className={cn('flex items-center gap-4 px-5 py-5', PRESSABLE)}>
+      <Link
+        href="/profile/edit"
+        className={cn('flex items-center gap-4 px-5 py-5', MENU_PRESSABLE)}
+      >
         <ProfileAvatar size="large" src={me?.profileImageUrl} alt="" />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="truncate font-cafe24 text-body-xl text-neutral-850">
@@ -112,7 +79,7 @@ const ProfileSummary = ({ userRole }: SettingsContentProps) => {
             {userRole === 'breeder' ? '브리더' : '입양자'} · 프로필 수정
           </span>
         </span>
-        <RowArrow />
+        <MenuRowArrow />
       </Link>
     </section>
   )
@@ -151,30 +118,35 @@ const SettingsContent = ({ userRole }: SettingsContentProps) => {
       <div className="frame-bleed-edge flex flex-col gap-3 tab:mx-0 tab:gap-4">
         <ProfileSummary userRole={userRole} />
 
-        <SettingsGroup title="알림·활동">
+        <MenuGroup title="알림·활동">
           {ACTIVITY_LINKS.map((item) => (
-            <SettingsRow key={item.href} {...item} />
+            <MenuLinkRow key={item.href} {...item} />
           ))}
-        </SettingsGroup>
+        </MenuGroup>
 
-        <SettingsGroup title="공개 범위">
+        <MenuGroup title="공개 범위">
           <ChatPrivacySetting />
-          <SettingsRow href="/account/content-rights" label="게시물 앱 표시 동의" />
-        </SettingsGroup>
+          <MenuLinkRow href="/account/content-rights" label="게시물 앱 표시 동의" />
+        </MenuGroup>
 
-        <SettingsGroup title="정보" className="hidden in-data-app:block">
+        <MenuGroup title="정보" className="hidden in-data-app:block">
           {INFO_LINKS.map((item) => (
-            <SettingsRow key={item.href} {...item} />
+            <MenuLinkRow key={item.href} {...item} />
           ))}
-        </SettingsGroup>
+        </MenuGroup>
 
-        <SettingsGroup>
-          <button type="button" onClick={logoutAndRedirect} disabled={isPending} className={ROW}>
+        <MenuGroup>
+          <button
+            type="button"
+            onClick={logoutAndRedirect}
+            disabled={isPending}
+            className={MENU_ROW}
+          >
             <span className="text-body-lg font-medium text-neutral-850">
               {isPending ? '로그아웃하는 중…' : '로그아웃'}
             </span>
           </button>
-        </SettingsGroup>
+        </MenuGroup>
 
         {/* 자주 쓰지 않고 되돌리기 어려운 계정 정리는 목록 밖 작은 글자로 둔다 */}
         <div className="flex items-center justify-center gap-1 px-5 pt-1">

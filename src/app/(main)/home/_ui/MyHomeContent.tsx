@@ -7,8 +7,6 @@ import { useQuery } from '@tanstack/react-query'
 import { RetryButton, buttonVariants, PageShell } from '@/shared/ui'
 import { transientQueryRecoveryOptions } from '@/shared/api'
 import { profileQueries } from '@/entities/profile'
-import { AiPhotoArchive } from '@/features/ai-image'
-import { PetResultLink } from '@/features/playground-pet'
 // [refactored] 분양 페이지와 동일한 목록 블록 — 위젯으로 공유
 import { MyPetPostingList } from '@/widgets/my-pet-postings'
 import { toMyProfileCardProps } from '../_lib/toMyProfileCardProps'
@@ -17,12 +15,14 @@ import { BreederIntroduction } from './BreederIntroduction'
 import { HomeTabs, TabsContent } from './HomeTabs'
 import { MyPostsTab } from './MyPostsTab'
 import { HomeSkeleton } from './HomeSkeleton'
+import { MyHomeManage } from './MyHomeManage'
 import {
   MY_HOME_TABS,
   BREEDER_MY_HOME_TABS,
   MY_ACTIVITY_HREF,
   MY_HOME_SIDE_LINKS,
   BREEDER_MY_HOME_SIDE_LINKS,
+  BREEDER_ADMIN_LINKS,
   MY_HOME_TAB_PANEL,
   MY_HOME_LISTINGS_PANEL,
 } from '../_lib/constants'
@@ -41,9 +41,10 @@ const MyHomeContent = () => {
   const isBreeder = myProfile?.role === 'breeder'
   // 활동 단계 기능이 꺼져 있으면 나의 활동 화면이 비므로 링크도 뺀다 — 켜짐 여부는 내 프로필 응답에 함께 온다
   const activityEnabled = !!myProfile?.activity?.enabled
-  const sideLinks = (isBreeder ? BREEDER_MY_HOME_SIDE_LINKS : MY_HOME_SIDE_LINKS).filter(
-    (link) => activityEnabled || link.href !== MY_ACTIVITY_HREF,
-  )
+  const withActivity = <T extends { href: string }>(links: T[]) =>
+    links.filter((link) => activityEnabled || link.href !== MY_ACTIVITY_HREF)
+  // 태블릿 이상 왼쪽 메뉴 아래 링크 — 모바일은 같은 화면을 '관리' 탭이 묶음으로 보여 준다
+  const sideLinks = withActivity(isBreeder ? BREEDER_MY_HOME_SIDE_LINKS : MY_HOME_SIDE_LINKS)
 
   // [refactored] navbar 는 2단(tab+)에서 숨고 sticky 도 아니라 높이를 잴 이유가 없어졌다.
   // sticky 기준은 GNB 하나뿐이고, 그건 HomeTabs 가 스스로 읽는다.
@@ -51,7 +52,7 @@ const MyHomeContent = () => {
   const defaultTab = isBreeder ? 'listings' : 'posts'
   // 프로필 조회 전에는 역할을 모르므로 선택값을 비워두고, 조회 후 역할별 기본 탭을 사용한다.
   // useState(defaultTab)로 바로 시드하면 최초 adopter 기본값('posts')이 브리더에게도 고정된다.
-  // AI 필터 화면의 '보관함 →' 처럼 특정 탭으로 바로 들어오는 링크(?tab=ai-photos)를 받는다
+  // 특정 탭으로 바로 들어오는 링크(?tab=)를 받는다. 없는 탭(예전 ?tab=ai-photos)은 기본 탭으로 연다
   const requestedTab = useSearchParams().get('tab')
   const [selectedTab, setSelectedTab] = useState<string | null>(requestedTab)
   const activeTab = tabs.find((tab) => tab.value === selectedTab)?.value ?? defaultTab
@@ -126,21 +127,18 @@ const MyHomeContent = () => {
         {/* 내가 쓴 글 — 입양자 공개 홈과 같은 1열 피드 카드 */}
         <TabsContent value="posts">
           {/* 작성한 글 / 댓글 단 글 / 좋아요한 글 / 저장한 글 칩 전환 — 내 글 조회는 profile 로드 후 활성화.
-              분양 목록·AI 사진 탭과 같은 여백이라 제목 줄이 탭을 바꿔도 같은 자리에 온다 */}
+              분양 목록 탭과 같은 여백이라 제목 줄이 탭을 바꿔도 같은 자리에 온다 */}
           <PageShell className={MY_HOME_TAB_PANEL}>
             <MyPostsTab enabled={!!myProfile} />
           </PageShell>
         </TabsContent>
 
-        <TabsContent value="ai-photos">
-          {/* 분양 목록 탭과 같은 여백 — 제목 줄이 탭을 바꿔도 같은 자리에 온다 */}
-          <PageShell className={MY_HOME_TAB_PANEL}>
-            <AiPhotoArchive
-              enabled={!!myProfile}
-              createHref="/ai-filter"
-              renderResultAction={(jobId) => <PetResultLink sourceJobId={jobId} />}
-            />
-          </PageShell>
+        {/* 관리 (모바일 탭) — 설정 화면과 같은 묶음 목록 */}
+        <TabsContent value="manage">
+          <MyHomeManage
+            adminLinks={isBreeder ? BREEDER_ADMIN_LINKS : []}
+            accountLinks={withActivity(MY_HOME_SIDE_LINKS)}
+          />
         </TabsContent>
       </HomeTabs>
     </div>
