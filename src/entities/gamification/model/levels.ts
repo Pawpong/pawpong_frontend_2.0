@@ -1,3 +1,4 @@
+import type { ActivityLevelSummary } from '@/shared/types'
 export const LEVEL_FAMILIES = [
   { key: 'first_meeting', name: '첫 만남' },
   { key: 'best_friend', name: '단짝' },
@@ -14,11 +15,11 @@ export interface ActivityLevel {
   nextValue: number | null
   nextExp: number | null
 }
-export type BreederLevel = Pick<ActivityLevel, 'value' | 'family'>
-/** API 가 문자열로 준 레벨 계열을 알려진 계열일 때만 BreederLevel 로 바꾼다 (모르는 계열이면 숨김) */
-export const toBreederLevel = (
-  level: { value: number; family: string } | null | undefined,
-): BreederLevel | null => {
+export type KnownActivityLevel = Pick<ActivityLevel, 'value' | 'family'>
+/** API 가 문자열로 준 레벨 계열을 알려진 계열일 때만 KnownActivityLevel 로 바꾼다 (모르는 계열이면 숨김) */
+export const toActivityLevel = (
+  level: ActivityLevelSummary | null | undefined,
+): KnownActivityLevel | null => {
   const family = LEVEL_FAMILIES.find((item) => item.key === level?.family)?.key
   return level && family ? { value: level.value, family } : null
 }

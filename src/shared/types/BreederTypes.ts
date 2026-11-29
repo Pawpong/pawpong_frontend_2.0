@@ -1,3 +1,4 @@
+import type { ActivityLevelSummary } from './ApiTypes'
 /**
  * 브리더 관련 타입 정의
  * 출처: breeder.ts, breeder-management.ts (중복 통합)
@@ -214,6 +215,8 @@ export interface BreederPublicProfile {
   isFavorited: boolean
   /** 로그인 사용자가 이 브리더를 팔로우 중인지 (비로그인/본인 조회는 false) */
   isFollowing: boolean
+  /** 공개 활동 레벨 — 응답에 함께 실려 온다. 레벨 공개가 꺼져 있거나 공개 조건이 아니면 null */
+  level?: ActivityLevelSummary | null
 }
 
 /** 브리더 프로필 수정 요청 — Partial<BreederProfileInfoDto> 기반 */
@@ -261,7 +264,7 @@ export interface Breeder {
   averageRating: number
   createdAt: string
   /** 공개 활동 레벨 — 탐색 목록에서만 온다. 레벨 공개가 꺼져 있거나 공개 조건이 아니면 null */
-  level?: { value: number; family: string } | null
+  level?: ActivityLevelSummary | null
 }
 
 export interface SearchBreederParams {

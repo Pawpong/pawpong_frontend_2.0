@@ -1,6 +1,6 @@
 'use client'
 
-import { usePublicActivityBadges } from '@/features/gamification'
+import { toActivityLevel } from '@/entities/gamification'
 import { Button, DeleteConfirmModal, InfiniteScrollTrigger, ListState } from '@/shared/ui'
 import type { CommunityComment } from '@/shared/types'
 import { CommentItem } from './CommentItem'
@@ -25,19 +25,8 @@ const CommentList = ({ thread }: CommentListProps) => {
     handleReply,
   } = thread
 
-  const authors = threads.flatMap((item) => [...(item.root ? [item.root] : []), ...item.replies])
-  const levels = usePublicActivityBadges(
-    authors.map((comment) => ({
-      ownerId: comment.authorId,
-      role: comment.authorModel === 'Breeder' ? 'breeder' : 'adopter',
-    })),
-  )
-  const levelFor = (comment: CommunityComment) =>
-    levels.find(
-      (owner) =>
-        owner.ownerId === comment.authorId &&
-        owner.role === (comment.authorModel === 'Breeder' ? 'breeder' : 'adopter'),
-    )?.level
+  // 작성자 레벨은 댓글 응답에 함께 실려 온다 (따로 요청하지 않음)
+  const levelFor = (comment: CommunityComment) => toActivityLevel(comment.authorLevel)
 
   // 삭제된 부모 아래 답글은 답글달기를 막는다 — 이미 없는 parentCommentId로 다시 작성하게 된다
   const renderReplies = (replies: CommunityComment[], canReply: boolean) =>

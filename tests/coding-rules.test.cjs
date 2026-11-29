@@ -48,8 +48,6 @@ test('cva 대신 tailwind-variants 의 tv 를 쓴다', () => {
 
 // 규칙을 넣을 때(2026-11-17) 이미 있던 곳. 새로 늘리지 않고, Query Factory 로 옮기면 여기서도 지운다.
 const QUERY_KEY_BASELINE = {
-  // shared 는 entities/gamification 을 import 할 수 없어(FSD) 활동 점수 키를 직접 쓴다
-  'src/shared/lib/QueryProvider.tsx': 2,
   'src/app/(main)/(page)/level/_ui/LevelGuideContent.tsx': 1,
   'src/app/(main)/chat/_ui/ChatUserSearch.tsx': 1,
   'src/entities/community/api/communityExperience.api.ts': 1,
@@ -57,9 +55,9 @@ const QUERY_KEY_BASELINE = {
   'src/entities/gamification/api/activity.api.ts': 1,
   'src/features/adopter/api/adopter.mutations.ts': 4,
   'src/features/chat-directory/ui/ChatPrivacySetting.tsx': 1,
-  'src/features/gamification/lib/usePublicActivityBadges.ts': 1,
   'src/features/gamification/ui/ActivityDashboard.tsx': 2,
-  'src/features/gamification/ui/MyLevelBadge.tsx': 1,
+  // QueryProvider 에서 옮겨 온 활동 점수 키 (대시보드와 같은 키)
+  'src/features/gamification/ui/ActivityRefreshBridge.tsx': 1,
   'src/features/in-app-purchase/ui/PlaygroundBilling.tsx': 3,
   'src/features/in-app-purchase/ui/PurchaseProvider.tsx': 2,
   'src/features/onboarding/ui/PhoneVerificationSection.tsx': 1,

@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { PublicActivityLevel } from '@/features/gamification'
+import { ActivityLevelBadge, toActivityLevel } from '@/entities/gamification'
 import Link from 'next/link'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
 import { ReportBreederAction } from '@/features/report'
@@ -47,10 +47,8 @@ const BreederRow = ({ breeder }: { breeder: AdoptionDetailDto['breeder'] }) => {
       {/* 마이홈처럼 이름 앞에 레벨 그림만 — 링크 안이라 안내 팝업 버튼은 끈다 */}
       <div className="flex min-w-0 flex-1 items-center gap-1">
         {!isWithdrawn && (
-          <PublicActivityLevel
-            owner={{ ownerId: breeder.id, role: 'breeder' }}
-            interactive={false}
-          />
+          // 레벨은 입양 상세 응답에 함께 실려 와 이름과 같이 뜬다 (따로 요청하지 않음)
+          <ActivityLevelBadge level={toActivityLevel(breeder.level)} showFamily />
         )}
         <p className={cn(TEXT.body, 'min-w-0 truncate')}>
           {isWithdrawn ? '탈퇴한 브리더' : breeder.nickname}

@@ -1,6 +1,6 @@
 'use client'
 
-import { toBreederLevel } from '@/entities/gamification'
+import { toActivityLevel } from '@/entities/gamification'
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
@@ -74,7 +74,7 @@ const BreederExploreContent = ({ query, emptyText, emptyAction }: BreederExplore
               return (
                 // 공개 레벨은 탐색 응답 카드에 함께 온다 (레벨 공개가 꺼져 있으면 null) — 따로 요청하지 않는다
                 <BreederCard
-                  level={toBreederLevel(breeder.level)}
+                  level={toActivityLevel(breeder.level)}
                   breeder={card}
                   preload={index < 4 && Boolean(card.imageUrl)}
                 />

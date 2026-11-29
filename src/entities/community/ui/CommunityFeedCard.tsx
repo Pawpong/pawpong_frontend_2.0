@@ -59,6 +59,7 @@ const CommunityFeedCard = ({
   followAction,
   mediaLayout = 'photo',
   metaSlot,
+  nameLeading,
   onReport,
   reportDialog,
   preload = false,
@@ -120,6 +121,7 @@ const CommunityFeedCard = ({
           />
           <div className="flex min-w-0 flex-col">
             <span className="flex min-w-0 items-center gap-1">
+              {nameLeading}
               <span className="min-w-0 truncate text-sm leading-[1.5] font-semibold text-neutral-850">
                 {author.nickname}
               </span>
