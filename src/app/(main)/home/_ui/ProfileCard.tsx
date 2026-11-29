@@ -35,6 +35,7 @@ import type {
   PaginationResponse,
 } from '@/shared/types'
 import { PublicProfileActions } from './PublicProfileActions'
+import { homeShareProps } from '../_lib/homeShareProps'
 
 // 백엔드 FollowUserCard → 모달이 쓰는 FollowUser (맞팔 여부는 두 플래그 조합)
 const toFollowUser = (card: FollowUserCard): FollowUser => ({
@@ -310,11 +311,12 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
           </p>
         )}
 
-        {/* 내 홈 — 프로필 편집 · 내 홈 공유. 남의 홈 팔로우·메시지 줄과 같은 배치·버튼 모양(secondary) */}
+        {/* 내 홈 — 프로필 편집 · 내 홈 공유. 남의 홈 팔로우·메시지 줄과 같은 배치·버튼 모양(secondary).
+            앱은 '마이' 헤더의 연필·공유 아이콘(MyHomeHeaderActions)이 대신해 숨긴다 */}
         {!isVisitor && (
           <div
             className={cn(
-              'flex w-full shrink-0 items-center gap-2.5 pc:gap-3',
+              'flex w-full shrink-0 items-center gap-2.5 in-data-app:hidden pc:gap-3',
               isSidebar ? 'tab:w-full' : 'pc:w-auto',
             )}
           >
@@ -327,14 +329,7 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
               </Link>
             </div>
             <div className={ACTION_LAYOUT}>
-              <ShareButton
-                trigger="button"
-                label="내 홈 공유"
-                url={`/home/${profileUserId}`}
-                title={`${profile.nickname}님의 홈`}
-                description={profile.bio}
-                imageUrl={profile.profileImageUrl}
-              />
+              <ShareButton trigger="button" label="내 홈 공유" {...homeShareProps(profile)} />
             </div>
           </div>
         )}

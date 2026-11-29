@@ -13,10 +13,8 @@ test('AI 사진 기능은 반려동물 기능을 직접 가져오지 않고 화�
     assert.match(source(file), /renderResultAction\?\.\(/, file)
   }
   assert.match(source('src/features/playground-pet/index.ts'), /export \{ PetResultLink \}/)
-  for (const file of [
-    'src/app/(main)/(page)/ai-filter/_ui/AiFilterContent.tsx',
-    'src/app/(main)/home/_ui/MyHomeContent.tsx',
-  ]) {
+  // 보관함은 AI 필터 화면에만 있다 (마이홈 AI 사진 탭은 관리 탭으로 바뀜)
+  for (const file of ['src/app/(main)/(page)/ai-filter/_ui/AiFilterContent.tsx']) {
     assert.match(
       source(file),
       /import \{ PetResultLink \} from '@\/features\/playground-pet'/,

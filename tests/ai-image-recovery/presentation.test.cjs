@@ -5,7 +5,8 @@ test('확인 대기 안내는 새 생성 대신 읽기 전용 재확인과 보�
   const markup = studioMarkup('pending')
   assert.match(markup, /결과 다시 확인/)
   assert.match(markup, /보관함 확인/)
-  assert.match(markup, /\/home\?tab=ai-photos/)
+  // 보관함은 같은 화면 아래 '내 AI 사진' 이다
+  assert.match(markup, /href="#ai-archive-heading"/)
   assert.doesNotMatch(markup, /포퐁 도트 초상화 씌우기|timeout of|role="alert"/)
   assert.doesNotMatch(studioMarkup('pending', false), /결과 다시 확인/)
 })
