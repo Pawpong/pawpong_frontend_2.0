@@ -2,7 +2,14 @@
 
 import { useRouter } from 'next/navigation'
 import { AlertCircleIcon, CheckIcon, InfoIcon, PawPrintIcon } from '@/shared/assets'
-import { AlertMessage, AsyncState, CtaModal, ExitConfirmModal, NavigationBar } from '@/shared/ui'
+import {
+  AlertMessage,
+  AsyncState,
+  CtaModal,
+  ExitConfirmModal,
+  FooterCtaBar,
+  NavigationBar,
+} from '@/shared/ui'
 import type { AdoptionDetailDto } from '@/shared/types'
 import { useApplicationForm } from '../_lib/useApplicationForm'
 import {
@@ -28,7 +35,6 @@ import {
   ReadonlyInput,
   CheckboxField,
   CustomQuestionField,
-  FooterCtaBar,
 } from './FormFields'
 
 interface ApplicationFormProps {
@@ -133,7 +139,8 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
       {/* ═══ 폼 영역 (Figma 1237-41470) — 모바일: 박스 없음 / 탭+: point-50 카드(#fffff1 p40 rounded12 max-w880) ═══ */}
       <form onSubmit={handleSubmit(onSubmit)}>
         {/* 페이지 틀 아래 여백에 더해 fixed CTA 바 높이(mo 80 / tab+ 64)만큼 비켜 둔다 */}
-        <div className="pb-20 tab:pb-16">
+        {/* 아래 여백 = 고정 바 높이 (mo 80 / tab+ 94) */}
+        <div className="pb-20 tab:pb-[5.875rem]">
           <div className="mx-auto max-w-[55rem]">
             {/* 폼 박스 — 섹션 간 gap 40 */}
             <div className="flex flex-col gap-10 tab:rounded-xl tab:bg-point-50 tab:p-10">
@@ -190,12 +197,25 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
 
         {/* ═══ 하단 CTA 바 (Figma 1654-161691/97/03) ═══ */}
         {/* 나가기는 상단 X 가 맡고, 하단 보조 버튼은 분양글 작성처럼 임시저장으로 쓴다 */}
+        {/* 공통 하단 바 — 모바일은 두 버튼 반반 */}
         <FooterCtaBar
-          onCancel={saveDraft}
-          cancelLabel={isSavingDraft ? DRAFT_SAVING_LABEL : DRAFT_SAVE_LABEL}
-          cancelLabelPc={isSavingDraft ? DRAFT_SAVING_LABEL : DRAFT_SAVE_LABEL}
-          isValid={isValid}
-          isPending={isPending}
+          secondary={{
+            label: isSavingDraft ? DRAFT_SAVING_LABEL : DRAFT_SAVE_LABEL,
+            onClick: saveDraft,
+          }}
+          primary={{
+            type: 'submit',
+            disabled: !isValid || isPending,
+            label: isPending ? (
+              '제출 중…'
+            ) : (
+              <>
+                <span className="tab:hidden">상담 신청하기</span>
+                <span className="hidden tab:inline pc:hidden">입양 상담</span>
+                <span className="hidden pc:inline">입양 상담하기</span>
+              </>
+            ),
+          }}
         >
           {/* 신청 실패·임시저장 결과 토스트 — 위치(바 높이 기준)는 FooterCtaBar가 잡는다 */}
           {toast.current && (

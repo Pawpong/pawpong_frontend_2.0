@@ -6,7 +6,7 @@ import {
   type UseFormRegister,
   type UseFormWatch,
 } from 'react-hook-form'
-import { Button, Checkbox, PageShell, Input, TextLabel, TextareaField } from '@/shared/ui'
+import { Checkbox, Input, TextLabel, TextareaField } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
 import type { ApplicationFormQuestion } from '@/shared/types'
 import type { ApplicationFormValues, ApplicationTextField } from '../_lib/schema'
@@ -120,73 +120,4 @@ const CheckboxField = ({
   />
 )
 
-// [refactored] 하단 CTA 바 — 버튼 스타일은 공통 Button(variant outline/primary)에 위임하고
-// 크기·반응형 라벨만 이 시안(Figma 1654-161691/97/03) 규격으로 얹는다
-const FooterCtaBar = ({
-  onCancel,
-  isValid,
-  isPending,
-  children,
-  cancelLabel = '신청 취소',
-  cancelLabelPc = '신청 취소하기',
-  submitLabel = '상담 신청하기',
-  submitLabelTab = '입양 상담',
-  submitLabelPc = '입양 상담하기',
-  pendingLabel = '제출 중…',
-}: {
-  onCancel: () => void
-  isValid: boolean
-  isPending: boolean
-  /** 바 위에 겹쳐 띄우는 요소 (실패 토스트) — 위치는 바가 자기 높이를 알고 잡는다 */
-  children?: ReactNode
-  /** 신청서 수정 화면 등 다른 문구가 필요한 호출부를 위한 오버라이드 — 기본은 신규 신청 문구 */
-  cancelLabel?: string
-  cancelLabelPc?: string
-  submitLabel?: string
-  submitLabelTab?: string
-  submitLabelPc?: string
-  pendingLabel?: string
-}) => (
-  <div className="fixed inset-x-0 bottom-0 z-10 bg-white">
-    {/* [refactored] bottom 값은 바 높이(mo 80 / tab+ 64)에서 나오므로 호출부가 아니라 여기서 관리 */}
-    {children && (
-      <PageShell className="absolute inset-x-0 bottom-20 tab:bottom-16">{children}</PageShell>
-    )}
-    {/* 바 배경은 화면 끝까지, 버튼 줄은 페이지 틀에 맞춘다 */}
-    <div className="page-shell flex items-center gap-2.5 py-4 tab:justify-end tab:gap-5 tab:py-3">
-      {/* 좌측 스페이서 (tab+) */}
-      <div className="hidden h-[2.8125rem] flex-1 tab:block" />
-      {/* 버튼 그룹 — mo: 전체폭 / tab+: 360px(max-536) */}
-      <div className="flex flex-1 items-center gap-2.5 tab:max-w-[33.5rem] tab:flex-none tab:basis-[22.5rem] tab:gap-5">
-        <div className="w-[7.3125rem] shrink-0 tab:w-auto tab:max-w-[16.125rem] tab:flex-1">
-          <Button intent="secondary" onClick={onCancel} width="full">
-            <span className="pc:hidden">{cancelLabel}</span>
-            <span className="hidden pc:inline">{cancelLabelPc}</span>
-          </Button>
-        </div>
-        <div className="max-w-[18.5625rem] flex-1 tab:max-w-[16.125rem]">
-          <Button type="submit" disabled={!isValid || isPending} width="full">
-            {isPending ? (
-              pendingLabel
-            ) : (
-              <>
-                <span className="tab:hidden">{submitLabel}</span>
-                <span className="hidden tab:inline pc:hidden">{submitLabelTab}</span>
-                <span className="hidden pc:inline">{submitLabelPc}</span>
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-    </div>
-  </div>
-)
-
-export {
-  LabeledField,
-  CountedTextareaField,
-  ReadonlyInput,
-  CheckboxField,
-  CustomQuestionField,
-  FooterCtaBar,
-}
+export { LabeledField, CountedTextareaField, ReadonlyInput, CheckboxField, CustomQuestionField }
