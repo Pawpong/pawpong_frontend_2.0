@@ -118,7 +118,6 @@ const ChipRow = <Value extends string>({
       {options.map((option) => (
         <FilterTab
           key={option.value}
-          look="chip"
           selected={value === option.value}
           aria-pressed={value === option.value}
           onClick={() => onSelect(option.value)}
@@ -145,7 +144,6 @@ export const ExploreCategoryChips = ({ query, onChange }: ExploreFiltersProps) =
       {ANIMAL_CATEGORIES.map((category) => (
         <FilterTab
           key={category}
-          look="chip"
           selected={query.category === category}
           aria-pressed={query.category === category}
           onClick={() => onChange({ category })}
