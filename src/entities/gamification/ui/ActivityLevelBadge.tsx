@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CtaModal } from '@/shared/ui'
-import { LEVEL_FAMILIES, LEVEL_NOTICE, type BreederLevel } from '../model/levels'
+import { LEVEL_FAMILIES, LEVEL_NOTICE, type KnownActivityLevel } from '../model/levels'
 const ATLAS = { url: '/gamification/levels-v1.png', width: 1145, height: 1374 }
 // 아틀라스 칸(220×240 등)은 정사각형이 아니고 그림이 칸 아래쪽에 치우쳐 있다. 칸을 통째로 쓰면
 // 아래로 처지고 옆으로 늘어나서, 레벨별 실제 그림 영역 [x, y, w, h] 만 잘라 쓴다 (알파 기준 실측).
@@ -66,12 +66,12 @@ export function LevelIcon({ value, size = 24 }: { value: number; size?: number }
  * 닉네임 앞에 붙이는 레벨 그림. 어느 화면이든 그림만 보이고 'Lv.n' 문구는 화면 낭독기용으로만 남는다.
  * 자리는 이름을 그리는 쪽이 정한다 — 항상 이름 앞(MediaCard titleLeading·AuthorInfo/피드 카드 nameLeading).
  */
-export function BreederLevelBadge({
+export function ActivityLevelBadge({
   level,
   showFamily = false,
   interactive = false,
 }: {
-  level?: BreederLevel | null
+  level?: KnownActivityLevel | null
   showFamily?: boolean
   interactive?: boolean
 }) {

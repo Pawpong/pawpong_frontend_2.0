@@ -11,7 +11,7 @@ import { EmptyStateLink } from '@/shared/ui/EmptyStateLink'
 import { profileQueries } from '@/entities/profile'
 import type { FavoriteBreederCard } from '@/shared/types'
 import type { FavoriteBreeder } from '@/shared/types'
-import { toBreederLevel } from '@/entities/gamification'
+import { toActivityLevel } from '@/entities/gamification'
 import { BreederCard } from '@/app/(main)/home/_ui/BreederCard'
 
 // 백엔드 FavoriteBreederCard → BreederCard 뷰 모델(FavoriteBreeder) 매핑
@@ -63,7 +63,7 @@ const FavoriteBreedersContent = () => {
           renderItem={(breeder, index) => (
             // 레벨은 즐겨찾기 응답에 함께 실려 온다 (탐색 카드와 같은 배지)
             <BreederCard
-              level={toBreederLevel(breeder.level)}
+              level={toActivityLevel(breeder.level)}
               breeder={toBreederCardModel(breeder)}
               preload={index < 4 && Boolean(breeder.profileImageUrl)}
             />

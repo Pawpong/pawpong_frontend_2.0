@@ -1,4 +1,4 @@
-import type { ActivityLevel, BreederLevel } from './levels'
+import type { ActivityLevel, KnownActivityLevel } from './levels'
 export interface ActivityBadge {
   key: string
   title: string
@@ -37,6 +37,6 @@ export interface ActivityBadgeOwner {
   role: 'adopter' | 'breeder'
 }
 export interface PublicActivityBadges extends ActivityBadgeOwner {
-  level: BreederLevel | null
+  level: KnownActivityLevel | null
   badges: PublicActivityBadge[]
 }

@@ -198,7 +198,7 @@ test('배지함은 획득한 배지만 선택하며 3개 한도에서 추가 선
   const { ActivityDashboard } = load('src/features/gamification/ui/ActivityDashboard.tsx', {
     '@/entities/gamification': {
       PixelActivityBadge: () => null,
-      BreederLevelBadge: () => null,
+      ActivityLevelBadge: () => null,
       ACTIVITY_LABELS: { comment: '댓글' },
     },
     '@/shared/ui': {
@@ -206,6 +206,7 @@ test('배지함은 획득한 배지만 선택하며 3개 한도에서 추가 선
       DetailLink: ({ href, label, className }) => createElement('a', { href, className }, label),
     },
     '@/shared/lib/fonts': { cafe24Proup: { className: '' } },
+    '../lib/invalidateActivityViews': { invalidateActivityViews: async () => {} },
     './activity.module.css': { default: {} },
   })
   const html = renderToStaticMarkup(
@@ -269,7 +270,7 @@ test('마이홈 이름 옆 내 레벨은 내 프로필 응답의 레벨을 그�
       default: ({ href, children }) => createElement('a', { href }, children),
     },
     '@/entities/gamification': {
-      BreederLevelBadge: ({ level }) => createElement('b', null, `Lv.${level.value}`),
+      ActivityLevelBadge: ({ level }) => createElement('b', null, `Lv.${level.value}`),
     },
   })
   assert.equal(renderToStaticMarkup(createElement(MyLevelBadge, { level: null })), '')
@@ -283,12 +284,149 @@ test('마이홈 이름 옆 내 레벨은 내 프로필 응답의 레벨을 그�
   )
 })
 test('글 목록에 실려 온 작성자 레벨은 알려진 계열일 때만 레벨 배지로 바꾼다', () => {
-  const { toBreederLevel } = load('src/entities/gamification/model/levels.ts')
-  assert.deepEqual(toBreederLevel({ value: 7, family: 'best_friend' }), {
+  const { toActivityLevel } = load('src/entities/gamification/model/levels.ts')
+  assert.deepEqual(toActivityLevel({ value: 7, family: 'best_friend' }), {
     value: 7,
     family: 'best_friend',
   })
-  assert.equal(toBreederLevel({ value: 7, family: 'unknown' }), null)
-  assert.equal(toBreederLevel(null), null)
-  assert.equal(toBreederLevel(undefined), null)
+  assert.equal(toActivityLevel({ value: 7, family: 'unknown' }), null)
+  assert.equal(toActivityLevel(null), null)
+  assert.equal(toActivityLevel(undefined), null)
+})
+
+test('대표 배지를 바꾼 뒤 같은 글 상세를 다시 열면 예전 배지 대신 새로 받아 온다', async () => {
+  const { QueryClient } = require('@tanstack/react-query')
+  const client = new QueryClient()
+  const root = (key) => ({ all: () => [key] })
+  const { invalidateActivityViews } = load(
+    'src/features/gamification/lib/invalidateActivityViews.ts',
+    {
+      '@/entities/adopter': { adopterQueries: root('adopter') },
+      '@/entities/adoption': { adoptionQueries: root('adoption') },
+      '@/entities/breeder': { breederQueries: root('breeder') },
+      '@/entities/community': { communityQueries: root('community') },
+      '@/entities/profile': { profileQueries: root('profile') },
+    },
+  )
+  // 글 상세는 캐시가 살아 있는 동안 다시 열어도 새로 받지 않는다
+  const openDetail = (badge) =>
+    client.fetchQuery({
+      queryKey: ['community', 'detail', 'post-1'],
+      queryFn: () => ({ authorActivity: { badges: [{ key: badge }] } }),
+      staleTime: 5 * 60_000,
+    })
+  await openDetail('old')
+  assert.equal((await openDetail('new')).authorActivity.badges[0].key, 'old')
+
+  await invalidateActivityViews(client)
+  assert.equal((await openDetail('new')).authorActivity.badges[0].key, 'new')
+  for (const key of ['profile', 'breeder', 'adopter', 'adoption']) {
+    client.setQueryData([key, 'x'], 1)
+  }
+  await invalidateActivityViews(client)
+  for (const key of ['profile', 'breeder', 'adopter', 'adoption']) {
+    assert.equal(client.getQueryState([key, 'x']).isInvalidated, true, key)
+  }
+  client.clear()
+})
+
+const levelViews = (me) => {
+  const root = (key) => ({ all: () => [key] })
+  return load('src/features/gamification/lib/invalidateActivityViews.ts', {
+    '@/entities/adopter': { adopterQueries: root('adopter') },
+    '@/entities/adoption': { adoptionQueries: root('adoption') },
+    '@/entities/breeder': { breederQueries: root('breeder') },
+    '@/entities/community': { communityQueries: root('community') },
+    '@/entities/profile': {
+      profileQueries: {
+        ...root('profile'),
+        me: () => ({ queryKey: ['profile', 'me'], queryFn: me }),
+      },
+    },
+  })
+}
+const freshFeed = (client) =>
+  client.setQueryData(['community', 'feed'], { pages: [] }) &&
+  (() => client.getQueryState(['community', 'feed']).isInvalidated)
+
+test('일반 저장 뒤에는 내 레벨이 실제로 바뀐 경우에만 레벨을 싣는 캐시를 갱신한다 (좋아요마다 피드를 다시 받지 않음)', async () => {
+  const { QueryClient } = require('@tanstack/react-query')
+  const level = (value) => ({ activity: { level: { value, family: 'first_meeting' } } })
+  let server = level(2)
+  const { refreshAfterActivity } = levelViews(async () => server)
+  const client = new QueryClient()
+
+  // 비로그인(내 프로필 없음): 내 프로필을 새로 묻지 않는다
+  let feedInvalidated = freshFeed(client)
+  await refreshAfterActivity(client)
+  assert.equal(client.getQueryData(['profile', 'me']), undefined)
+  assert.equal(feedInvalidated(), false)
+
+  client.setQueryData(['profile', 'me'], level(2))
+  await refreshAfterActivity(client)
+  assert.equal(feedInvalidated(), false)
+
+  server = level(3)
+  await refreshAfterActivity(client)
+  assert.equal(feedInvalidated(), true)
+  for (const key of ['breeder', 'adopter', 'adoption']) {
+    client.setQueryData([key, 'x'], 1)
+  }
+  feedInvalidated = freshFeed(client)
+  server = level(4)
+  await refreshAfterActivity(client)
+  for (const key of ['breeder', 'adopter', 'adoption']) {
+    assert.equal(client.getQueryState([key, 'x']).isInvalidated, true, key)
+  }
+  client.clear()
+})
+
+test('나의 활동 진입 동기화는 레벨이나 대표 배지가 바뀐 경우에만 레벨을 싣는 캐시를 갱신한다', async () => {
+  const { QueryClient } = require('@tanstack/react-query')
+  const { refreshIfActivityChanged } = levelViews(async () => null)
+  const client = new QueryClient()
+  const view = (value, displayBadges = ['a']) => ({
+    level: { value, family: 'first_meeting', nextValue: null, nextExp: null },
+    displayBadges,
+  })
+  client.setQueryData(['profile', 'me'], {
+    activity: { level: { value: 2, family: 'first_meeting' } },
+  })
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+  let feedInvalidated = freshFeed(client)
+  refreshIfActivityChanged(client, view(2), view(2))
+  await flush()
+  assert.equal(feedInvalidated(), false)
+
+  refreshIfActivityChanged(client, view(2, ['b']), view(2))
+  await flush()
+  assert.equal(feedInvalidated(), true)
+
+  feedInvalidated = freshFeed(client)
+  client.setQueryData(['profile', 'me'], {
+    activity: { level: { value: 2, family: 'first_meeting' } },
+  })
+  refreshIfActivityChanged(client, view(3), undefined)
+  await flush()
+  assert.equal(feedInvalidated(), true)
+  client.clear()
+})
+
+test('활동이 바뀌는 곳은 공통 갱신 함수를 쓰고, 일반 저장 뒤 갱신은 상위 계층 브리지가 맡는다', () => {
+  const fs = require('node:fs')
+  const read = (file) => fs.readFileSync(file, 'utf8')
+  const dashboard = read('src/features/gamification/ui/ActivityDashboard.tsx')
+  assert.match(dashboard, /refreshIfActivityChanged\(client, synced, previous\)/)
+  assert.match(dashboard, /void invalidateActivityViews\(client\)/)
+  assert.match(
+    read('src/features/gamification/ui/ActivityRefreshBridge.tsx'),
+    /refreshAfterActivity\(client\)/,
+  )
+  assert.match(read('src/app/layout.tsx'), /<ActivityRefreshBridge \/>\s*<\/QueryProvider>/)
+  // shared 는 활동 키를 직접 다루지 않는다
+  assert.doesNotMatch(
+    read('src/shared/lib/QueryProvider.tsx'),
+    /'gamification'|\['profile'\]|getMutationCache/,
+  )
 })

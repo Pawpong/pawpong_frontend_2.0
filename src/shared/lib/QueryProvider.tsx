@@ -79,27 +79,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       }),
   )
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const unsubscribe = queryClient.getMutationCache().subscribe((event) => {
-      if (
-        event.type !== 'updated' ||
-        event.action.type !== 'success' ||
-        event.mutation.options.mutationKey?.[0] === 'gamification'
-      )
-        return
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        void queryClient.invalidateQueries({ queryKey: ['gamification', 'private'] })
-        void queryClient.invalidateQueries({ queryKey: ['gamification', 'public'] })
-      }, 1500)
-    })
-    return () => {
-      unsubscribe()
-      clearTimeout(timer)
-    }
-  }, [queryClient])
-
+  // 일반 저장 뒤 활동 레벨 갱신은 features/gamification 의 ActivityRefreshBridge 가 맡는다
   useEffect(() => {
     const handleIdentityChange = createAuthQueryBoundary(queryClient)
 

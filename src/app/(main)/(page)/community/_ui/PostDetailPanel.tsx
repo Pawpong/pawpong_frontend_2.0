@@ -1,7 +1,7 @@
 'use client'
 
 import { BeforeAfterSlider } from '@/shared/ui'
-import { ActivityBadgeRow, BreederLevelBadge, toBreederLevel } from '@/entities/gamification'
+import { ActivityBadgeRow, ActivityLevelBadge, toActivityLevel } from '@/entities/gamification'
 
 import type { ReactNode } from 'react'
 import type { CommunityPostDetail } from '@/shared/types'
@@ -197,7 +197,7 @@ const PostDetailPanel = ({
           {/* 다른 화면과 같이 레벨 그림을 이름 앞에 둔다. 긴 이름은 이름만 줄인다 */}
           <span className="flex min-w-0 items-center gap-1">
             {/* 작성자 레벨·대표 배지는 상세 응답에 함께 실려 와 글과 같이 뜬다 */}
-            <BreederLevelBadge level={toBreederLevel(post.authorActivity?.level)} />
+            <ActivityLevelBadge level={toActivityLevel(post.authorActivity?.level)} />
             <span className="min-w-0 truncate text-body-lg font-semibold text-neutral-850">
               {post.authorNickname}
             </span>

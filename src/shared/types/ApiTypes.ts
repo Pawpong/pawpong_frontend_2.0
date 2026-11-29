@@ -47,3 +47,9 @@ export interface PaginationResponse<T> {
  * feed, notification, adopter 등에서 공통으로 사용
  */
 export type PaginatedApiResponse<T> = ApiResponseFull<PaginationResponse<T>>
+
+/** 사용자 정보 응답에 실려 오는 활동 레벨 — 활동 단계가 꺼져 있거나 공개하지 않으면 null */
+export interface ActivityLevelSummary {
+  value: number
+  family: string
+}

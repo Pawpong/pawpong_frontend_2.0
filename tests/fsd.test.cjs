@@ -20,6 +20,8 @@ const ALLOWED_DEEP_IMPORTS = {
   '@/features/playground-tools/ui/PlayResultCard': '카드 페이지 번들 분리',
   '@/features/playground-tools/ui/SharedPlayCardActions': '카드 페이지 번들 분리',
   '@/features/playground-tools/ui/ToolPage': '카드 페이지 번들 분리',
+  // 루트 레이아웃은 모든 페이지에 실린다 — 진입점의 활동 대시보드(CSS 포함)까지 싣지 않게 갱신 브리지만 가져온다
+  '@/features/gamification/ui/ActivityRefreshBridge': '루트 레이아웃 번들 분리',
 }
 
 // 로컬에만 두는 시안·실험 페이지는 검사하지 않는다 (steiger 설정의 ignores 와 같다)
