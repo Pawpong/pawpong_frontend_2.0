@@ -85,6 +85,7 @@ export const mapAdoptionDetail = (
       location: d.breeder.locationText,
       bpm: d.breeder.bpm,
       profileImageUrl: d.breeder.profileImageUrl,
+      level: d.breeder.level ?? null,
     },
     health,
     parents,

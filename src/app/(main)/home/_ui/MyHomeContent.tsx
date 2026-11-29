@@ -7,7 +7,6 @@ import { useQuery } from '@tanstack/react-query'
 import { RetryButton, buttonVariants, PageShell } from '@/shared/ui'
 import { transientQueryRecoveryOptions } from '@/shared/api'
 import { profileQueries } from '@/entities/profile'
-import { activityConfigOptions } from '@/entities/gamification'
 import { AiPhotoArchive } from '@/features/ai-image'
 import { PetResultLink } from '@/features/playground-pet'
 // [refactored] 분양 페이지와 동일한 목록 블록 — 위젯으로 공유
@@ -40,9 +39,8 @@ const MyHomeContent = () => {
   })
   const myProfile = profileQuery.data
   const isBreeder = myProfile?.role === 'breeder'
-  // 활동 단계 기능이 꺼져 있으면 나의 활동 화면이 비므로 링크도 뺀다
-  const activityConfig = useQuery(activityConfigOptions)
-  const activityEnabled = !!activityConfig.data?.enabled && !activityConfig.isError
+  // 활동 단계 기능이 꺼져 있으면 나의 활동 화면이 비므로 링크도 뺀다 — 켜짐 여부는 내 프로필 응답에 함께 온다
+  const activityEnabled = !!myProfile?.activity?.enabled
   const sideLinks = (isBreeder ? BREEDER_MY_HOME_SIDE_LINKS : MY_HOME_SIDE_LINKS).filter(
     (link) => activityEnabled || link.href !== MY_ACTIVITY_HREF,
   )

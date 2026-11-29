@@ -12,7 +12,7 @@ const { CommentList } = load('src/app/(main)/(page)/community/post/[postId]/_ui/
     ListState: 'list-state',
     InfiniteScrollTrigger: 'trigger',
   },
-  '@/features/gamification': { usePublicActivityBadges: () => [] },
+  '@/entities/gamification': { toBreederLevel: (level) => level ?? null },
   './CommentItem': { CommentItem: 'comment' },
   './CommentEditForm': { CommentEditForm: 'edit' },
   './CommentActionFeedback': { CommentActionFeedback: 'feedback' },

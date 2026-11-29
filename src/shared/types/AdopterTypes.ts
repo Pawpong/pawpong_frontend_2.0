@@ -46,6 +46,8 @@ export interface AdopterPublicProfile {
   /** 내가 팔로우하는 수 */
   followingCount: number
   isFollowing: boolean
+  /** 공개 활동 레벨 — 응답에 함께 실려 온다. 레벨 공개가 꺼져 있거나 공개 조건이 아니면 null */
+  level?: { value: number; family: string } | null
 }
 
 export interface AdopterProfileUpdateRequest {
