@@ -202,8 +202,8 @@ test('보류 상세는 두 레이아웃 모두 댓글 작성과 반응 및 공�
     },
     '@/entities/gamification': {
       ActivityBadgeRow: () => null,
-      BreederLevelBadge: () => null,
-      toBreederLevel: (level) => level ?? null,
+      ActivityLevelBadge: () => null,
+      toActivityLevel: (level) => level ?? null,
     },
   }).PostDetailPanel
   for (const layout of ['stacked', 'side-by-side']) {

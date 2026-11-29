@@ -1,3 +1,4 @@
+import type { ActivityLevelSummary } from './ApiTypes'
 import type { CommunityPostReview } from './CommunityReviewTypes'
 
 /** 작성자가 공개한 두 사진의 비포·애프터 비교 인덱스 */
@@ -23,7 +24,7 @@ export type CommunityPostStatus = 'draft' | 'published'
 
 /** 작성자 공개 레벨·대표 배지 — 메인 피드 목록에만 실린다. 활동 단계가 꺼져 있으면 null */
 export interface CommunityAuthorActivity {
-  level: { value: number; family: string } | null
+  level: ActivityLevelSummary | null
   badges: { key: string; title: string; description: string; earnedAt: string }[]
 }
 

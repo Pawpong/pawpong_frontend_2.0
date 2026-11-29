@@ -1,6 +1,6 @@
 'use client'
 
-import { BreederLevelBadge, toBreederLevel } from '@/entities/gamification'
+import { ActivityLevelBadge, toActivityLevel } from '@/entities/gamification'
 import { MyLevelBadge } from '@/features/gamification'
 import { useState } from 'react'
 import Link from 'next/link'
@@ -276,9 +276,9 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
               {/* 입양자 'mine'·브리더 'mine-breeder' 모두 내 홈이다 */}
               {/* 레벨은 프로필 응답에 함께 실려 와 이름과 같이 뜬다 (따로 요청하지 않음) */}
               {isVisitor ? (
-                <BreederLevelBadge level={toBreederLevel(profile.level)} showFamily interactive />
+                <ActivityLevelBadge level={toActivityLevel(profile.level)} showFamily interactive />
               ) : (
-                <MyLevelBadge level={toBreederLevel(profile.level)} />
+                <MyLevelBadge level={toActivityLevel(profile.level)} />
               )}
               <p className="min-w-0 truncate text-lg leading-[1.5] font-semibold text-neutral-850 pc:text-xl">
                 {profile.nickname}

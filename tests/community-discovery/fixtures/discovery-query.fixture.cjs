@@ -34,8 +34,8 @@ function renderDiscoveryQuery(config, query = 'media=map') {
     },
     '@/entities/gamification': {
       ActivityBadgeRow: nothing,
-      BreederLevelBadge: nothing,
-      toBreederLevel: () => null,
+      ActivityLevelBadge: nothing,
+      toActivityLevel: () => null,
     },
     '@/features/community': {
       useDeletePostConfirm: () => ({ modalProps: {} }),

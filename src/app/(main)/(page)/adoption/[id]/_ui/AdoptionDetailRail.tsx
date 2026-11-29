@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { BreederLevelBadge, toBreederLevel } from '@/entities/gamification'
+import { ActivityLevelBadge, toActivityLevel } from '@/entities/gamification'
 import Link from 'next/link'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
 import { ReportBreederAction } from '@/features/report'
@@ -48,7 +48,7 @@ const BreederRow = ({ breeder }: { breeder: AdoptionDetailDto['breeder'] }) => {
       <div className="flex min-w-0 flex-1 items-center gap-1">
         {!isWithdrawn && (
           // 레벨은 입양 상세 응답에 함께 실려 와 이름과 같이 뜬다 (따로 요청하지 않음)
-          <BreederLevelBadge level={toBreederLevel(breeder.level)} showFamily />
+          <ActivityLevelBadge level={toActivityLevel(breeder.level)} showFamily />
         )}
         <p className={cn(TEXT.body, 'min-w-0 truncate')}>
           {isWithdrawn ? '탈퇴한 브리더' : breeder.nickname}
