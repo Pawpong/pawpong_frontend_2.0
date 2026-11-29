@@ -74,14 +74,15 @@ const CommunityContent = ({
     [query],
   )
   const { petType, sort, search: appliedSearch, discovery } = navigation
-  const changeNavigation = (next: Partial<CommunityFeedNavigation>) => {
-    router.replace(communityFeedHref({ ...navigation, ...next }), { scroll: false })
-  }
   // 카드(CommunityFeedItem, memo)에 넘기는 함수는 고정해 둔다 — 새로 만들면 새 페이지마다 모든 카드가 다시 그려진다
-  const setDiscovery = useCallback(
-    (next: CommunityDiscoveryFilters) =>
-      router.replace(communityFeedHref({ ...navigation, discovery: next }), { scroll: false }),
+  const changeNavigation = useCallback(
+    (next: Partial<CommunityFeedNavigation>) =>
+      router.replace(communityFeedHref({ ...navigation, ...next }), { scroll: false }),
     [router, navigation],
+  )
+  const setDiscovery = useCallback(
+    (next: CommunityDiscoveryFilters) => changeNavigation({ discovery: next }),
+    [changeNavigation],
   )
   const experience = useQuery({
     ...communityExperienceConfigOptions,
