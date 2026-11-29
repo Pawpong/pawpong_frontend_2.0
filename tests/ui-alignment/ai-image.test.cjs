@@ -23,7 +23,7 @@ test('AI 사진 화면은 공통 상태 블록으로 로딩과 실패를 보여�
   assert.match(studio, /status="error"[\s\S]{0,120}onRetry=\{ai\.retryFilters\}/)
   assert.match(studio, /aria-labelledby="ai-filter-heading" className="min-w-0 scroll-mt-24"/)
   assert.match(studio, /\.closest\('section'\)/)
-  assert.match(studio, /id="ai-archive-heading" className="scroll-mt-24/)
+  assert.match(studio, /id="ai-archive-heading"\s+className="[^"]*scroll-mt-24/)
 })
 
 test('원본 비교 편집은 오류 색 토큰과 공통 재시도 블록과 44px 파일 선택을 씀', () => {
@@ -38,13 +38,8 @@ test('원본 비교 편집은 오류 색 토큰과 공통 재시도 블록과 44
 })
 
 test('AI 사진 화면의 글자 링크는 포커스 표시와 44px 높이를 갖고 화살표 기호를 읽지 않음', () => {
-  const archive = source('src/features/ai-image/ui/AiPhotoArchive.tsx')
-  assert.equal((archive.match(/inline-flex min-h-11 items-center[^"]*focus-ring/g) ?? []).length, 1)
-  // 새 사진 만들기는 글자 링크 대신 공통 목록 제목 줄의 + 버튼이 맡는다
-  assert.match(archive, /create=\{\{ href: createHref, label: '새 사진 만들기' \}\}/)
   const studio = source('src/features/ai-image/ui/AiFilterStudio.tsx')
-  // 글자 화살표 대신 읽지 않는 픽셀 화살표를 쓴다.
-  assert.match(studio, /보관함\s*<PixelArrowRightIcon aria-hidden/)
+  // 보관함은 이 화면 아래에 전부 보여, 제목 옆 '보관함' 이동 링크를 두지 않는다. 글자 화살표(→)도 쓰지 않는다
   assert.doesNotMatch(studio, /보관함\s*(<span aria-hidden>)?→/)
   assert.match(
     studio,

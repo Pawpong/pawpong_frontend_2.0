@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { aiImageQueries } from '@/entities/ai-image'
-import { PawPrintIcon, PixelArrowRightIcon } from '@/shared/assets'
+import { PawPrintIcon } from '@/shared/assets'
 import { PLAYGROUND_BILLING_ENABLED } from '@/shared/config'
 import { cafe24Proup } from '@/shared/lib/fonts'
 import { cn } from '@/shared/lib/cn'
@@ -477,8 +477,9 @@ export function AiFilterStudio({
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {ai.canResume && <Button onClick={() => void checkResult()}>결과 다시 확인</Button>}
+                {/* 보관함은 이 화면 아래 '내 AI 사진' 이다 */}
                 <Link
-                  href="/home?tab=ai-photos"
+                  href="#ai-archive-heading"
                   className={buttonVariants({ intent: 'secondary' })}
                 >
                   보관함 확인
@@ -595,27 +596,16 @@ export function AiFilterStudio({
         </section>
       )}
 
-      {/* 보관함 미리보기 */}
+      {/* 보관함 — 내가 만든 AI 사진 전체. 다른 화면의 '보관함' 링크도 여기(#ai-archive-heading)로 온다 */}
       {isLoggedIn && (
         <section aria-labelledby="ai-archive-heading" className="mt-14">
-          <div className="mb-3 flex items-end justify-between">
-            <h2 id="ai-archive-heading" className="scroll-mt-24 text-lg font-bold text-neutral-850">
-              내 AI 사진
-            </h2>
-            <Link
-              href="/home?tab=ai-photos"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 focus-ring"
-            >
-              보관함
-              <PixelArrowRightIcon aria-hidden className="ml-1.5 size-3" />
-            </Link>
-          </div>
-          <AiPhotoArchive
-            enabled={isLoggedIn}
-            limit={8}
-            moreHref="/home?tab=ai-photos"
-            renderResultAction={renderResultAction}
-          />
+          <h2
+            id="ai-archive-heading"
+            className="mb-3 scroll-mt-24 text-lg font-bold text-neutral-850"
+          >
+            내 AI 사진
+          </h2>
+          <AiPhotoArchive enabled={isLoggedIn} renderResultAction={renderResultAction} />
         </section>
       )}
 

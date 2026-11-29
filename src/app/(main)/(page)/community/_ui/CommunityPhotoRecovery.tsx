@@ -24,7 +24,7 @@ export function CommunityPhotoRecovery({ source }: { source: 'ai-photo' | 'memor
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
-          href={card ? '/playground/memory-card' : '/home?tab=ai-photos'}
+          href={card ? '/playground/memory-card' : '/ai-filter#ai-archive-heading'}
           className={buttonVariants({ intent: 'secondary', size: 'md' })}
         >
           {card ? '추억 카드 다시 만들기' : 'AI 보관함에서 고르기'}

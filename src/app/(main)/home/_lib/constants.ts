@@ -9,12 +9,13 @@ const HOME_TAB = {
   feed: { value: 'posts', label: '피드' },
   reviews: { value: 'reviews', label: '후기' },
   myPosts: { value: 'posts', label: '내가 쓴 글' },
-  aiPhotos: { value: 'ai-photos', label: 'AI 사진' },
+  // 모바일 전용 — 태블릿 이상은 왼쪽 메뉴가 같은 링크를 나열한다. AI 사진은 AI 필터 화면 보관함에서 본다
+  manage: { value: 'manage', label: '관리', mobileOnly: true },
 } satisfies Record<string, HomeTabConfig>
 
 // [refactored] 배열은 항목 조합만 담당
 // 마이홈 탭은 내가 만든 콘텐츠만 둔다 — 즐겨찾는 브리더는 저장목록, 나의 활동은 /my-activity 로 옮겼다
-const MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.myPosts, HOME_TAB.aiPhotos]
+const MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.myPosts, HOME_TAB.manage]
 
 const BREEDER_HOME_TABS: HomeTabConfig[] = [
   HOME_TAB.publicListings,
@@ -23,30 +24,41 @@ const BREEDER_HOME_TABS: HomeTabConfig[] = [
 ]
 
 // 브리더 마이홈은 시안(3170-825849)이 '게시글' 표기 — 입양자 마이홈의 '내가 쓴 글'과 다르다
-const BREEDER_MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.listings, HOME_TAB.posts, HOME_TAB.aiPhotos]
+const BREEDER_MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.listings, HOME_TAB.posts, HOME_TAB.manage]
 
-// 마이홈 사이드바 하단 이동 링크 — 전체메뉴에만 있던 내 계정 화면들을 마이홈에 모은다.
+// 마이홈 내 계정 화면 링크 — 태블릿 이상은 왼쪽 메뉴 아래, 모바일은 '관리' 탭에 둔다.
 // 나의 활동은 활동 단계 기능이 켜져 있을 때만 MyHomeContent 가 남긴다
 const MY_ACTIVITY_HREF = '/my-activity'
 
+// [refactored] 링크 항목 단일 출처 — 탭(HOME_TAB)처럼 배열은 조합만 맡는다
+const HOME_LINK = {
+  bookmarks: { label: '관심 목록', href: '/bookmarks' },
+  activity: { label: '신청·후기', href: '/activity' },
+  myActivity: { label: '나의 활동', href: MY_ACTIVITY_HREF },
+  settings: { label: '설정', href: '/settings' },
+  applicationForm: { label: '신청서 질문 관리', href: '/adoption/application-form' },
+  verification: { label: '인증 서류 관리', href: '/profile/verification' },
+}
+
 const MY_HOME_SIDE_LINKS = [
-  { label: '관심 목록', href: '/bookmarks' },
-  { label: '신청·후기', href: '/activity' },
-  { label: '나의 활동', href: MY_ACTIVITY_HREF },
-  { label: '설정', href: '/settings' },
+  HOME_LINK.bookmarks,
+  HOME_LINK.activity,
+  HOME_LINK.myActivity,
+  HOME_LINK.settings,
 ]
 
-// 브리더 마이홈 전용 — 신청서 질문 관리·인증 서류는 브리더만 쓴다
+// 브리더만 쓰는 화면 — 관리 탭에서는 '브리더 관리' 묶음으로 따로 둔다
+const BREEDER_ADMIN_LINKS = [HOME_LINK.applicationForm, HOME_LINK.verification]
+
 const BREEDER_MY_HOME_SIDE_LINKS = [
-  { label: '관심 목록', href: '/bookmarks' },
-  { label: '신청·후기', href: '/activity' },
-  { label: '나의 활동', href: MY_ACTIVITY_HREF },
-  { label: '신청서 질문 관리', href: '/adoption/application-form' },
-  { label: '인증 서류 관리', href: '/profile/verification' },
-  { label: '설정', href: '/settings' },
+  HOME_LINK.bookmarks,
+  HOME_LINK.activity,
+  HOME_LINK.myActivity,
+  ...BREEDER_ADMIN_LINKS,
+  HOME_LINK.settings,
 ]
 
-// 마이홈 탭 본문(분양 목록·게시글·AI 사진) 공통 위아래 여백 — PageShell 과 함께 쓴다.
+// 마이홈 탭 본문(분양 목록·게시글) 공통 위아래 여백 — PageShell 과 함께 쓴다.
 // 2단(tab+)은 오른쪽 컬럼이 이미 위 여백을 가져 위를 0으로 둬야 왼쪽 프로필 카드와 윗선이 맞는다
 const MY_HOME_TAB_PANEL = 'py-5 tab:pt-0 tab:pb-10'
 
@@ -70,6 +82,7 @@ export {
   MY_ACTIVITY_HREF,
   MY_HOME_SIDE_LINKS,
   BREEDER_MY_HOME_SIDE_LINKS,
+  BREEDER_ADMIN_LINKS,
   MY_HOME_TAB_PANEL,
   MY_HOME_LISTINGS_PANEL,
   CARD_GRID,
