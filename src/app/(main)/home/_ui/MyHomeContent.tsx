@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { RetryButton, buttonVariants, PageShell } from '@/shared/ui'
+import { RetryButton, RootHeader, buttonVariants, PageShell } from '@/shared/ui'
 import { transientQueryRecoveryOptions } from '@/shared/api'
 import { profileQueries } from '@/entities/profile'
 // [refactored] 분양 페이지와 동일한 목록 블록 — 위젯으로 공유
@@ -16,6 +16,7 @@ import { HomeTabs, TabsContent } from './HomeTabs'
 import { MyPostsTab } from './MyPostsTab'
 import { HomeSkeleton } from './HomeSkeleton'
 import { MyHomeManage } from './MyHomeManage'
+import { MyHomeHeaderActions } from './MyHomeHeaderActions'
 import {
   MY_HOME_TABS,
   BREEDER_MY_HOME_TABS,
@@ -57,10 +58,20 @@ const MyHomeContent = () => {
   const [selectedTab, setSelectedTab] = useState<string | null>(requestedTab)
   const activeTab = tabs.find((tab) => tab.value === selectedTab)?.value ?? defaultTab
   const profileCardProps = myProfile ? toMyProfileCardProps(myProfile) : null
+  // 앱 하단 탭 '마이' 루트 머리 — 앱은 로고 바를 숨기고 이 머리를 쓴다(웹은 로고 바가 맡아 숨긴다).
+  // 오른쪽 연필·공유는 프로필 카드의 '프로필 편집 · 내 홈 공유' 버튼 줄을 앱에서 대신한다
+  const appHeader = (
+    <RootHeader
+      title="마이"
+      className="page-shell hidden in-data-app:flex"
+      right={profileCardProps && <MyHomeHeaderActions profile={profileCardProps.profile} />}
+    />
+  )
 
   if (!profileCardProps) {
     return (
       <div className="flex w-full flex-col">
+        {appHeader}
         {profileQuery.isPending ? (
           <HomeSkeleton />
         ) : (
@@ -87,6 +98,7 @@ const MyHomeContent = () => {
 
   return (
     <div className="flex w-full flex-col">
+      {appHeader}
       {/* 모바일은 로고 바 바로 아래 프로필부터 — '마이홈' 제목 줄과 작성 메뉴(+)는 두지 않는다 */}
 
       <HomeTabs
