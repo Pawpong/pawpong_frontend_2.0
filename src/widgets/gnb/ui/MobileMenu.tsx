@@ -35,7 +35,10 @@ const MobileMenu = ({ open, onOpenChange }: MobileMenuProps) => {
   // 메뉴는 GNB 에 늘 붙어 있어 열렸을 때만 조회한다 — 닫혀 있는 동안 모든 화면에서 설정을 주기 조회하지 않게
   const activityConfig = useQuery({ ...activityConfigOptions, enabled: open })
   const activityEnabled = !!activityConfig.data?.enabled && !activityConfig.isError
-  const items = MOBILE_MENU_ITEMS.filter((item) => activityEnabled || !item.requiresActivity)
+  const isBreeder = userRole === 'breeder'
+  const items = MOBILE_MENU_ITEMS.filter(
+    (item) => (activityEnabled || !item.requiresActivity) && (isBreeder || !item.breederOnly),
+  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -96,7 +99,7 @@ const MobileMenu = ({ open, onOpenChange }: MobileMenuProps) => {
               <AuthActions placement="menu-footer" />
             </div>
           </div>
-          <MobileSupportInquiry audience={userRole === 'breeder' ? 'breeder' : 'adopter'} />
+          <MobileSupportInquiry audience={isBreeder ? 'breeder' : 'adopter'} />
         </DialogBareContent>
       </DialogPortal>
     </Dialog>
