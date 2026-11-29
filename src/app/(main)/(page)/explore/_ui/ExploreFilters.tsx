@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { cn } from '@/shared/lib/cn'
 import { ANIMAL_CATEGORIES, CATEGORY_LABEL } from '@/shared/types'
 import type { AnimalCategory } from '@/shared/types'
-import { Button, FilterTab, SideNav, SideNavTitle, Switch } from '@/shared/ui'
+import { FilterChipRow, FilterPanel, FilterTab, SideNav, SideNavTitle, Switch } from '@/shared/ui'
 import {
   ADOPTION_STATUS_OPTIONS,
   ALL_REGIONS,
@@ -99,36 +99,6 @@ export const ExploreSideFilters = ({ query, onChange }: ExploreFiltersProps) => 
   )
 }
 
-const ChipRow = <Value extends string>({
-  label,
-  options,
-  value,
-  onSelect,
-}: {
-  label: string
-  options: ReadonlyArray<{ value: Value; label: string }>
-  value: Value
-  onSelect: (value: Value) => void
-}) => (
-  <div className="flex items-start gap-3">
-    <span className="w-16 shrink-0 pt-1.5 text-body-sm font-semibold text-neutral-700">
-      {label}
-    </span>
-    <div role="group" aria-label={label} className="flex min-w-0 flex-wrap gap-1.5">
-      {options.map((option) => (
-        <FilterTab
-          key={option.value}
-          selected={value === option.value}
-          aria-pressed={value === option.value}
-          onClick={() => onSelect(option.value)}
-        >
-          {option.label}
-        </FilterTab>
-      ))}
-    </div>
-  </div>
-)
-
 /**
  * 모바일 동물 종류 칩 — 검색창 아래 늘 보이는 1차 분류.
  * 검색창과의 간격은 탭 바 → 검색창 간격(16px, data-gap="snug")과 같게 — 부모 줄 간격 12px + mt-1
@@ -175,15 +145,20 @@ export const ExploreFilterPanel = ({
   const isBreeder = query.type === 'breeder'
 
   return (
-    <div id={panelId} className="flex flex-col gap-4 rounded-xl bg-neutral-50 p-4 lap:hidden">
-      <ChipRow
+    <FilterPanel
+      id={panelId}
+      onReset={() => onChange({ sort: 'popular', status: 'all', region: ALL_REGIONS })}
+      applyLabel={`${total.toLocaleString()}${isBreeder ? '명의 브리더 보기' : '개의 분양글 보기'}`}
+      onApply={onClose}
+    >
+      <FilterChipRow
         label="정렬"
         options={SORT_OPTIONS}
         value={query.sort}
         onSelect={(sort) => onChange({ sort })}
       />
       {isBreeder && (
-        <ChipRow
+        <FilterChipRow
           label="지역"
           options={REGION_OPTIONS}
           value={query.region}
@@ -193,29 +168,13 @@ export const ExploreFilterPanel = ({
       {isBreeder ? (
         <AvailableSwitch query={query} onChange={onChange} />
       ) : (
-        <ChipRow
+        <FilterChipRow
           label="분양 상태"
           options={ADOPTION_STATUS_OPTIONS}
           value={query.status}
           onSelect={(status) => onChange({ status })}
         />
       )}
-      <div className="flex gap-2">
-        <Button
-          intent="secondary"
-          size="md"
-          width="fill"
-          onClick={() => onChange({ sort: 'popular', status: 'all', region: ALL_REGIONS })}
-        >
-          초기화
-        </Button>
-        <div className="flex flex-[2]">
-          {/* 주요 동작은 공통 primary(노랑) — 팔로우·글쓰기와 같은 버튼 */}
-          <Button intent="primary" size="md" width="fill" onClick={onClose}>
-            {`${total.toLocaleString()}${isBreeder ? '명의 브리더 보기' : '개의 분양글 보기'}`}
-          </Button>
-        </div>
-      </div>
-    </div>
+    </FilterPanel>
   )
 }
