@@ -19,13 +19,12 @@ interface PetStatusFilterProps {
  */
 const PetStatusFilter = ({ value, onChange }: PetStatusFilterProps) => (
   <div className="flex shrink-0 items-center gap-1.5">
-    <FilterTab look="chip" selected={value === null} onClick={() => onChange(null)}>
+    <FilterTab selected={value === null} onClick={() => onChange(null)}>
       전체
     </FilterTab>
     {STATUS_FILTERS.map((status) => (
       <FilterTab
         key={status}
-        look="chip"
         selected={value === status}
         onClick={() => onChange(value === status ? null : status)}
       >

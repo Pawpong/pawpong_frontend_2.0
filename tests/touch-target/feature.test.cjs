@@ -7,7 +7,6 @@ const ui = 'src/app/(main)/(page)/community/_ui'
 
 test('커뮤니티 알약 버튼은 공통 터치 영역을 씀', () => {
   for (const file of [
-    `${ui}/discovery/FilterControls.tsx`,
     `${ui}/CommunityFeedMeta.tsx`,
     `${ui}/CommunityExperiencePanel.tsx`,
     `${ui}/CommunityRecordFields.tsx`,

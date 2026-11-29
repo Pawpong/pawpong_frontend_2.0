@@ -159,13 +159,16 @@ const ExploreContent = () => {
                 />
               </div>
             </div>
+            {/* PC 는 왼쪽 필터가 같은 조건을 맡는다 */}
             {filterOpen && (
-              <ExploreFilterPanel
-                query={query}
-                onChange={setQuery}
-                panelId={filterPanelId}
-                onClose={() => setFilterOpen(false)}
-              />
+              <div className="lap:hidden">
+                <ExploreFilterPanel
+                  query={query}
+                  onChange={setQuery}
+                  panelId={filterPanelId}
+                  onClose={() => setFilterOpen(false)}
+                />
+              </div>
             )}
 
             {query.type === 'breeder' ? (
