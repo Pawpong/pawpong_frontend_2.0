@@ -13,7 +13,7 @@ interface CardImageProps {
   preload?: boolean
 }
 
-// [refactored] function 선언 → 화살표 함수, 주석 한국어화
+// function 선언 → 화살표 함수, 주석 한국어화
 /** 정사각 틀은 부모가 잡는다 — 카드 사진의 자르기·사진 없음·로그인 사진 재시도를 한 곳에서 처리한다. */
 const CardImage = ({ src, alt, sizes, preload = false }: CardImageProps) => {
   const [failed, setFailed] = useState<string>()

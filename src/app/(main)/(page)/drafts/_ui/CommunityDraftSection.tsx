@@ -35,7 +35,7 @@ const CommunityDraftSection = () => {
 
   return (
     <>
-      {/* [refactored] 제목·개수·목록 상태는 DraftSection 골격으로 */}
+      {/* 제목·개수·목록 상태는 DraftSection 골격으로 */}
       <DraftSection
         title="게시글"
         count={drafts.length}

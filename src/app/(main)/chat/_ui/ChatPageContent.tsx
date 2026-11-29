@@ -14,7 +14,7 @@ import { ChatSidebar } from './ChatSidebar'
 import { ChatRoomPanel } from './ChatRoomPanel'
 import { RetryButton, Button } from '@/shared/ui'
 
-// [refactored] 방을 띄우기 전 상태(불러오는 중·실패·방 없음)는 같은 자리에 같은 모양으로 보인다
+// 방을 띄우기 전 상태(불러오는 중·실패·방 없음)는 같은 자리에 같은 모양으로 보인다
 const ChatPanelState = ({ message, children }: { message: string; children?: React.ReactNode }) => (
   <div
     className={cn(

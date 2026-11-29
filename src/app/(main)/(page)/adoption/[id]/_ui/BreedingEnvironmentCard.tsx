@@ -23,7 +23,7 @@ const BreedingEnvironmentCard = ({
 
   return (
     <DetailSection title="사육 환경" className={className}>
-      {/* [refactored] 모바일/pc 단일 레이아웃 — 설명·이미지맵 1벌, 순서만 flex order로 분기 */}
+      {/* 모바일/pc 단일 레이아웃 — 설명·이미지맵 1벌, 순서만 flex order로 분기 */}
       {/* 모바일: 설명 → 이미지 / pc: 이미지 → 설명 (order로 순서만 전환) */}
       <div className="flex flex-col gap-3 tab:gap-4">
         {description ? (
@@ -37,7 +37,7 @@ const BreedingEnvironmentCard = ({
         {imageUrls.length > 0 && (
           <div className={cn(PHOTO_GRID_COLS, 'order-2 gap-3 pc:order-1')}>
             {imageUrls.map((url, i) => (
-              // [refactored] 부모 정보와 같은 사진 버튼 (EnvImageButton 대체)
+              // 부모 정보와 같은 사진 버튼 (EnvImageButton 대체)
               <DetailPhotoButton
                 key={`env-${i}`}
                 src={url}

@@ -14,7 +14,7 @@ export function AppliedFilters({
   onChange: (value: CommunityDiscoveryFilters) => void
 }) {
   const patch = (next: Partial<CommunityDiscoveryFilters>) => onChange({ ...value, ...next })
-  // [refactored] 값 하나짜리 조건(기록·글 성격·자료·시기)의 칩을 같은 모양으로 만든다 — 값이 없으면 칩도 없다
+  // 값 하나짜리 조건(기록·글 성격·자료·시기)의 칩을 같은 모양으로 만든다 — 값이 없으면 칩도 없다
   const single = (key: 'record' | 'kind' | 'media' | 'period', label: string | undefined) =>
     label ? [{ key, label, clear: () => patch({ [key]: undefined }) }] : []
   // 카테고리·말머리는 위 줄에 이미 보이므로 여기서는 세부 조건만 보여 준다.

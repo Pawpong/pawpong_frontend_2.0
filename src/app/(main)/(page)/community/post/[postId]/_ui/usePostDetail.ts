@@ -18,7 +18,7 @@ import type { CommunityPostCard, CommunityPostDetail, PaginationResponse } from 
  */
 const usePostDetail = (postId: string, publicPost?: CommunityPostDetail) => {
   const router = useRouter()
-  // [refactored] useAuthStatus + profileQueries.me 조합을 useMe로
+  // useAuthStatus + profileQueries.me 조합을 useMe로
   const { me, isLoggedIn } = useMe()
   const queryClient = useQueryClient()
   // 피드에서 넘어온 경우 목록 캐시에 이미 카드가 있다 — 상세 응답을 기다리는 동안

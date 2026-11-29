@@ -38,7 +38,7 @@ interface NavigationBarProps {
 
 const BAR_HEIGHT = { default: 'py-1 tab:py-2', top: 'h-13' } as const
 
-// [refactored] 브랜드 타이틀 클래스가 호출부 네 곳에 복제되며 세 가지 값으로 갈라져 있었다
+// 브랜드 타이틀 클래스가 호출부 네 곳에 복제되며 세 가지 값으로 갈라져 있었다
 // (마이홈은 pc 없음 / 커뮤니티·명예의전당은 pc:text-2xl / 공지사항은 모바일부터 2xl).
 const navigationTitle = tv({
   base: 'min-w-0 flex-1 truncate',
@@ -83,7 +83,7 @@ const NavigationBar = ({
   )
   const backSize = isClose ? 'size-3' : 'size-6'
   const backLabel = isClose ? '닫기' : '뒤로 가기'
-  // [refactored] 중첩 삼항/중복 조건을 명명 조건으로
+  // 중첩 삼항/중복 조건을 명명 조건으로
   const hasBack = Boolean(onBack || backHref)
 
   return (

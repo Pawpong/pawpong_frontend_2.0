@@ -165,7 +165,7 @@ const useChatRoomActions = ({
 /** 채팅방 헤더의 ⋮ 메뉴 + 확인 흐름.
     서버의 blockedByMe 로 차단·해제 중 하나만 보인다. 값이 없으면 상태를 모르니 둘 다 둔다
     (차단·해제 명령은 멱등이라 잘못 눌러도 상태가 꼬이지 않는다). */
-// [refactored] ⋮ 드롭다운을 쓰는 곳이 이 메뉴 하나뿐이라 따로 두지 않고 합쳤다
+// ⋮ 드롭다운을 쓰는 곳이 이 메뉴 하나뿐이라 따로 두지 않고 합쳤다
 const ChatRoomActionsMenu = (props: ChatRoomActionsProps) => {
   const actions = useChatRoomActions(props)
   const { counterpartName, blockedByMe } = props

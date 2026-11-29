@@ -5,7 +5,7 @@ import { Input, InputField, HelpMessage, Button } from '@/shared/ui'
 import type { useDuplicateCheck } from '../model/useDuplicateCheck'
 import { FieldError } from './FieldError'
 
-// [refactored] InfoStep 별명 · KennelInfoStep 브리더명의 판박이 필드
+// InfoStep 별명 · KennelInfoStep 브리더명의 판박이 필드
 // (InputField + Input + 중복확인 버튼 + HelpMessage + useDuplicateCheck) 통합.
 // label 미지정 시 InputField가 라벨 없이 래핑만 하므로 두 케이스 모두 커버.
 interface DuplicateCheckFieldProps {

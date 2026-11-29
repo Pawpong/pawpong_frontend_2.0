@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query'
 import { RetryButton, RootHeader, buttonVariants, PageShell } from '@/shared/ui'
 import { transientQueryRecoveryOptions } from '@/shared/api'
 import { profileQueries } from '@/entities/profile'
-// [refactored] 분양 페이지와 동일한 목록 블록 — 위젯으로 공유
+// 분양 페이지와 동일한 목록 블록 — 위젯으로 공유
 import { MyPetPostingList } from '@/widgets/my-pet-postings'
 import { toMyProfileCardProps } from '../_lib/toMyProfileCardProps'
 import { ProfileCard } from './ProfileCard'
@@ -47,7 +47,7 @@ const MyHomeContent = () => {
   // 태블릿 이상 왼쪽 메뉴 아래 링크 — 모바일은 같은 화면을 '관리' 탭이 묶음으로 보여 준다
   const sideLinks = withActivity(isBreeder ? BREEDER_MY_HOME_SIDE_LINKS : MY_HOME_SIDE_LINKS)
 
-  // [refactored] navbar 는 2단(tab+)에서 숨고 sticky 도 아니라 높이를 잴 이유가 없어졌다.
+  // navbar 는 2단(tab+)에서 숨고 sticky 도 아니라 높이를 잴 이유가 없어졌다.
   // sticky 기준은 GNB 하나뿐이고, 그건 HomeTabs 가 스스로 읽는다.
   const tabs = isBreeder ? BREEDER_MY_HOME_TABS : MY_HOME_TABS
   const defaultTab = isBreeder ? 'listings' : 'posts'

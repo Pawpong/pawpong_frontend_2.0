@@ -23,7 +23,7 @@ const TableRow = ({ className, children }: { className?: string; children: React
 )
 
 /**
- * [refactored] 접종·유전병 두 블록이 "제목+배지 → 표 | 빈 상태" 분기를 똑같이
+ * 접종·유전병 두 블록이 "제목+배지 → 표 | 빈 상태" 분기를 똑같이
  * 반복하고 있었다. 분기를 여기 한 곳에 두고, 각 블록은 표만 넘긴다.
  */
 const HealthBlock = ({

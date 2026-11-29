@@ -47,7 +47,7 @@ const ImageDetailModal = ({
   representativeIndex,
   description,
 }: ImageDetailModalProps) => {
-  // [refactored] voted(deprecated)·footer·showActions·className 은 호출부 어디서도 안 써서 제거
+  // voted(deprecated)·footer·showActions·className 은 호출부 어디서도 안 써서 제거
   const { currentIndex, handlePrev, handleNext, handleKeyDown } = useImageCarousel(
     images,
     initialIndex,

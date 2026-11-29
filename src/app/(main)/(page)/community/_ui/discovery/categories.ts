@@ -66,7 +66,7 @@ export const categoryOf = (value: CommunityDiscoveryFilters): CommunityCategory 
   )
 }
 
-// [refactored] '말머리가 있는 카테고리인지'(주제 2개 이상) 판단을 한 곳으로 — 말머리 줄·선택 판정이 함께 쓴다
+// '말머리가 있는 카테고리인지'(주제 2개 이상) 판단을 한 곳으로 — 말머리 줄·선택 판정이 함께 쓴다
 /** 고른 카테고리의 말머리 목록 — 주제가 하나뿐이거나(질문·AI 사진) 카테고리가 없으면 undefined */
 export const subTopicsOf = (value: CommunityDiscoveryFilters): readonly string[] | undefined => {
   const topics = categoryOf(value)?.topics

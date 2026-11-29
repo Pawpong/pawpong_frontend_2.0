@@ -26,7 +26,7 @@ const ImageModal = ({
   onSetRepresentative,
   representativeIndex,
 }: ImageModalProps) => {
-  // [refactored] 방향키 처리는 훅이 담당
+  // 방향키 처리는 훅이 담당
   const { currentIndex, setCurrentIndex, handlePrev, handleNext, handleKeyDown } = useImageCarousel(
     images,
     initialIndex,

@@ -18,7 +18,7 @@ import type { PetStatus } from '@/shared/types'
 import { flattenPages, getTotalItems } from '@/shared/lib/infiniteList'
 
 // 서버 status 필터 (미지정 = 전체) — 클라이언트에서 거르지 않고 쿼리 파라미터로 넘긴다.
-// [refactored] 상태 라벨은 카드 뱃지와 같은 ADOPTION_CARD_STATUS 에서 가져온다 (예약중은 관심 목록에 없음)
+// 상태 라벨은 카드 뱃지와 같은 ADOPTION_CARD_STATUS 에서 가져온다 (예약중은 관심 목록에 없음)
 const STATUS_FILTERS: Array<{ value: PetStatus | 'all'; label: string }> = [
   { value: 'all', label: '전체' },
   { value: 'available', label: ADOPTION_CARD_STATUS.available.label },

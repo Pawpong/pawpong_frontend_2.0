@@ -5,7 +5,7 @@ import { cn } from '@/shared/lib/cn'
 import { Textarea, type TextareaProps } from './Textarea'
 import { InputField } from './InputField'
 
-// [refactored] Figma color token(text/interactive/*) — 흩어져 있던 hex를 의미 단위로 명명
+// Figma color token(text/interactive/*) — 흩어져 있던 hex를 의미 단위로 명명
 const TEXT = {
   secondary: 'text-neutral-700',
   disabled: 'text-neutral-400',
@@ -13,7 +13,7 @@ const TEXT = {
   error: 'text-error-500',
 } as const
 
-// [refactored] Figma status → 카운터(숫자/총량) 색 테이블 — 반복되던 삼항 체인을 선언적 lookup으로
+// Figma status → 카운터(숫자/총량) 색 테이블 — 반복되던 삼항 체인을 선언적 lookup으로
 const COUNTER_TONE = {
   default: { number: cn(TEXT.secondary, 'group-focus-within:text-info-500'), max: TEXT.secondary },
   fill: { number: TEXT.info, max: TEXT.secondary },

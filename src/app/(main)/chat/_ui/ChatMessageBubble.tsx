@@ -34,11 +34,11 @@ const ReadMarker = ({
   </span>
 )
 
-// [refactored] 내 것은 노랑, 상대 것은 흰 바탕 — 위치·사진·파일 카드가 글 말풍선(shared ChatBubble)과 같은 색 조합을 쓴다
+// 내 것은 노랑, 상대 것은 흰 바탕 — 위치·사진·파일 카드가 글 말풍선(shared ChatBubble)과 같은 색 조합을 쓴다
 const surface = (isMine: boolean) =>
   isMine ? 'border-point-500 bg-point-500' : 'border-neutral-150 bg-white'
 
-// [refactored] 위치·파일 카드의 공통 모양 — 기본 224px, 좁은 폰에서는 줄어든다
+// 위치·파일 카드의 공통 모양 — 기본 224px, 좁은 폰에서는 줄어든다
 const CARD =
   'flex w-56 min-w-0 items-center gap-3 rounded-2xl border px-4 py-3 shadow-[0_1px_2px_rgba(55,55,55,0.04)]'
 
@@ -136,7 +136,7 @@ const ChatMessageBubble = ({
   const readMarker = readByCounterpart && (
     <ReadMarker senderName={senderName} senderProfileImageUrl={senderProfileImageUrl} />
   )
-  // [refactored] 보낸 쪽·받은 쪽이 같은 시각 표시를 쓴다 — 놓는 자리만 다르다
+  // 보낸 쪽·받은 쪽이 같은 시각 표시를 쓴다 — 놓는 자리만 다르다
   const time = (
     <ChatTime
       dateStr={message.createdAt}

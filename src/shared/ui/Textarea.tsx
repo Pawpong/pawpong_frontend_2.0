@@ -23,7 +23,7 @@ const textareaVariants = tv({
     // composer: 글쓰기 본문 — 테두리 없는 큰 글자 입력창. autoGrow 의 py 를 덮도록 맨 뒤에 둔다
     variant: {
       field: '',
-      composer: `${COMPOSER_FIELD} min-h-64 py-4 tab:min-h-80`, // [refactored] 여백·글자는 Input composer 와 공유
+      composer: `${COMPOSER_FIELD} min-h-64 py-4 tab:min-h-80`, // 여백·글자는 Input composer 와 공유
     },
   },
   defaultVariants: {

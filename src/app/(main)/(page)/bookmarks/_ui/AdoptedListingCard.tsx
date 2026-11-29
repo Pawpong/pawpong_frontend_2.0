@@ -15,7 +15,7 @@ interface AdoptedListingCardProps {
   listing: AdoptedListingCardType
 }
 
-// [refactored] 이미지 + 완료 디밍 오버레이 + 인기 배지 — 모바일/PC 공통 (size·rounded·배지위치만 className으로 차이)
+// 이미지 + 완료 디밍 오버레이 + 인기 배지 — 모바일/PC 공통 (size·rounded·배지위치만 className으로 차이)
 const CardImage = ({
   listing,
   isCompleted,
@@ -55,7 +55,7 @@ const CardImage = ({
   </div>
 )
 
-// [refactored] listing의 문의/관심/조회 카운트를 넘기는 ListingStats 래퍼 (prop 스프레드 반복 제거)
+// listing의 문의/관심/조회 카운트를 넘기는 ListingStats 래퍼 (prop 스프레드 반복 제거)
 const CardStats = ({
   listing,
   size,
@@ -89,7 +89,7 @@ const AdoptedListingCard = ({ listing }: AdoptedListingCardProps) => {
         onClick={() => setModalOpen(true)}
         className="mx-auto flex w-full max-w-[37.5rem] items-center gap-4 rounded-lg bg-neutral-50 p-2 text-left focus-ring lap:hidden"
       >
-        {/* [refactored] CardImage — 110×110 rounded-4 */}
+        {/* CardImage — 110×110 rounded-4 */}
         <CardImage
           listing={listing}
           isCompleted={isCompleted}
@@ -105,7 +105,7 @@ const AdoptedListingCard = ({ listing }: AdoptedListingCardProps) => {
             </p>
             <AdoptionStatusBadge status={listing.status} />
           </div>
-          {/* [refactored] CardStats */}
+          {/* CardStats */}
           <CardStats listing={listing} size="sm" className="w-full text-xs text-neutral-700" />
         </div>
       </button>
@@ -113,7 +113,7 @@ const AdoptedListingCard = ({ listing }: AdoptedListingCardProps) => {
       {/* PC 카드 (Figma 797-87156 · Card2 large) — pc 전용. bg #f6f6f6, 이미지 280×210, 제목+상태배지/설명 3줄, stats + 대화중인 채팅
           카드 고정폭 920px 중앙정렬 (콘텐츠 폭이 더 넓으면 좌우 여백) */}
       <div className="mx-auto hidden w-full max-w-[57.5rem] gap-7 rounded-lg bg-neutral-50 px-5 py-3 lap:flex lap:items-center">
-        {/* [refactored] CardImage — 280×210 rounded-8 */}
+        {/* CardImage — 280×210 rounded-8 */}
         <CardImage
           listing={listing}
           isCompleted={isCompleted}
@@ -138,7 +138,7 @@ const AdoptedListingCard = ({ listing }: AdoptedListingCardProps) => {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* [refactored] CardStats */}
+            {/* CardStats */}
             <CardStats
               listing={listing}
               className="flex-1 text-sm leading-[1.5] text-neutral-700"

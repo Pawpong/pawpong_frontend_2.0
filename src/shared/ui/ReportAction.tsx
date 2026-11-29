@@ -42,11 +42,11 @@ export const useReportFlow = <Reason extends string>({
   const id = useId()
   const [open, setOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
-  // [refactored] 사유는 options 의 value 로만 좁혀 두어, 제출 시 역조회(find) 없이 그대로 넘긴다
+  // 사유는 options 의 value 로만 좁혀 두어, 제출 시 역조회(find) 없이 그대로 넘긴다
   const [reason, setReason] = useState<Reason | ''>('')
   const [description, setDescription] = useState('')
   const [error, setError] = useState<string | null>(null)
-  // [refactored] 제출 중 상태를 pending 하나로 (ref 와 state 로 나뉘어 있던 것을 통합)
+  // 제출 중 상태를 pending 하나로 (ref 와 state 로 나뉘어 있던 것을 통합)
   const [pending, setPending] = useState(false)
   const [result, setResult] = useState<string | null>(null)
   const descriptionRequired = requireOtherDescription && reason === 'other'
@@ -81,7 +81,7 @@ export const useReportFlow = <Reason extends string>({
         reason,
         description: description.trim() || undefined,
       })
-      // [refactored] pending 이 아직 true 라 changeOpen 이 막히므로 직접 닫는다
+      // pending 이 아직 true 라 changeOpen 이 막히므로 직접 닫는다
       setOpen(false)
       resetForm()
       setResult(message)
