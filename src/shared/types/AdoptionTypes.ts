@@ -124,6 +124,8 @@ export interface BreederSummary {
   location: string
   bpm: number
   profileImageUrl: string
+  /** 공개 활동 레벨 — 입양 상세 응답에 함께 실려 온다 */
+  level?: { value: number; family: string } | null
 }
 
 /** 입양 상세 정보 */
@@ -271,6 +273,8 @@ export interface AdoptionBreederSummary {
   profileImageUrl: string
   locationText: string
   bpm: number
+  /** 공개 활동 레벨 — 응답에 함께 실려 온다. 레벨 공개가 꺼져 있거나 공개 조건이 아니면 null */
+  level?: { value: number; family: string } | null
 }
 
 /** v2 입양 동물 상세 */

@@ -1,8 +1,7 @@
 'use client'
 
 import { BeforeAfterSlider } from '@/shared/ui'
-import { ActivityBadgeRow, BreederLevelBadge } from '@/entities/gamification'
-import { usePublicActivityBadges } from '@/features/gamification'
+import { ActivityBadgeRow, BreederLevelBadge, toBreederLevel } from '@/entities/gamification'
 
 import type { ReactNode } from 'react'
 import type { CommunityPostDetail } from '@/shared/types'
@@ -81,11 +80,6 @@ const PostDetailPanel = ({
   const held = !!post && isCommunityPostHeld(post)
   const interactive = !!post && post.status === 'published' && !held
   const thread = useCommentThread(postId, interactive)
-  const badges = usePublicActivityBadges(
-    post
-      ? [{ ownerId: post.authorId, role: post.authorModel === 'Breeder' ? 'breeder' : 'adopter' }]
-      : [],
-  )
 
   // 캐시가 없는 직접 진입에서는 상세 응답 전까지 채울 값이 없다 — 빈 패널 대신 상태를 알린다
   if (!post && isPending && !isError) {
@@ -202,7 +196,8 @@ const PostDetailPanel = ({
         <span className="min-w-0">
           {/* 다른 화면과 같이 레벨 그림을 이름 앞에 둔다. 긴 이름은 이름만 줄인다 */}
           <span className="flex min-w-0 items-center gap-1">
-            <BreederLevelBadge level={badges[0]?.level} />
+            {/* 작성자 레벨·대표 배지는 상세 응답에 함께 실려 와 글과 같이 뜬다 */}
+            <BreederLevelBadge level={toBreederLevel(post.authorActivity?.level)} />
             <span className="min-w-0 truncate text-body-lg font-semibold text-neutral-850">
               {post.authorNickname}
             </span>
@@ -215,15 +210,7 @@ const PostDetailPanel = ({
               · {formatRelativeTime(post.createdAt)}
             </time>
           </span>
-          <ActivityBadgeRow
-            badges={
-              badges.find(
-                (owner) =>
-                  owner.ownerId === post.authorId &&
-                  owner.role === (post.authorModel === 'Breeder' ? 'breeder' : 'adopter'),
-              )?.badges ?? []
-            }
-          />
+          <ActivityBadgeRow badges={post.authorActivity?.badges ?? []} />
         </span>
       </a>
       {trailingAction ?? (isPage && moreMenu)}

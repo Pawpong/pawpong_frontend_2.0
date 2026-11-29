@@ -3,7 +3,7 @@ import { ApiError } from '@/shared/api'
 import { notifyAuthStateChanged } from '@/shared/lib/authStateEvents'
 import { refreshAuthSession } from '@/shared/lib/authSessionRecovery'
 import type { ApiResponseFull } from '@/shared/types'
-import type { ActivityView, ActivityBadgeOwner, PublicActivityBadges } from '../model/types'
+import type { ActivityView } from '../model/types'
 import { isActivitySessionCurrent, type ActivitySession } from '../model/session'
 
 type ActivityConfig = { enabled: boolean; breederLevelPublic: boolean }
@@ -115,32 +115,6 @@ export async function displayActivityBadges(
     ),
   )
 }
-export async function getPublicActivityBadges(
-  owners: ActivityBadgeOwner[],
-  signal?: AbortSignal,
-): Promise<PublicActivityBadges[]> {
-  const publicRequest: ApiRequestConfig = { skipAuth: true, skipAuthRefresh: true }
-  const unique = [
-    ...new Map(owners.map((owner) => [`${owner.role}:${owner.ownerId}`, owner])).values(),
-  ]
-  const result: PublicActivityBadges[] = []
-  for (let offset = 0; offset < unique.length; offset += 50) {
-    const value = unique
-      .slice(offset, offset + 50)
-      .map((owner) => `${owner.role}:${owner.ownerId}`)
-      .join(',')
-    result.push(
-      ...unwrap(
-        await apiClient.get<ApiResponseFull<PublicActivityBadges[]>>(
-          `${API_VERSION}/gamification/badges`,
-          { params: { owners: value }, signal, ...publicRequest },
-        ),
-      ),
-    )
-  }
-  return result
-}
-
 export async function getActivityCatalog(
   signal?: AbortSignal,
 ): Promise<import('../model/levels').ActivityCatalog> {

@@ -31,26 +31,6 @@ function activityApi({ request, token = () => 'fixture-session', current = () =>
   })
 }
 
-test('대표 배지는 중복 제거와 50명 묶음으로 조회하고 인증을 전달하지 않는다', async () => {
-  const calls = []
-  const api = activityApi({
-    request: async (url, config) => {
-      calls.push({ url, config })
-      return { data: [] }
-    },
-  })
-  const owners = Array.from({ length: 51 }, (_, i) => ({
-    ownerId: i.toString(16).padStart(24, '0'),
-    role: 'adopter',
-  }))
-  await api.getPublicActivityBadges([...owners, owners[0]])
-  assert.equal(calls.length, 2)
-  assert.equal(calls[0].config.params.owners.split(',').length, 50)
-  assert.equal(calls[1].config.params.owners.split(',').length, 1)
-  assert.equal(calls[0].config.skipAuth, true)
-  assert.equal(calls[0].config.skipAuthRefresh, true)
-})
-
 test('계정이 변경되면 늦게 도착한 이전 EXP 응답을 버린다', async () => {
   let token = 'first'
   const api = activityApi({ token: () => token })
@@ -189,31 +169,6 @@ test('내 활동 요청은 서버 점수와 keys 계약을 사용하고 AbortSig
   assert.equal(calls[2][2].signal, signal)
 })
 
-test('설정이 꺼지거나 조회 실패하면 이전 대표 배지 캐시도 숨긴다', () => {
-  for (const config of [{ data: { enabled: false } }, { data: { enabled: true }, isError: true }]) {
-    const queries = []
-    const { usePublicActivityBadges } = load(
-      'src/features/gamification/lib/usePublicActivityBadges.ts',
-      {
-        '@tanstack/react-query': {
-          useQuery: (options) => {
-            queries.push(options)
-            return queries.length === 1 ? config : { data: [{ badges: ['old'] }] }
-          },
-        },
-        '@/entities/gamification': {
-          activityConfigOptions: {},
-          getPublicActivityBadges: () => {
-            throw Error('should not load')
-          },
-        },
-      },
-    )
-    assert.deepEqual(usePublicActivityBadges([{ ownerId: '1'.repeat(24), role: 'adopter' }]), [])
-    assert.equal(queries[1].enabled, false)
-  }
-})
-
 test('배지함은 획득한 배지만 선택하며 3개 한도에서 추가 선택을 막고 해제는 허용한다', () => {
   const { QueryClient, QueryClientProvider } = require('@tanstack/react-query')
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -307,47 +262,26 @@ test('마이홈 활동 탭은 비활성·설정 오류·다른 계정 세션에�
   )
 })
 
-test('마이홈 이름 옆 내 레벨은 설정이 켜지고 세션 소유자가 프로필과 같을 때만 나의 활동과 같은 key 로 보이고 나의 활동으로 이어진다', () => {
-  const render = ({ config, session = fixtureSession, userId = 'fixture-user' }) => {
-    const queries = []
-    const { MyLevelBadge } = load('src/features/gamification/ui/MyLevelBadge.tsx', {
-      'next/link': {
-        __esModule: true,
-        default: ({ href, children }) => createElement('a', { href }, children),
-      },
-      '@tanstack/react-query': {
-        useQuery: (options) => {
-          queries.push(options)
-          return options.queryKey[1] === 'config' ? config : { data: { level: { value: 3 } } }
-        },
-      },
-      '@/entities/gamification': {
-        activityConfigOptions: { queryKey: ['gamification', 'config'] },
-        getActivity: async () => ({}),
-        BreederLevelBadge: ({ level }) => createElement('b', null, `Lv.${level.value}`),
-      },
-      '../lib/useActivitySession': { useActivitySession: () => session },
-    })
-    return { html: renderToStaticMarkup(createElement(MyLevelBadge, { userId })), queries }
-  }
-  for (const scenario of [
-    { config: { data: { enabled: false } } },
-    { config: { data: { enabled: true }, isError: true } },
-    { config: { data: { enabled: true } }, session: null },
-    { config: { data: { enabled: true } }, userId: 'previous-account' },
-  ]) {
-    const { html, queries } = render(scenario)
-    assert.equal(html, '')
-    assert.equal(queries[1].enabled, false)
-  }
-  const { html, queries } = render({ config: { data: { enabled: true } } })
-  assert.equal(
-    html,
-    '<a href="/my-activity"><b>Lv.3</b><span class="sr-only">나의 활동 보기</span></a>',
+test('마이홈 이름 옆 내 레벨은 내 프로필 응답의 레벨을 그대로 그리고 나의 활동으로 이어지며 따로 조회하지 않는다', () => {
+  const { MyLevelBadge } = load('src/features/gamification/ui/MyLevelBadge.tsx', {
+    'next/link': {
+      __esModule: true,
+      default: ({ href, children }) => createElement('a', { href }, children),
+    },
+    '@/entities/gamification': {
+      BreederLevelBadge: ({ level }) => createElement('b', null, `Lv.${level.value}`),
+    },
+  })
+  assert.equal(renderToStaticMarkup(createElement(MyLevelBadge, { level: null })), '')
+  const html = renderToStaticMarkup(
+    createElement(MyLevelBadge, { level: { value: 3, family: 'first_meeting' } }),
   )
-  assert.deepEqual(queries[1].queryKey, ['gamification', 'private', fixtureSession.scope])
+  assert.match(html, /<a href="\/my-activity"><b>Lv\.3<\/b>/)
+  assert.doesNotMatch(
+    require('node:fs').readFileSync('src/features/gamification/ui/MyLevelBadge.tsx', 'utf8'),
+    /useQuery|getActivity|activityConfigOptions/,
+  )
 })
-
 test('글 목록에 실려 온 작성자 레벨은 알려진 계열일 때만 레벨 배지로 바꾼다', () => {
   const { toBreederLevel } = load('src/entities/gamification/model/levels.ts')
   assert.deepEqual(toBreederLevel({ value: 7, family: 'best_friend' }), {

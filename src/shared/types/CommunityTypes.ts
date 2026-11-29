@@ -70,10 +70,14 @@ export interface CommunityComment {
   body: string
   likeCount: number
   createdAt: string
+  /** 작성자 공개 레벨 — 댓글 응답에 함께 실려 온다 */
+  authorLevel?: CommunityAuthorActivity['level']
 }
 
 /** 커뮤니티 게시글 상세 */
 export interface CommunityPostDetail {
+  /** 작성자 공개 레벨·대표 배지 — 상세 응답에 함께 실려 온다 */
+  authorActivity?: CommunityAuthorActivity | null
   aiReview?: CommunityPostReview
   experience?: CommunityExperience | null
   aiComparison?: CommunityAiComparison | null

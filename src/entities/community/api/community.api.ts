@@ -70,10 +70,12 @@ interface RawCommunityComment {
   body: string
   likeCount: number
   createdAt: string
+  authorLevel?: import('@/shared/types').CommunityAuthorActivity['level']
 }
 
 export interface RawCommunityPostDetail {
   aiReview?: unknown
+  authorActivity?: import('@/shared/types').CommunityAuthorActivity | null
   experience?: import('@/shared/types').CommunityExperience | null
   postId: string
   author: RawAuthor
@@ -139,10 +141,12 @@ const mapComment = (raw: RawCommunityComment): CommunityComment => ({
   body: raw.body,
   likeCount: raw.likeCount,
   createdAt: raw.createdAt,
+  ...(raw.authorLevel !== undefined ? { authorLevel: raw.authorLevel } : {}),
 })
 
 export const mapCommunityPostDetail = (raw: RawCommunityPostDetail): CommunityPostDetail => ({
   ...(raw.aiReview !== undefined ? { aiReview: parseCommunityPostReview(raw.aiReview) } : {}),
+  ...(raw.authorActivity !== undefined ? { authorActivity: raw.authorActivity } : {}),
   ...(raw.experience ? { experience: raw.experience } : {}),
   postId: raw.postId,
   ...flattenAuthor(raw.author),
