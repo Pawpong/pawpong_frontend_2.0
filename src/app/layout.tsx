@@ -14,6 +14,7 @@ import { AppFlagBridge } from '@/shared/lib/AppFlagBridge'
 import { APP_FLAGS_SCRIPT } from '@/shared/lib/appFlags'
 import { NativeTabSync } from '@/widgets/bottom-nav'
 import { NativeStackSync } from './_lib/NativeStackSync'
+import { ActivityRefreshBridge } from '@/features/gamification/ui/ActivityRefreshBridge'
 import { MakerCreditConsole } from '@/shared/lib/MakerCreditConsole'
 import { MAKER_AUTHORS, WEBSITE_STRUCTURED_DATA } from '@/shared/lib/makerCredit'
 import { StructuredData } from '@/shared/ui/StructuredData'
@@ -59,6 +60,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
             <NativeTabSync />
           </Suspense>
           <NativeStackSync />
+          <ActivityRefreshBridge />
         </QueryProvider>
       </body>
     </html>

@@ -79,28 +79,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       }),
   )
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const unsubscribe = queryClient.getMutationCache().subscribe((event) => {
-      if (
-        event.type !== 'updated' ||
-        event.action.type !== 'success' ||
-        event.mutation.options.mutationKey?.[0] === 'gamification'
-      )
-        return
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        void queryClient.invalidateQueries({ queryKey: ['gamification', 'private'] })
-        // 다른 저장으로 내 EXP 가 바뀌면 내 프로필에 실린 레벨도 바뀐다 (shared 는 entities 를 못 읽어 키를 직접 쓴다)
-        void queryClient.invalidateQueries({ queryKey: ['profile'] })
-      }, 1500)
-    })
-    return () => {
-      unsubscribe()
-      clearTimeout(timer)
-    }
-  }, [queryClient])
-
+  // 일반 저장 뒤 활동 레벨 갱신은 features/gamification 의 ActivityRefreshBridge 가 맡는다
   useEffect(() => {
     const handleIdentityChange = createAuthQueryBoundary(queryClient)
 

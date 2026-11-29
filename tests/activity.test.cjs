@@ -330,19 +330,103 @@ test('대표 배지를 바꾼 뒤 같은 글 상세를 다시 열면 예전 배�
   client.clear()
 })
 
-test('활동이 바뀌는 곳(첫 동기화·동기화·대표 배지 저장·다른 저장)은 지운 공개 키 대신 사용자 정보 캐시를 갱신한다', () => {
-  const fs = require('node:fs')
-  const dashboard = fs.readFileSync('src/features/gamification/ui/ActivityDashboard.tsx', 'utf8')
-  // 첫 진입 동기화(queryFn)와 저장(saveView) 두 곳
-  assert.equal((dashboard.match(/invalidateActivityViews\(client\)/g) ?? []).length, 2)
-  for (const file of [
-    'src/features/gamification/ui/ActivityDashboard.tsx',
-    'src/shared/lib/QueryProvider.tsx',
-  ]) {
-    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /'gamification', 'public'/, file)
+const levelViews = (me) => {
+  const root = (key) => ({ all: () => [key] })
+  return load('src/features/gamification/lib/invalidateActivityViews.ts', {
+    '@/entities/adopter': { adopterQueries: root('adopter') },
+    '@/entities/adoption': { adoptionQueries: root('adoption') },
+    '@/entities/breeder': { breederQueries: root('breeder') },
+    '@/entities/community': { communityQueries: root('community') },
+    '@/entities/profile': {
+      profileQueries: {
+        ...root('profile'),
+        me: () => ({ queryKey: ['profile', 'me'], queryFn: me }),
+      },
+    },
+  })
+}
+const freshFeed = (client) =>
+  client.setQueryData(['community', 'feed'], { pages: [] }) &&
+  (() => client.getQueryState(['community', 'feed']).isInvalidated)
+
+test('일반 저장 뒤에는 내 레벨이 실제로 바뀐 경우에만 레벨을 싣는 캐시를 갱신한다 (좋아요마다 피드를 다시 받지 않음)', async () => {
+  const { QueryClient } = require('@tanstack/react-query')
+  const level = (value) => ({ activity: { level: { value, family: 'first_meeting' } } })
+  let server = level(2)
+  const { refreshAfterActivity } = levelViews(async () => server)
+  const client = new QueryClient()
+
+  // 비로그인(내 프로필 없음): 내 프로필을 새로 묻지 않는다
+  let feedInvalidated = freshFeed(client)
+  await refreshAfterActivity(client)
+  assert.equal(client.getQueryData(['profile', 'me']), undefined)
+  assert.equal(feedInvalidated(), false)
+
+  client.setQueryData(['profile', 'me'], level(2))
+  await refreshAfterActivity(client)
+  assert.equal(feedInvalidated(), false)
+
+  server = level(3)
+  await refreshAfterActivity(client)
+  assert.equal(feedInvalidated(), true)
+  for (const key of ['breeder', 'adopter', 'adoption']) {
+    client.setQueryData([key, 'x'], 1)
   }
+  feedInvalidated = freshFeed(client)
+  server = level(4)
+  await refreshAfterActivity(client)
+  for (const key of ['breeder', 'adopter', 'adoption']) {
+    assert.equal(client.getQueryState([key, 'x']).isInvalidated, true, key)
+  }
+  client.clear()
+})
+
+test('나의 활동 진입 동기화는 레벨이나 대표 배지가 바뀐 경우에만 레벨을 싣는 캐시를 갱신한다', async () => {
+  const { QueryClient } = require('@tanstack/react-query')
+  const { refreshIfActivityChanged } = levelViews(async () => null)
+  const client = new QueryClient()
+  const view = (value, displayBadges = ['a']) => ({
+    level: { value, family: 'first_meeting', nextValue: null, nextExp: null },
+    displayBadges,
+  })
+  client.setQueryData(['profile', 'me'], {
+    activity: { level: { value: 2, family: 'first_meeting' } },
+  })
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+  let feedInvalidated = freshFeed(client)
+  refreshIfActivityChanged(client, view(2), view(2))
+  await flush()
+  assert.equal(feedInvalidated(), false)
+
+  refreshIfActivityChanged(client, view(2, ['b']), view(2))
+  await flush()
+  assert.equal(feedInvalidated(), true)
+
+  feedInvalidated = freshFeed(client)
+  client.setQueryData(['profile', 'me'], {
+    activity: { level: { value: 2, family: 'first_meeting' } },
+  })
+  refreshIfActivityChanged(client, view(3), undefined)
+  await flush()
+  assert.equal(feedInvalidated(), true)
+  client.clear()
+})
+
+test('활동이 바뀌는 곳은 공통 갱신 함수를 쓰고, 일반 저장 뒤 갱신은 상위 계층 브리지가 맡는다', () => {
+  const fs = require('node:fs')
+  const read = (file) => fs.readFileSync(file, 'utf8')
+  const dashboard = read('src/features/gamification/ui/ActivityDashboard.tsx')
+  assert.match(dashboard, /refreshIfActivityChanged\(client, synced, previous\)/)
+  assert.match(dashboard, /void invalidateActivityViews\(client\)/)
   assert.match(
-    fs.readFileSync('src/shared/lib/QueryProvider.tsx', 'utf8'),
-    /invalidateQueries\(\{ queryKey: \['profile'\] \}\)/,
+    read('src/features/gamification/ui/ActivityRefreshBridge.tsx'),
+    /refreshAfterActivity\(client\)/,
+  )
+  assert.match(read('src/app/layout.tsx'), /<ActivityRefreshBridge \/>\s*<\/QueryProvider>/)
+  // shared 는 활동 키를 직접 다루지 않는다
+  assert.doesNotMatch(
+    read('src/shared/lib/QueryProvider.tsx'),
+    /'gamification'|\['profile'\]|getMutationCache/,
   )
 })
