@@ -5,6 +5,7 @@ import { ReportBreederAction } from '@/features/report'
 import { ShareButton } from '@/shared/ui'
 import type { AdopterPublicProfile, BreederPublicProfile } from '@/shared/types'
 import { FavoriteBreederIconButton } from './FavoriteBreederIconButton'
+import { homeShareProps } from '../_lib/homeShareProps'
 
 /**
  * 남의 홈 즐겨찾기·공유·더보기 — 모바일은 상단 바 오른쪽, 2단(tab+)은 프로필 카드 아바타 줄 오른쪽에 둔다.
@@ -18,7 +19,6 @@ const PublicProfileActions = ({
 }) => {
   const { isReady, isLoggedIn, userRole } = useAuthStatus()
   const breederId = 'businessLocation' in profile ? profile.breederId : null
-  const homeId = 'businessLocation' in profile ? profile.breederId : profile.userId
   const canReport = breederId !== null && isReady && (!isLoggedIn || userRole === 'adopter')
 
   return (
@@ -30,13 +30,7 @@ const PublicProfileActions = ({
           size="inline"
         />
       )}
-      <ShareButton
-        url={`/home/${homeId}`}
-        title={`${profile.nickname}님의 홈`}
-        description={profile.bio}
-        imageUrl={profile.profileImageUrl}
-        ariaLabel="프로필 공유하기"
-      />
+      <ShareButton {...homeShareProps(profile)} ariaLabel="프로필 공유하기" />
       {canReport && <ReportBreederAction breederId={breederId} triggerVariant="menu" />}
     </div>
   )
