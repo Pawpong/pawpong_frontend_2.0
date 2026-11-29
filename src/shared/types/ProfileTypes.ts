@@ -29,6 +29,8 @@ export interface MyProfile {
   longDescription?: string
   /** Breeder only — 대표 사진 (최대 4장) */
   representativePhotos?: string[]
+  /** 내 활동 — enabled: 활동 기능 켜짐(나의 활동 링크), level: 내 레벨(공개 설정과 무관) */
+  activity?: { enabled: boolean; level: { value: number; family: string } | null }
 }
 
 /** 프로필 수정 요청 — 위치 */
@@ -55,6 +57,8 @@ export interface FavoriteBreederCard {
   bpm: number
   addedAt: string
   isFavorited: boolean
+  /** 공개 활동 레벨 — 응답에 함께 실려 온다. 레벨 공개가 꺼져 있거나 공개 조건이 아니면 null */
+  level?: { value: number; family: string } | null
 }
 
 /**
