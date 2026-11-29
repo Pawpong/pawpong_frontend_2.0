@@ -20,7 +20,7 @@ const CheckboxField = ({
   className,
 }: CheckboxFieldProps) => (
   <label className={cn('flex cursor-pointer items-center', className)}>
-    {/* [refactored] 불필요한 !! 코어션 + as boolean 단언 제거 (checked는 이미 boolean, v는 === true로 판정) */}
+    {/* 불필요한 !! 코어션 + as boolean 단언 제거 (checked는 이미 boolean, v는 === true로 판정) */}
     {/* Checkbox size 도 고정값(large=32px 고정)이라 모바일은 한 단계 작게(24px) 오버라이드 */}
     <Checkbox
       checked={checked}

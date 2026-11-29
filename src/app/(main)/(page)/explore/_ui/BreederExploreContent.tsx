@@ -1,7 +1,7 @@
 'use client'
 
 import { toActivityLevel } from '@/entities/gamification'
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import {
@@ -28,6 +28,28 @@ const toBreederCardModel = (breeder: Breeder): FavoriteBreeder => ({
   location: breeder.location,
   date: breeder.createdAt,
   isFavorited: breeder.isFavorited,
+})
+
+/**
+ * 탐색 카드 한 장 — 쿼리 캐시의 원본을 받아 안에서 카드 모델·레벨을 만든다.
+ * 새 페이지가 붙어도 기존 원본은 같은 객체라 memo 가 기존 카드를 건너뛴다.
+ */
+const ExploreBreederItem = memo(function ExploreBreederItem({
+  breeder,
+  preload,
+}: {
+  breeder: Breeder
+  preload: boolean
+}) {
+  const card = toBreederCardModel(breeder)
+  return (
+    // 공개 레벨은 탐색 응답 카드에 함께 온다 (레벨 공개가 꺼져 있으면 null) — 따로 요청하지 않는다
+    <BreederCard
+      level={toActivityLevel(breeder.level)}
+      breeder={card}
+      preload={preload && Boolean(card.imageUrl)}
+    />
+  )
 })
 
 interface BreederExploreContentProps {
@@ -69,17 +91,9 @@ const BreederExploreContent = ({ query, emptyText, emptyAction }: BreederExplore
             className={EXPLORE_GRID}
             items={breeders}
             getKey={(breeder) => breeder.breederId}
-            renderItem={(breeder, index) => {
-              const card = toBreederCardModel(breeder)
-              return (
-                // 공개 레벨은 탐색 응답 카드에 함께 온다 (레벨 공개가 꺼져 있으면 null) — 따로 요청하지 않는다
-                <BreederCard
-                  level={toActivityLevel(breeder.level)}
-                  breeder={card}
-                  preload={index < 4 && Boolean(card.imageUrl)}
-                />
-              )
-            }}
+            renderItem={(breeder, index) => (
+              <ExploreBreederItem breeder={breeder} preload={index < 4} />
+            )}
           />
         </ListState>
       </section>

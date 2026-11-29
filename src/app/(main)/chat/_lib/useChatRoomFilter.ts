@@ -6,7 +6,7 @@ import { chatQueries } from '@/entities/chat'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
 import { type ChatFilter, filterRooms } from './constants'
 
-// [refactored] sidebar/list가 동일하게 가지고 있던 필터 상태 + 방 필터링 로직을 훅으로 추출
+// sidebar/list가 동일하게 가지고 있던 필터 상태 + 방 필터링 로직을 훅으로 추출
 const useChatRoomFilter = () => {
   const [filter, setFilter] = React.useState<ChatFilter>('all')
   const { userRole } = useAuthStatus()

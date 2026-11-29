@@ -47,7 +47,7 @@ export function CommunityDiscoveryPanel({
     }
     return { ...value, tags: [...(value.tags ?? []), normalized] }
   }
-  // [refactored] 입력칸 비우기 — 초기화·태그 추가가 같이 쓴다
+  // 입력칸 비우기 — 초기화·태그 추가가 같이 쓴다
   const clearTag = () => {
     setTag('')
     setError('')
@@ -57,7 +57,7 @@ export function CommunityDiscoveryPanel({
     const next = withPendingTag()
     if (!next) return false
     if (next !== value) onChange(next)
-    clearTag() // [refactored]
+    clearTag()
     return true
   }
 
@@ -66,7 +66,7 @@ export function CommunityDiscoveryPanel({
       id={id}
       onReset={() => {
         onChange(keepCategory(value))
-        clearTag() // [refactored]
+        clearTag()
       }}
       applyLabel="이 조건으로 보기"
       onApply={() => {
@@ -80,7 +80,7 @@ export function CommunityDiscoveryPanel({
           commitTag()
         }}
       >
-        {/* [refactored] 이름 칸은 칩 줄과 같은 공통 줄(FilterRow)이 맡는다 */}
+        {/* 이름 칸은 칩 줄과 같은 공통 줄(FilterRow)이 맡는다 */}
         <FilterRow label="태그" htmlFor={inputId}>
           <div className="flex gap-2">
             <Input

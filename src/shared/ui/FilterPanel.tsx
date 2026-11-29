@@ -49,7 +49,7 @@ interface FilterRowProps {
 
 const ROW_LABEL = 'w-16 shrink-0 text-body-sm font-semibold text-neutral-700'
 
-// [refactored] 펼침 필터 칸의 한 줄 — 왼쪽 이름 칸을 칩 줄·입력 줄이 같이 쓴다.
+// 펼침 필터 칸의 한 줄 — 왼쪽 이름 칸을 칩 줄·입력 줄이 같이 쓴다.
 // 이름은 오른쪽 첫 줄 글자와 밑선(baseline)을 맞춰, 칩(30px)·입력칸(40px) 높이마다 위 여백을 따로 주지 않는다
 const FilterRow = ({ label, htmlFor, children }: FilterRowProps) => (
   <div className="flex items-baseline gap-3">
@@ -71,7 +71,7 @@ const FilterChipRow = <Value extends string>({
   value,
   onSelect,
 }: FilterChipRowProps<Value>) => (
-  // [refactored] 이름 칸은 FilterRow 가 맡는다
+  // 이름 칸은 FilterRow 가 맡는다
   <FilterRow label={label}>
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
       {options.map((option) => (

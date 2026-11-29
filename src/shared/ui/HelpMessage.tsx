@@ -23,7 +23,7 @@ const helpMessage = tv({
 
 type HelpMessageStatus = NonNullable<VariantProps<typeof helpMessage>['status']>
 
-// [refactored] 안내문 상태(문구+상태+아이콘) 공통 타입 — 각 폼에서 인라인으로 반복하던 정의 통합
+// 안내문 상태(문구+상태+아이콘) 공통 타입 — 각 폼에서 인라인으로 반복하던 정의 통합
 interface HelpMessageState {
   text: string
   status: HelpMessageStatus

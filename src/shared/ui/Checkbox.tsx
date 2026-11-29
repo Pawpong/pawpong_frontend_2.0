@@ -6,7 +6,7 @@ import { tv, type VariantProps } from '@/shared/lib/tv'
 import { PixelCheckIcon } from '@/shared/assets'
 import { cn } from '@/shared/lib/cn'
 
-// [refactored] Figma 758-74944 — 미체크: 회색(#a6a6a6) 아웃라인 / 체크: 노랑(#fffa94) 배경 + 진한(#3e3e3e) 체크
+// Figma 758-74944 — 미체크: 회색(#a6a6a6) 아웃라인 / 체크: 노랑(#fffa94) 배경 + 진한(#3e3e3e) 체크
 // 기존 shadcn(zinc) 기본 스타일을 브랜드 디자인으로 교체하고, 사용처마다 덮어쓰던 className을 기본값으로 내장
 // Figma 758-74944 — frame(large 32 / medium 24) = 테두리 박스 + 4px 패딩.
 // Root는 패딩 포함 클릭영역, 안쪽 box가 실제 24/16 테두리 박스. checked 스타일은 group-data로 box에 전달
@@ -38,7 +38,7 @@ export const Checkbox = React.forwardRef<
     <CheckboxPrimitive.Root ref={ref} className={cn(root(), className)} {...props}>
       <span className={box()}>
         <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
-          {/* [refactored] 인라인 svg → Figma 픽셀 체크마크(PixelCheckIcon) 사용 */}
+          {/* 인라인 svg → Figma 픽셀 체크마크(PixelCheckIcon) 사용 */}
           <PixelCheckIcon className={icon()} aria-hidden />
         </CheckboxPrimitive.Indicator>
       </span>

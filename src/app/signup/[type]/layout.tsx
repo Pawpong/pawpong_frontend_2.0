@@ -6,7 +6,7 @@ import {
   OnboardingExitGuard,
   OnboardingProvider,
   OnboardingRouteGuard,
-  isValidUserType, // [refactored]
+  isValidUserType,
 } from '@/features/onboarding'
 
 const OnboardingLayout = ({
@@ -22,7 +22,7 @@ const OnboardingLayout = ({
     notFound()
   }
 
-  // [refactored] 현재 스텝 인덱스는 Provider 가 pathname 에서 파생한다
+  // 현재 스텝 인덱스는 Provider 가 pathname 에서 파생한다
   return (
     <OnboardingProvider userType={type}>
       <OnboardingExitGuard>

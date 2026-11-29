@@ -187,7 +187,7 @@ const ShareModal = ({
           report({ tone: 'success', message: '네이버 공유 창을 열었어요.' })
           break
         }
-        // [refactored] SDK 페이로드 조립은 shared/lib/kakao로 이동. await 없이 동기 호출해야 팝업이 안 막힌다.
+        // SDK 페이로드 조립은 shared/lib/kakao로 이동. await 없이 동기 호출해야 팝업이 안 막힌다.
         case 'kakao': {
           shareToKakao({
             url: shareUrl,

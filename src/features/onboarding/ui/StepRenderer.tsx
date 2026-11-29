@@ -23,7 +23,7 @@ interface StepRendererProps {
   stepId: StepId
 }
 
-// [refactored] 없는 스텝 폴백 제거 — [step]/page.tsx 가 이미 notFound() 로 걸러낸다
+// 없는 스텝 폴백 제거 — [step]/page.tsx 가 이미 notFound() 로 걸러낸다
 const StepRenderer = ({ stepId }: StepRendererProps) => {
   const StepComponent = STEP_COMPONENTS[stepId]
 

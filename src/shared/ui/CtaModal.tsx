@@ -10,9 +10,9 @@ import { Button } from './Button'
 /* 공통 CTA 모달 (Figma 1671-112002 / 모바일·탭 1716-144608)
    - 틀(레이아웃·색상·radius·아이콘 영역·버튼 높이)은 고정 공통
    - 가변: 제목/설명/아이콘/버튼 라벨·동작·배치
-   - direction: row(가로, typeA) / column(세로, typeB) / responsive·responsive-reverse(모바일·탭 세로 → pc 가로) */ // [refactored]
+   - direction: row(가로, typeA) / column(세로, typeB) / responsive·responsive-reverse(모바일·탭 세로 → pc 가로) */
 
-// [refactored] direction 분기를 cn 조건 객체 → 룩업 테이블로
+// direction 분기를 cn 조건 객체 → 룩업 테이블로
 type CtaModalDirection = 'row' | 'column' | 'responsive' | 'responsive-reverse'
 
 const DIRECTION_CLASS: Record<CtaModalDirection, string> = {

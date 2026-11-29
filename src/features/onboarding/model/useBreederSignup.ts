@@ -6,9 +6,9 @@ import { termsQueries } from '@/entities/term'
 import { useRegisterBreeder, useUploadBreederDocuments } from '../api/onboarding.mutations'
 import { updateMyProfile } from '@/entities/profile'
 import { useOnboarding } from './OnboardingContext'
-import { useSignupCompletion } from './useSignupCompletion' // [refactored]
+import { useSignupCompletion } from './useSignupCompletion'
 import { existingProviderOf } from './existingProvider'
-import { SIGNUP_ERROR } from './signupErrors' // [refactored]
+import { SIGNUP_ERROR } from './signupErrors'
 import type { SocialProvider } from '@/shared/lib/socialLogin'
 import type { DocumentsFormData } from './schema'
 import { buildBreederRegistrationRequest } from './buildBreederRegistrationRequest'
@@ -37,7 +37,7 @@ export const useBreederSignup = () => {
   const [error, setError] = useState<string | null>(null)
   // 이미 가입된 이메일이면 그 가입 방법 — 화면이 그 제공자 로그인 버튼을 띄운다
   const [existingProvider, setExistingProvider] = useState<SocialProvider>()
-  // [refactored] 세션 확인 + 가입 마무리는 입양자 플로우와 동일 — 공통 훅으로
+  // 세션 확인 + 가입 마무리는 입양자 플로우와 동일 — 공통 훅으로
   const { requireSocialSession, complete } = useSignupCompletion(setError)
 
   const submit = async (documentsData: DocumentsFormData) => {
@@ -144,7 +144,7 @@ export const useBreederSignup = () => {
         } catch {
           // bio 저장 실패는 무시 — 마이홈에서 다시 입력 가능
         }
-      }) // [refactored]
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : SIGNUP_ERROR.registerFailed)
       setExistingProvider(existingProviderOf(err))

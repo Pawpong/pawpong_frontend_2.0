@@ -9,7 +9,7 @@ import { cn } from '@/shared/lib/cn'
 import { IconButton } from '@/shared/ui'
 import 'swiper/css'
 
-// [refactored] 히어로 이미지 캐러셀 — Swiper 기반(모바일/탭 스와이프) + 커스텀 화살표·인디케이터
+// 히어로 이미지 캐러셀 — Swiper 기반(모바일/탭 스와이프) + 커스텀 화살표·인디케이터
 // 공유 버튼은 정보 영역 하단으로 이동(피그마 1240-45672) — 이미지에서는 제거
 const HeroImageCarousel = ({
   images,

@@ -115,10 +115,10 @@ const HomeTabs = ({
   sideLinks = [],
 }: HomeTabsProps) => {
   const gnbH = useGnbHeight()
-  // [refactored] sticky 기준을 한 곳에서 계산한다 — 이전엔 바는 계산값, 사이드바는 원본 prop 을 써서
+  // sticky 기준을 한 곳에서 계산한다 — 이전엔 바는 계산값, 사이드바는 원본 prop 을 써서
   // stickyTop 을 넘기지 않는 공개 홈의 사이드바가 top:0 으로 GNB 밑에 파고들었다
   const stickyOffset = stickyTop ?? gnbH
-  // [refactored] 두 분기가 같은 값을 두 벌 쓰던 것을 하나로
+  // 두 분기가 같은 값을 두 벌 쓰던 것을 하나로
   const barProps = {
     items: toBarItems(tabs),
     size: 'compact' as const,

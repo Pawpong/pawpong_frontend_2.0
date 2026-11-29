@@ -78,7 +78,7 @@ export const getKakao = async (): Promise<KakaoSDK> => {
   return window.Kakao
 }
 
-// [refactored] 카카오 공유 페이로드 조립 + 전송을 SDK 세부사항과 함께 이 파일에 모음
+// 카카오 공유 페이로드 조립 + 전송을 SDK 세부사항과 함께 이 파일에 모음
 export interface KakaoSharePayload {
   url: string
   title: string

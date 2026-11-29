@@ -80,8 +80,7 @@ function renderDiscoveryQuery(config, query = 'media=map') {
       CommunitySubTopics: nothing,
       discoveryTitle: () => [],
     },
-    './CommunityFeedMeta': { CommunityFeedMeta: nothing },
-    './FeedFollowButton': { FeedFollowButton: nothing },
+    './CommunityFeedItem': { CommunityFeedItem: nothing },
   })
   renderToStaticMarkup(createElement(CommunityContent))
   return { options, configOptions }

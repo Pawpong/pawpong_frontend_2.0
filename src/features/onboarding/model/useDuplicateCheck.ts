@@ -17,7 +17,7 @@ interface DuplicateCheckTexts {
   unchecked: string
 }
 
-// [refactored] 닉네임·브리더명·이메일 등 "isDuplicate(boolean) 반환" 중복검사 뮤테이션의
+// 닉네임·브리더명·이메일 등 "isDuplicate(boolean) 반환" 중복검사 뮤테이션의
 // 빈값/중복/성공/에러 메시지 처리 공통화 (InfoStep·KennelInfoStep의 판박이 핸들러 통합)
 export const useDuplicateCheck = (
   mutation: UseMutationResult<boolean, Error, string>,

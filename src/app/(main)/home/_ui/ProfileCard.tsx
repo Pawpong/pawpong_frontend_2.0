@@ -45,7 +45,7 @@ const toFollowUser = (card: FollowUserCard): FollowUser => ({
   mutual: card.isFollowing && card.isFollowedBy,
 })
 
-// [refactored] 팔로워/팔로잉 두 쿼리가 쓰던 변환·paging 조립을 헬퍼로 (중복 2회 → 1곳)
+// 팔로워/팔로잉 두 쿼리가 쓰던 변환·paging 조립을 헬퍼로 (중복 2회 → 1곳)
 type FollowListQuery = UseInfiniteQueryResult<InfiniteData<PaginationResponse<FollowUserCard>>>
 
 const toFollowUsers = (query: FollowListQuery): FollowUser[] =>
@@ -82,7 +82,7 @@ interface ProfileCardBreederProps {
 
 type ProfileCardProps = ProfileCardBaseProps | ProfileCardBreederProps
 
-// [refactored] 아바타 미리보기 + "친구 목록" 라벨 → 실제 팔로워/팔로잉 숫자.
+// 아바타 미리보기 + "친구 목록" 라벨 → 실제 팔로워/팔로잉 숫자.
 // 카운트는 profile 에 이미 있는데 모달에만 넘기고 있어서, 카드가 공간만 쓰고 정보는 없었다.
 const FollowCounts = ({
   followerCount,
@@ -204,14 +204,14 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
   const isSidebar = layout === 'sidebar'
   const [followOpen, setFollowOpen] = useState(false)
 
-  // [refactored] 브리더 판별을 한 곳에서 — 이전엔 'isFavorited' in / 'breederId' in /
+  // 브리더 판별을 한 곳에서 — 이전엔 'isFavorited' in / 'breederId' in /
   // 'businessLocation' in 으로 같은 판정을 네 번 했다 (타입 단언 없이 in-내로잉)
   const breederProfile = 'businessLocation' in profile ? profile : null
   const profileUserId = breederProfile?.breederId ?? (profile as AdopterPublicProfile).userId
   const isFollowing = breederProfile?.isFollowing ?? (profile as AdopterPublicProfile).isFollowing
   const isVisitor = mode === 'other' || mode === 'breeder'
 
-  // [refactored] 카드에서 미리보기가 사라져 모달을 열 때만 받는다 (공개 홈 진입 시 선요청 제거)
+  // 카드에서 미리보기가 사라져 모달을 열 때만 받는다 (공개 홈 진입 시 선요청 제거)
   const followersQuery = useInfiniteQuery(profileQueries.followers(profileUserId, followOpen))
   const followingsQuery = useInfiniteQuery(
     profileQueries.followings(profileUserId, followOpen && !isVisitor),

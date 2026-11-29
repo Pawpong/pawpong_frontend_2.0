@@ -13,7 +13,7 @@ interface SummaryCardProps {
   badge?: ReactNode
 }
 
-// [refactored] function 선언 → 화살표 함수, 인라인 props 타입 → interface, 주석 한국어화
+// function 선언 → 화살표 함수, 인라인 props 타입 → interface, 주석 한국어화
 /** 다른 화면으로 이어지는 가로 요약 카드 — 왼쪽 사진, 상태 → 제목 → 설명, 오른쪽 화살표로 고정한다. */
 const SummaryCard = ({ href, imageUrl, title, description, status, badge }: SummaryCardProps) => (
   <Link

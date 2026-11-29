@@ -22,7 +22,7 @@ interface RemoveRowButtonProps {
   visible: boolean
 }
 
-// [refactored] 접종·유전병·부모 세 곳에서 같던 행 삭제 버튼
+// 접종·유전병·부모 세 곳에서 같던 행 삭제 버튼
 const RemoveRowButton = ({ label, onClick, visible }: RemoveRowButtonProps) =>
   visible ? (
     <div className="flex self-end">

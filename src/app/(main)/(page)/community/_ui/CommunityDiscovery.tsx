@@ -25,7 +25,7 @@ const CATEGORY_ITEMS: readonly { key?: string; label: string; icon: CommunityPix
   ...COMMUNITY_CATEGORIES,
 ]
 
-// [refactored] 동물 타일·카테고리 줄이 같이 쓰는 '고른 항목' 모양 — 연한 띠 위에 흰 칩이 떠 보인다
+// 동물 타일·카테고리 줄이 같이 쓰는 '고른 항목' 모양 — 연한 띠 위에 흰 칩이 떠 보인다
 const RAISED_SELECTED =
   'bg-base-white font-semibold text-primary-700 shadow-[0_0.0625rem_0_var(--color-primary-200)]'
 
@@ -71,7 +71,7 @@ export function CommunityPetTiles<T extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               'flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-lg px-1 text-body-sm whitespace-nowrap focus-ring transition-colors tab:gap-2 tab:text-body-md',
-              selected ? RAISED_SELECTED : 'font-medium text-neutral-700 hover:bg-secondary-100', // [refactored]
+              selected ? RAISED_SELECTED : 'font-medium text-neutral-700 hover:bg-secondary-100',
             )}
           >
             <CommunityPixelIcon name={option.icon} className="size-7 tab:size-8" />
@@ -99,7 +99,7 @@ export function CommunityCategoryBand({
 }) {
   const current = categoryOf(value)?.key
   return (
-    // [refactored] 늘 동물 타일 아래에 붙어 그려져(connected) 위는 각지고 아래만 둥글다 — 쓰이지 않던 분기 제거
+    // 늘 동물 타일 아래에 붙어 그려져(connected) 위는 각지고 아래만 둥글다 — 쓰이지 않던 분기 제거
     <div className="mb-4 rounded-b-xl bg-secondary-50 lap:hidden">
       <div
         role="group"
@@ -116,7 +116,7 @@ export function CommunityCategoryBand({
               onClick={() => onChange(withCategory(value, key))}
               className={cn(
                 'touch-target relative inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-body-sm whitespace-nowrap focus-ring transition-colors tab:text-body-md',
-                selected ? RAISED_SELECTED : 'font-medium text-neutral-700 hover:text-neutral-850', // [refactored]
+                selected ? RAISED_SELECTED : 'font-medium text-neutral-700 hover:text-neutral-850',
               )}
             >
               <CommunityPixelIcon name={icon} className="text-primary-500" />
@@ -169,7 +169,7 @@ export function CommunitySubTopics({
   onChange: Change
   topicLabel: (key: string) => string
 }) {
-  if (!subTopicsOf(value)) return null // [refactored]
+  if (!subTopicsOf(value)) return null
   return (
     <div className="mb-4 hidden rounded-xl bg-secondary-50 lap:block">
       <SubTopicTabs value={value} onChange={onChange} topicLabel={topicLabel} />
@@ -192,7 +192,7 @@ function SubTopicTabs({
   topicLabel: (key: string) => string
   className?: string
 }) {
-  // [refactored] 말머리 유무 판단은 subTopicsOf 한 곳에서
+  // 말머리 유무 판단은 subTopicsOf 한 곳에서
   const topics = subTopicsOf(value)
   const category = categoryOf(value)
   if (!topics || !category) return null

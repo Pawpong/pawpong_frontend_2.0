@@ -180,7 +180,7 @@ const CommunityFeedCard = ({
               bgClassName="bg-neutral-50"
               imageClassName={compact ? 'object-cover' : 'object-contain'}
               preloadFirstImage={preload}
-              {...COMMUNITY_CAROUSEL_STYLE} // [refactored] 상세와 공유하는 상수로
+              {...COMMUNITY_CAROUSEL_STYLE} // 상세와 공유하는 상수로
             />
             {mediaImages.length > 1 && (
               <span className="pointer-events-none absolute top-2.5 right-3 flex h-6 w-10 items-center justify-center rounded-full bg-neutral-850/90 text-[0.625rem] font-semibold text-white">

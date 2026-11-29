@@ -41,7 +41,7 @@ const UserHomeContent = ({ userId }: UserHomeContentProps) => {
     <div className="flex w-full flex-col">
       <PublicHomeProfileSection kind="adopter" profile={profile} />
 
-      {/* [refactored] 손으로 복제하던 2단 골격 → HomeColumns 공유 (pc: 프리픽스라 tab 구간이 빠져 있었다) */}
+      {/* 손으로 복제하던 2단 골격 → HomeColumns 공유 (pc: 프리픽스라 tab 구간이 빠져 있었다) */}
       <HomeColumns
         stickyTop={gnbH}
         sidebar={<ProfileCard profile={profile} mode="other" layout="sidebar" />}

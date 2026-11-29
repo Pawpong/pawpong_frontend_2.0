@@ -2,7 +2,7 @@ import * as React from 'react'
 import { tv, type VariantProps } from '@/shared/lib/tv'
 import { cn } from '@/shared/lib/cn'
 
-// [refactored] 글쓰기 화면의 테두리 없는 입력(Input·Textarea composer)이 함께 쓴다.
+// 글쓰기 화면의 테두리 없는 입력(Input·Textarea composer)이 함께 쓴다.
 // 좌우 여백 없이 글자가 사진·도구 모음과 같은 왼쪽 끝에서 시작하고, 상자가 없으니 포커스 테두리도 두지 않는다 (깜빡이는 커서가 대신한다)
 const COMPOSER_FIELD = 'border-0 px-0 text-body-lg font-normal'
 
@@ -17,7 +17,7 @@ const inputVariants = tv({
     // composer: 글쓰기 화면의 테두리 없는 한 줄 입력
     variant: {
       field: '',
-      composer: `${COMPOSER_FIELD} h-11 tab:text-body-md`, // [refactored]
+      composer: `${COMPOSER_FIELD} h-11 tab:text-body-md`,
     },
   },
   defaultVariants: {

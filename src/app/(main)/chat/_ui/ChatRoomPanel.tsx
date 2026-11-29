@@ -94,7 +94,7 @@ const ChatRoomPanel = ({ room, currentUserId, onBack, onRoomClosed }: ChatRoomPa
 
   return (
     <div className={cn(CHAT_PANEL_HEIGHT, 'flex min-w-0 flex-col bg-point-50')}>
-      {/* [refactored] 헤더 JSX를 ChatRoomHeader 컴포넌트로 추출 */}
+      {/* 헤더 JSX를 ChatRoomHeader 컴포넌트로 추출 */}
       <ChatRoomHeader
         roomId={room.roomId}
         displayName={displayName}

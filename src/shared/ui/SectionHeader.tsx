@@ -42,7 +42,7 @@ const SectionHeader = ({
   return (
     <div className={cn('flex flex-col gap-0.5 tab:gap-1', className)}>
       <div className="flex items-center justify-between">
-        {/* [refactored] 타이틀 스타일을 공통 TextLabel 토큰(p-2px·600·#3e3e3e)에 위임 */}
+        {/* 타이틀 스타일을 공통 TextLabel 토큰(p-2px·600·#3e3e3e)에 위임 */}
         <p
           className={cn(
             textLabelVariants({ size: '14' }),

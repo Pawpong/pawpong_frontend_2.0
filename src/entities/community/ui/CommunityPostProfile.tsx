@@ -22,7 +22,7 @@ const CommunityPostProfile = ({
 
   return (
     <div className={cn('flex min-w-0 flex-1 items-start gap-2', showcase && 'pc:h-[3.0625rem]')}>
-      {/* [refactored] ShowcaseAvatar 제거 — ProfileAvatar 폴백(paw)으로 통일 */}
+      {/* ShowcaseAvatar 제거 — ProfileAvatar 폴백(paw)으로 통일 */}
       <ProfileAvatar
         size={showcase ? 'responsivePc' : 'responsive'}
         src={author.profileImageUrl}

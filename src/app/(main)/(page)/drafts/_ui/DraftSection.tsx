@@ -18,7 +18,7 @@ interface DraftSectionProps {
   children: ReactNode
 }
 
-// [refactored] 분양글·게시글 섹션이 두 벌 갖던 제목·개수 + 목록 상태 골격
+// 분양글·게시글 섹션이 두 벌 갖던 제목·개수 + 목록 상태 골격
 const DraftSection = ({
   title,
   count,

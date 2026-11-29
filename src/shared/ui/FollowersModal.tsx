@@ -57,7 +57,7 @@ const TABS: { value: FollowTab; label: string }[] = [
   { value: 'following', label: '팔로잉' },
 ]
 
-// [refactored] 확인 모달 문구/액션 라벨을 mode 룩업으로 통합 (삼항 3곳 제거)
+// 확인 모달 문구/액션 라벨을 mode 룩업으로 통합 (삼항 3곳 제거)
 type ConfirmMode = 'remove' | 'unfollow'
 
 const CONFIRM: Record<ConfirmMode, { question: string; actionLabel: string }> = {
@@ -84,7 +84,7 @@ const FollowersModal = ({
   const [pending, setPending] = useState<{ user: FollowUser; mode: ConfirmMode } | null>(null)
   const isMutual = variant === 'mutual'
 
-  // [refactored] 탭별 목록/개수를 한 곳에서 조회 (counts 객체 + users 삼항 통합)
+  // 탭별 목록/개수를 한 곳에서 조회 (counts 객체 + users 삼항 통합)
   const LISTS: Record<FollowTab, { users: FollowUser[]; count: number }> = {
     followers: { users: followers, count: followerCount },
     following: { users: following, count: followingCount },
@@ -142,7 +142,7 @@ const FollowersModal = ({
                 : TABS
               ).map(({ value, label }) => {
                 const active = activeTab === value
-                // [refactored] 라벨·개수가 공유하는 active 스타일을 한 번만 계산
+                // 라벨·개수가 공유하는 active 스타일을 한 번만 계산
                 const textClass = cn(
                   'text-sm leading-[1.5]',
                   active ? 'font-semibold text-neutral-850' : 'font-medium text-neutral-700',

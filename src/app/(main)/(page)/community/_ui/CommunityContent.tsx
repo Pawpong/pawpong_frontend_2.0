@@ -1,7 +1,6 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
-import { ActivityLevelBadge, toActivityLevel } from '@/entities/gamification'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
@@ -34,12 +33,10 @@ import {
   CommunityPixelIcon,
   communityQueries,
   getFirstPhotoPostId,
-  toCommunityPreviewProps,
 } from '@/entities/community'
-import { ConnectedFeedCard, useDeletePostConfirm } from '@/features/community'
+import { useDeletePostConfirm } from '@/features/community'
 import { useMe } from '@/features/auth'
 import { useLoginGuard } from '@/shared/lib/useLoginGuard'
-import { FeedFollowButton } from './FeedFollowButton'
 import { flattenPages } from '@/shared/lib/infiniteList'
 import type { CommunityDiscoveryFilters } from '@/shared/types'
 import { COMMUNITY_SORT_OPTIONS } from './constants'
@@ -53,7 +50,7 @@ import {
   countDetailFilters,
   discoveryTitle,
 } from './CommunityDiscovery'
-import { CommunityFeedMeta } from './CommunityFeedMeta'
+import { CommunityFeedItem } from './CommunityFeedItem'
 
 // '전체'는 카테고리의 '전체'와 같은 격자 아이콘을 써서 뜻을 맞춘다
 const PET_OPTIONS = [
@@ -77,12 +74,16 @@ const CommunityContent = ({
     [query],
   )
   const { petType, sort, search: appliedSearch, discovery } = navigation
-  const changeNavigation = (next: Partial<CommunityFeedNavigation>) => {
-    router.replace(communityFeedHref({ ...navigation, ...next }), { scroll: false })
-  }
-  const setDiscovery = (next: CommunityDiscoveryFilters) => {
-    changeNavigation({ discovery: next })
-  }
+  // 카드(CommunityFeedItem, memo)에 넘기는 함수는 고정해 둔다 — 새로 만들면 새 페이지마다 모든 카드가 다시 그려진다
+  const changeNavigation = useCallback(
+    (next: Partial<CommunityFeedNavigation>) =>
+      router.replace(communityFeedHref({ ...navigation, ...next }), { scroll: false }),
+    [router, navigation],
+  )
+  const setDiscovery = useCallback(
+    (next: CommunityDiscoveryFilters) => changeNavigation({ discovery: next }),
+    [changeNavigation],
+  )
   const experience = useQuery({
     ...communityExperienceConfigOptions,
     throwOnError: false,
@@ -98,12 +99,18 @@ const CommunityContent = ({
   const filterPanelId = useId()
   const hasDiscovery = countCommunityDiscovery(discovery) > 0
   const filterUnavailable = hasDiscovery && experience.isError
-  const filtered = experienceEnabled && hasDiscovery // [refactored] 같은 개수 계산을 두 번 하지 않는다
-  const topicLabel = (key: string) =>
-    experience.data?.topics.find((topic) => topic.key === key)?.label ?? key
+  const filtered = experienceEnabled && hasDiscovery // 같은 개수 계산을 두 번 하지 않는다
+  const topicLabel = useCallback(
+    (key: string) => experience.data?.topics.find((topic) => topic.key === key)?.label ?? key,
+    [experience.data],
+  )
   const { guard, isPromptOpen, setPromptOpen } = useLoginGuard()
   const { me } = useMe()
   const { requestDelete, modalProps: deleteModalProps } = useDeletePostConfirm()
+  const editPost = useCallback(
+    (postId: string) => router.push(`/community/post/${postId}/edit`),
+    [router],
+  )
   const {
     data,
     fetchNextPage,
@@ -353,46 +360,20 @@ const CommunityContent = ({
               }
             >
               <div>
-                {posts.map((post) => {
-                  const isMyPost = me?.userId === post.authorId
-                  return (
-                    <ConnectedFeedCard
-                      key={post.postId}
-                      preload={post.postId === firstPhotoPostId}
-                      guard={guard}
-                      // 작성자 레벨은 글 목록 응답에 함께 실려 와 글과 같이 뜬다 (대표 배지 줄은 카드에서 뺀 그대로)
-                      nameLeading={
-                        <ActivityLevelBadge level={toActivityLevel(post.authorActivity?.level)} />
-                      }
-                      mediaLayout={
-                        post.experience?.topics.includes('question') ? 'compact' : 'photo'
-                      }
-                      metaSlot={
-                        experienceEnabled ? (
-                          <CommunityFeedMeta
-                            experience={post.experience}
-                            topicLabel={topicLabel}
-                            onFilter={setDiscovery}
-                          />
-                        ) : undefined
-                      }
-                      {...toCommunityPreviewProps(post)}
-                      onEdit={
-                        isMyPost
-                          ? () => router.push(`/community/post/${post.postId}/edit`)
-                          : undefined
-                      }
-                      onDelete={isMyPost ? () => requestDelete(post.postId) : undefined}
-                      followAction={
-                        <FeedFollowButton
-                          userId={post.authorId}
-                          isFollowing={post.isFollowingAuthor ?? false}
-                          guard={guard}
-                        />
-                      }
-                    />
-                  )
-                })}
+                {posts.map((post) => (
+                  <CommunityFeedItem
+                    key={post.postId}
+                    post={post}
+                    isMine={me?.userId === post.authorId}
+                    preload={post.postId === firstPhotoPostId}
+                    experienceEnabled={experienceEnabled}
+                    guard={guard}
+                    topicLabel={topicLabel}
+                    onFilter={setDiscovery}
+                    onEdit={editPost}
+                    onDelete={requestDelete}
+                  />
+                ))}
               </div>
             </ListState>
             <InfiniteScrollTrigger

@@ -5,7 +5,7 @@ import { breederQueries } from '@/entities/breeder'
 import { dedupeBy } from '@/shared/lib/dedupeBy'
 import { flattenPages, getTotalItems } from '@/shared/lib/infiniteList'
 import { formatDate } from '@/shared/lib/formatDate'
-// [refactored] 타입 배지는 공용 ReviewTypeBadge 사용 (라우트마다 복붙하던 매핑 제거)
+// 타입 배지는 공용 ReviewTypeBadge 사용 (라우트마다 복붙하던 매핑 제거)
 import { PageShell, InfiniteScrollTrigger, ListState, ReviewTypeBadge } from '@/shared/ui'
 import type { PublicReviewDto } from '@/shared/types'
 

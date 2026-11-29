@@ -14,7 +14,7 @@ type UseStepFormReturn<T extends FieldValues> = UseFormReturn<T> & {
   goBack: () => void
 }
 
-// [refactored] zodResolver 연결 — 스텝 스키마로 실제 유효성 검증
+// zodResolver 연결 — 스텝 스키마로 실제 유효성 검증
 const useStepForm = <K extends FormStepId>(
   stepId: K,
   schema: z.ZodType<OnboardingFormData[K], OnboardingFormData[K]>,

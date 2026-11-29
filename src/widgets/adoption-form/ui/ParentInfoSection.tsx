@@ -5,7 +5,7 @@ import { Dropdown, Input, InputField } from '@/shared/ui'
 import { PARENT_IMAGE_MAX, PARENT_MAX_COUNT, PARENT_TEXT_MAX_LENGTH } from '../lib/constants'
 import { RELATIONSHIP_OPTIONS } from '../lib/formOptions'
 import type { AdoptionCreateFormValues, AdoptionFormControl } from '../lib/schema'
-// [refactored] 손으로 다시 적던 ParentRows 를 훅이 만드는 실제 타입에서 가져온다 (정의 1곳)
+// 손으로 다시 적던 ParentRows 를 훅이 만드는 실제 타입에서 가져온다 (정의 1곳)
 import type { ParentRows } from '../lib/parentRows'
 import { FormSection } from './FormSection'
 import { AddRowButton, RemoveRowButton } from './AddRowButton'
@@ -89,7 +89,7 @@ const ParentInfoSection = ({ control, register, errors, parentRows }: ParentInfo
                     />
                   </InputField>
 
-                  {/* [refactored] 행 삭제 버튼 공통화 */}
+                  {/* 행 삭제 버튼 공통화 */}
                   <RemoveRowButton
                     label="부모 정보 삭제"
                     onClick={() => remove(index)}

@@ -18,7 +18,7 @@ const FAQ_TABS = [
   { value: 'breeder', label: '브리더 회원' },
 ] as const
 
-// [refactored] 삼항으로 갈리던 audience→쿼리 매핑을 룩업 테이블로
+// 삼항으로 갈리던 audience→쿼리 매핑을 룩업 테이블로
 const FAQ_QUERY_BY_AUDIENCE: Record<FaqAudience, () => ReturnType<typeof homeQueries.adopterFaqs>> =
   {
     adopter: homeQueries.adopterFaqs,
@@ -46,7 +46,7 @@ const FaqItem = ({ faq, onInquiryClick }: { faq: FaqDto; onInquiryClick: () => v
   </details>
 )
 
-// [refactored] 히어로 + 직접 문의 CTA를 별도 섹션으로 추출 (Figma Title-layout 3393:617441 / Frame1707484537)
+// 히어로 + 직접 문의 CTA를 별도 섹션으로 추출 (Figma Title-layout 3393:617441 / Frame1707484537)
 const FaqHero = ({ onInquiryClick }: { onInquiryClick: () => void }) => (
   <>
     {/* 위 여백은 페이지 틀이, 아래 간격은 이 섹션이 갖는다 */}

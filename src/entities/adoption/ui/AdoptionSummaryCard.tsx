@@ -15,7 +15,7 @@ interface AdoptionSummaryCardProps {
   isPopular: boolean
 }
 
-// [refactored] 신청서·채팅 PetInfoCard 가 똑같이 조립하던 제목·상태·인기 뱃지를 한 곳으로 모은 분양 요약 카드
+// 신청서·채팅 PetInfoCard 가 똑같이 조립하던 제목·상태·인기 뱃지를 한 곳으로 모은 분양 요약 카드
 const AdoptionSummaryCard = ({
   listingId,
   name,

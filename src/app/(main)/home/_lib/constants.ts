@@ -1,6 +1,6 @@
 import type { HomeTabConfig } from '../_ui/HomeTabs'
 
-// [refactored] 탭 항목 단일 출처 — 여러 탭셋에서 공유하는 항목 중복 제거
+// 탭 항목 단일 출처 — 여러 탭셋에서 공유하는 항목 중복 제거
 // (라벨·아이콘 변경 시 한 곳만 고치면 됨. posts는 공개/마이홈에서 라벨이 달라 분리)
 const HOME_TAB = {
   listings: { value: 'listings', label: '분양 목록' },
@@ -13,7 +13,7 @@ const HOME_TAB = {
   manage: { value: 'manage', label: '관리', mobileOnly: true },
 } satisfies Record<string, HomeTabConfig>
 
-// [refactored] 배열은 항목 조합만 담당
+// 배열은 항목 조합만 담당
 // 마이홈 탭은 내가 만든 콘텐츠만 둔다 — 즐겨찾는 브리더는 저장목록, 나의 활동은 /my-activity 로 옮겼다
 const MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.myPosts, HOME_TAB.manage]
 
@@ -30,7 +30,7 @@ const BREEDER_MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.listings, HOME_TAB.posts
 // 나의 활동은 활동 단계 기능이 켜져 있을 때만 MyHomeContent 가 남긴다
 const MY_ACTIVITY_HREF = '/my-activity'
 
-// [refactored] 링크 항목 단일 출처 — 탭(HOME_TAB)처럼 배열은 조합만 맡는다
+// 링크 항목 단일 출처 — 탭(HOME_TAB)처럼 배열은 조합만 맡는다
 const HOME_LINK = {
   bookmarks: { label: '관심 목록', href: '/bookmarks' },
   activity: { label: '신청·후기', href: '/activity' },

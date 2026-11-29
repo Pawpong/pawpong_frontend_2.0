@@ -92,7 +92,7 @@ interface PostFormProps {
   post?: CommunityPostDetail
 }
 
-// [refactored] postId 유무로 갈리던 문구를 모드별 룩업으로 한 곳에 모음
+// postId 유무로 갈리던 문구를 모드별 룩업으로 한 곳에 모음
 const FORM_TEXT = {
   create: { title: '글 작성', mobileTitle: '게시글 작성', submitLabel: '작성하기' },
   edit: { title: '글 수정', mobileTitle: '게시글 수정', submitLabel: '수정 완료' },

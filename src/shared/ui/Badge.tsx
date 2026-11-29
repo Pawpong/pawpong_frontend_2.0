@@ -3,7 +3,7 @@ import { tv, type VariantProps } from '@/shared/lib/tv'
 import { FireIcon } from '@/shared/assets'
 import { cn } from '@/shared/lib/cn'
 
-// [refactored] label-badge 계열 — lg/md/responsive 크기가 적용되는 variant 목록 (compoundVariants 3곳 공유)
+// label-badge 계열 — lg/md/responsive 크기가 적용되는 variant 목록 (compoundVariants 3곳 공유)
 const LABEL_VARIANTS: ('primaryFilled' | 'primaryOutline' | 'pointFilled' | 'neutralFilled')[] = [
   'primaryFilled',
   'primaryOutline',
@@ -12,11 +12,11 @@ const LABEL_VARIANTS: ('primaryFilled' | 'primaryOutline' | 'pointFilled' | 'neu
 ]
 
 const badgeVariants = tv({
-  // [refactored] 토큰이 있는 임의값을 토큰으로 (gap-[0.125rem] → gap-0.5, rounded-[999px] → rounded-full)
+  // 토큰이 있는 임의값을 토큰으로 (gap-[0.125rem] → gap-0.5, rounded-[999px] → rounded-full)
   base: 'inline-flex items-center justify-center gap-0.5 rounded-full whitespace-nowrap font-semibold',
   variants: {
     variant: {
-      // [refactored] 같은 값의 토큰으로 교체, 사용처 없던 filled·status 제거
+      // 같은 값의 토큰으로 교체, 사용처 없던 filled·status 제거
       outline: 'border border-[#a8a8a8] text-neutral-700 px-2.5 py-1 text-sm leading-5.5',
       // Figma 디자인 시스템 뱃지 (743-68292) — large 기준, size="md"로 medium 전환
       default:

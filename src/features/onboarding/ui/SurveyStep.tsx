@@ -13,7 +13,7 @@ import { CheckboxField } from './CheckboxField'
 import { FieldError } from './FieldError'
 import { ADOPTION_SURVEY_QUESTIONS } from '@/shared/config'
 
-// [refactored] 라벨(선택) + TextareaField 블록 판박이(자기소개·집비우는·공간소개) 통합
+// 라벨(선택) + TextareaField 블록 판박이(자기소개·집비우는·공간소개) 통합
 type SurveyTextField = 'selfIntro' | 'awayTime' | 'livingSpace'
 
 const SURVEY_FIELDS: ReadonlyArray<{
