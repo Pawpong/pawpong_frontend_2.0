@@ -4,37 +4,6 @@ const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { loadTypescript: load } = require('./helpers/load-typescript.cjs')
 
-const configRoute = (fetch, base = 'https://api.example.test/') =>
-  load(
-    'src/app/api/gamification/config/route.ts',
-    {},
-    { process: { env: base ? { NEXT_PUBLIC_API_BASE_URL: base } : {} }, fetch },
-  )
-
-test('활동 설정은 API 주소가 없으면 외부 호출 없이 닫고, 있으면 백엔드 플래그를 그대로 전달한다', async () => {
-  const urls = []
-  const fetch = async (url) => {
-    urls.push(url)
-    return Response.json({ success: true, data: { enabled: true, breederLevelPublic: true } })
-  }
-  const closed = await configRoute(fetch, '').GET()
-  assert.deepEqual(await closed.json(), { enabled: false, breederLevelPublic: false })
-  assert.match(closed.headers.get('cache-control'), /no-store/)
-  assert.equal(urls.length, 0)
-  const open = await configRoute(fetch).GET()
-  assert.deepEqual(await open.json(), { enabled: true, breederLevelPublic: true })
-  assert.match(open.headers.get('cache-control'), /no-store/)
-  assert.deepEqual(urls, ['https://api.example.test/api/v2/gamification/config'])
-})
-
-test('설정 조회 실패는 활동 UI를 열지 않는다', async () => {
-  const response = await configRoute(async () => {
-    throw new Error('fixture unavailable')
-  }).GET()
-  assert.equal(response.status, 503)
-  assert.deepEqual(await response.json(), { enabled: false, breederLevelPublic: false })
-})
-
 const fixtureSession = {
   token: 'fixture-session',
   generation: 1,
@@ -42,12 +11,16 @@ const fixtureSession = {
   scope: 'fixture-scope',
 }
 
+const { ApiError } = load('src/shared/api/unwrap.ts')
+const signal = new AbortController().signal
+
 function activityApi({ request, token = () => 'fixture-session', current = () => true } = {}) {
   return load('src/entities/gamification/api/activity.api.ts', {
     '@/shared/api': {
       apiClient: { get: request },
       API_VERSION: '/v2',
       unwrap: (value) => value.data,
+      ApiError,
     },
     '@/shared/api/unwrap': load('src/shared/api/unwrap.ts'),
     '@/shared/lib/authStateEvents': { notifyAuthStateChanged: () => {} },
@@ -125,13 +98,41 @@ test('도트 배지는 접근성 이름을 제공하고 커뮤니티에는 최�
   assert.equal(renderToStaticMarkup(createElement(row.ActivityBadgeRow, { badges: [] })), '')
 })
 
+test('활동 설정은 백엔드에 바로 묻고 플래그를 그대로 쓴다 (Next 서버 함수를 거치지 않음)', async () => {
+  const urls = []
+  const api = activityApi({
+    request: async (url) => {
+      urls.push(url)
+      return { data: { enabled: true, breederLevelPublic: true } }
+    },
+  })
+  assert.deepEqual(await api.activityConfigOptions.queryFn({ signal }), {
+    enabled: true,
+    breederLevelPublic: true,
+  })
+  assert.deepEqual(urls, ['/v2/gamification/config'])
+})
+
 test('선택 배포 전 404는 비활성 설정으로 처리하고 config 오류는 화면 경계로 던지지 않는다', async () => {
-  const response = await configRoute(
-    async () => new Response('not deployed', { status: 404 }),
-  ).GET()
-  assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { enabled: false, breederLevelPublic: false })
-  assert.equal(activityApi().activityConfigOptions.throwOnError, false)
+  const api = activityApi({
+    request: async () => {
+      throw new ApiError('not deployed', 404)
+    },
+  })
+  assert.deepEqual(await api.activityConfigOptions.queryFn({ signal }), {
+    enabled: false,
+    breederLevelPublic: false,
+  })
+  assert.equal(api.activityConfigOptions.throwOnError, false)
+})
+
+test('설정 조회 실패는 활동 UI를 열지 않는다 (쿼리 오류로 남겨 화면이 꺼진 것으로 본다)', async () => {
+  const api = activityApi({
+    request: async () => {
+      throw new ApiError('unavailable', 503)
+    },
+  })
+  await assert.rejects(api.activityConfigOptions.queryFn({ signal }), /unavailable/)
 })
 
 test('이전 세대의 활동 요청은 시작하거나 결과를 반영하지 않는다', async () => {
