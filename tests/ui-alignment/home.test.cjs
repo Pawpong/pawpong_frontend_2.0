@@ -15,3 +15,19 @@ test('공통 탭 바는 116px 표시선 모양을 유지하되 좁은 폰에서 
   assert.match(bar, /'frame-bleed overflow-x-clip border-b border-neutral-300 bg-white'/)
   assert.match(source('src/shared/ui/Tabs.tsx'), /after:w-\[7\.25rem\] after:max-w-full/)
 })
+
+test('마이홈 왼쪽 메뉴 링크는 모바일 전체 메뉴에도 있고, 브리더 전용 링크는 브리더에게만 보임', () => {
+  const { loadTypescript } = require('../helpers/load-typescript.cjs')
+  const { MOBILE_MENU_ITEMS } = loadTypescript('src/widgets/gnb/ui/NavItems.ts')
+  const { BREEDER_MY_HOME_SIDE_LINKS, MY_HOME_SIDE_LINKS } = loadTypescript(
+    'src/app/(main)/home/_lib/constants.ts',
+  )
+  // 왼쪽 메뉴는 태블릿 이상에서만 보여 모바일은 전체 메뉴가 유일한 입구다
+  const menu = new Map(MOBILE_MENU_ITEMS.map((item) => [item.href, item]))
+  for (const link of BREEDER_MY_HOME_SIDE_LINKS) assert.ok(menu.has(link.href), link.href)
+  const adopterHrefs = new Set(MY_HOME_SIDE_LINKS.map((link) => link.href))
+  for (const link of BREEDER_MY_HOME_SIDE_LINKS.filter((item) => !adopterHrefs.has(item.href))) {
+    assert.equal(menu.get(link.href).breederOnly, true, link.href)
+  }
+  assert.match(source('src/widgets/gnb/ui/MobileMenu.tsx'), /\(isBreeder \|\| !item\.breederOnly\)/)
+})
