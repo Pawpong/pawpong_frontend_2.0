@@ -5,13 +5,14 @@ import {
   synchronizeActivity,
   displayActivityBadges,
   type ActivitySession,
+  type ActivityView,
   PixelActivityBadge,
   ACTIVITY_LABELS,
   getActivityCatalog,
 } from '@/entities/gamification'
 import { Button, DetailLink, PixelProgressBar } from '@/shared/ui'
 import { cafe24Proup } from '@/shared/lib/fonts'
-import { invalidateActivityViews } from '../lib/invalidateActivityViews'
+import { invalidateActivityViews, refreshIfActivityChanged } from '../lib/invalidateActivityViews'
 import styles from './activity.module.css'
 
 export function ActivityDashboard({ session }: { session: ActivitySession }) {
@@ -22,9 +23,10 @@ export function ActivityDashboard({ session }: { session: ActivitySession }) {
   const view = useQuery({
     queryKey: key,
     queryFn: async ({ signal }) => {
-      // 들어올 때 동기화로도 레벨·배지가 바뀔 수 있다 — 저장할 때와 같은 갱신을 탄다
+      // 들어올 때 동기화로도 레벨·배지가 바뀔 수 있다 — 바뀐 경우에만 저장할 때와 같은 갱신을 탄다
+      const previous = client.getQueryData<ActivityView>(key)
       const synced = await synchronizeActivity(session, signal)
-      void invalidateActivityViews(client)
+      refreshIfActivityChanged(client, synced, previous)
       return synced
     },
     refetchOnMount: 'always',
