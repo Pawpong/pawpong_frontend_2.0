@@ -54,6 +54,7 @@ function renderDiscoveryQuery(config, query = 'media=map') {
       [
         'Button',
         'DeleteConfirmModal',
+        'FilterButton',
         'Chip',
         'IconButton',
         'InfiniteScrollTrigger',
@@ -73,7 +74,8 @@ function renderDiscoveryQuery(config, query = 'media=map') {
       AppliedFilters: nothing,
       CommunityCategoryBand: nothing,
       CommunityCategoryNav: nothing,
-      CommunityDetailFilter: nothing,
+      CommunityDiscoveryPanel: nothing,
+      countDetailFilters: () => 0,
       CommunityPetTiles: nothing,
       CommunitySubTopics: nothing,
       discoveryTitle: () => [],

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { ActivityLevelBadge, toActivityLevel } from '@/entities/gamification'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
@@ -17,6 +17,7 @@ import {
 import {
   Button,
   DeleteConfirmModal,
+  FilterButton,
   IconButton,
   InfiniteScrollTrigger,
   ListState,
@@ -46,9 +47,10 @@ import {
   AppliedFilters,
   CommunityCategoryNav,
   CommunityCategoryBand,
-  CommunityDetailFilter,
+  CommunityDiscoveryPanel,
   CommunityPetTiles,
   CommunitySubTopics,
+  countDetailFilters,
   discoveryTitle,
 } from './CommunityDiscovery'
 import { CommunityFeedMeta } from './CommunityFeedMeta'
@@ -91,6 +93,9 @@ const CommunityContent = ({
     }),
   })
   const experienceEnabled = experience.data?.enabled === true && !experience.isError
+  // 세부 조건 펼침 — 버튼은 도구 줄 정렬 옆, 칸은 그 바로 아래
+  const [filterOpen, setFilterOpen] = useState(false)
+  const filterPanelId = useId()
   const hasDiscovery = countCommunityDiscovery(discovery) > 0
   const filterUnavailable = hasDiscovery && experience.isError
   const filtered = experienceEnabled && hasDiscovery // [refactored] 같은 개수 계산을 두 번 하지 않는다
@@ -259,11 +264,13 @@ const CommunityContent = ({
                   ))}
                 </h2>
                 <div className="flex shrink-0 items-center gap-3">
-                  {experienceEnabled && experience.data && (
-                    <CommunityDetailFilter
-                      config={experience.data}
-                      value={discovery}
-                      onChange={setDiscovery}
+                  {experienceEnabled && (
+                    <FilterButton
+                      label="세부 조건"
+                      count={countDetailFilters(discovery)}
+                      aria-expanded={filterOpen}
+                      aria-controls={filterPanelId}
+                      onClick={() => setFilterOpen((open) => !open)}
                     />
                   )}
                   <SortOptions
@@ -274,6 +281,17 @@ const CommunityContent = ({
                   />
                 </div>
               </div>
+              {/* 세부 조건 펼침 칸 — 탐색 필터처럼 도구 줄 바로 아래에 연다 */}
+              {experienceEnabled && filterOpen && (
+                <div className="mt-3">
+                  <CommunityDiscoveryPanel
+                    id={filterPanelId}
+                    value={discovery}
+                    onChange={setDiscovery}
+                    onClose={() => setFilterOpen(false)}
+                  />
+                </div>
+              )}
               {experienceEnabled && experience.data && (
                 <AppliedFilters
                   config={experience.data}
