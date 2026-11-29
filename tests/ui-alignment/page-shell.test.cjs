@@ -61,7 +61,6 @@ test('틀 안의 화면·컴포넌트는 틀을 직접 만들지 않는다 (예�
     'src/app/(main)/(narrow)/profile/edit/_ui/ProfileEditContent.tsx', // 하단 고정 바
     'src/app/(main)/(narrow)/profile/verification/_ui/VerificationContent.tsx', // 하단 고정 바
     'src/app/(main)/(narrow)/settings/_ui/SettingsContent.tsx', // 하단 고정 알림
-    'src/app/(main)/(page)/adoption/[id]/apply/_ui/FormFields.tsx', // 하단 고정 바
     'src/features/category-browse/ui/CategoryBrowse.tsx', // 띠 페이지(홈) 섹션
     'src/shared/ui/FooterCtaBar.tsx', // 하단 고정 바
     'src/shared/ui/PageShell.tsx',

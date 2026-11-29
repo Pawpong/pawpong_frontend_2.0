@@ -1,13 +1,12 @@
 'use client'
 
 import { AlertCircleIcon } from '@/shared/assets'
-import { AlertMessage, ExitConfirmModal, NavigationBar } from '@/shared/ui'
+import { AlertMessage, ExitConfirmModal, FooterCtaBar, NavigationBar } from '@/shared/ui'
 import type { ApplicationDetailDto } from '@/shared/types'
 import {
   LabeledField,
   CountedTextareaField,
   CheckboxField,
-  FooterCtaBar,
 } from '@/app/(main)/(page)/adoption/[id]/apply/_ui/FormFields'
 import {
   ADOPTION_PLAN_FIELD,
@@ -54,7 +53,8 @@ const EditApplicationFormFields = ({ applicationId, detail }: EditApplicationFor
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="pb-20 tab:pb-16">
+        {/* 아래 여백 = 고정 바 높이 (mo 80 / tab+ 94) */}
+        <div className="pb-20 tab:pb-[5.875rem]">
           <div className="mx-auto max-w-[55rem]">
             <div className="flex flex-col gap-10 tab:rounded-xl tab:bg-point-50 tab:p-10">
               <CountedTextareaField {...ADOPTION_PLAN_FIELD} register={register} watch={watch} />
@@ -79,15 +79,12 @@ const EditApplicationFormFields = ({ applicationId, detail }: EditApplicationFor
         </div>
 
         <FooterCtaBar
-          onCancel={handleCloseClick}
-          isValid={isValid}
-          isPending={isPending}
-          cancelLabel="취소"
-          cancelLabelPc="취소"
-          submitLabel="수정 완료"
-          submitLabelTab="수정 완료"
-          submitLabelPc="수정 완료"
-          pendingLabel="저장 중…"
+          secondary={{ label: '취소', onClick: handleCloseClick }}
+          primary={{
+            type: 'submit',
+            disabled: !isValid || isPending,
+            label: isPending ? '저장 중…' : '수정 완료',
+          }}
         >
           {toast.current && (
             <AlertMessage
