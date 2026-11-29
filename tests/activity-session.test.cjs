@@ -210,6 +210,7 @@ function dashboardHarness(api) {
       DetailLink: ({ href, label }) => React.createElement('a', { href }, label),
     },
     '@/shared/lib/fonts': { cafe24Proup: { className: '' } },
+    '../lib/invalidateActivityViews': { invalidateActivityViews: async () => {} },
     './activity.module.css': { default: {} },
   })
   const render = () => {

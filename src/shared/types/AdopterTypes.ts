@@ -1,3 +1,4 @@
+import type { ActivityLevelSummary } from './ApiTypes'
 /**
  * 입양자 관련 타입 정의
  * 출처: adopter.ts, review.ts (입양자 후기)
@@ -47,7 +48,7 @@ export interface AdopterPublicProfile {
   followingCount: number
   isFollowing: boolean
   /** 공개 활동 레벨 — 응답에 함께 실려 온다. 레벨 공개가 꺼져 있거나 공개 조건이 아니면 null */
-  level?: { value: number; family: string } | null
+  level?: ActivityLevelSummary | null
 }
 
 export interface AdopterProfileUpdateRequest {

@@ -198,7 +198,7 @@ test('배지함은 획득한 배지만 선택하며 3개 한도에서 추가 선
   const { ActivityDashboard } = load('src/features/gamification/ui/ActivityDashboard.tsx', {
     '@/entities/gamification': {
       PixelActivityBadge: () => null,
-      BreederLevelBadge: () => null,
+      ActivityLevelBadge: () => null,
       ACTIVITY_LABELS: { comment: '댓글' },
     },
     '@/shared/ui': {
@@ -206,6 +206,7 @@ test('배지함은 획득한 배지만 선택하며 3개 한도에서 추가 선
       DetailLink: ({ href, label, className }) => createElement('a', { href, className }, label),
     },
     '@/shared/lib/fonts': { cafe24Proup: { className: '' } },
+    '../lib/invalidateActivityViews': { invalidateActivityViews: async () => {} },
     './activity.module.css': { default: {} },
   })
   const html = renderToStaticMarkup(
@@ -269,7 +270,7 @@ test('마이홈 이름 옆 내 레벨은 내 프로필 응답의 레벨을 그�
       default: ({ href, children }) => createElement('a', { href }, children),
     },
     '@/entities/gamification': {
-      BreederLevelBadge: ({ level }) => createElement('b', null, `Lv.${level.value}`),
+      ActivityLevelBadge: ({ level }) => createElement('b', null, `Lv.${level.value}`),
     },
   })
   assert.equal(renderToStaticMarkup(createElement(MyLevelBadge, { level: null })), '')
@@ -283,12 +284,65 @@ test('마이홈 이름 옆 내 레벨은 내 프로필 응답의 레벨을 그�
   )
 })
 test('글 목록에 실려 온 작성자 레벨은 알려진 계열일 때만 레벨 배지로 바꾼다', () => {
-  const { toBreederLevel } = load('src/entities/gamification/model/levels.ts')
-  assert.deepEqual(toBreederLevel({ value: 7, family: 'best_friend' }), {
+  const { toActivityLevel } = load('src/entities/gamification/model/levels.ts')
+  assert.deepEqual(toActivityLevel({ value: 7, family: 'best_friend' }), {
     value: 7,
     family: 'best_friend',
   })
-  assert.equal(toBreederLevel({ value: 7, family: 'unknown' }), null)
-  assert.equal(toBreederLevel(null), null)
-  assert.equal(toBreederLevel(undefined), null)
+  assert.equal(toActivityLevel({ value: 7, family: 'unknown' }), null)
+  assert.equal(toActivityLevel(null), null)
+  assert.equal(toActivityLevel(undefined), null)
+})
+
+test('대표 배지를 바꾼 뒤 같은 글 상세를 다시 열면 예전 배지 대신 새로 받아 온다', async () => {
+  const { QueryClient } = require('@tanstack/react-query')
+  const client = new QueryClient()
+  const root = (key) => ({ all: () => [key] })
+  const { invalidateActivityViews } = load(
+    'src/features/gamification/lib/invalidateActivityViews.ts',
+    {
+      '@/entities/adopter': { adopterQueries: root('adopter') },
+      '@/entities/adoption': { adoptionQueries: root('adoption') },
+      '@/entities/breeder': { breederQueries: root('breeder') },
+      '@/entities/community': { communityQueries: root('community') },
+      '@/entities/profile': { profileQueries: root('profile') },
+    },
+  )
+  // 글 상세는 캐시가 살아 있는 동안 다시 열어도 새로 받지 않는다
+  const openDetail = (badge) =>
+    client.fetchQuery({
+      queryKey: ['community', 'detail', 'post-1'],
+      queryFn: () => ({ authorActivity: { badges: [{ key: badge }] } }),
+      staleTime: 5 * 60_000,
+    })
+  await openDetail('old')
+  assert.equal((await openDetail('new')).authorActivity.badges[0].key, 'old')
+
+  await invalidateActivityViews(client)
+  assert.equal((await openDetail('new')).authorActivity.badges[0].key, 'new')
+  for (const key of ['profile', 'breeder', 'adopter', 'adoption']) {
+    client.setQueryData([key, 'x'], 1)
+  }
+  await invalidateActivityViews(client)
+  for (const key of ['profile', 'breeder', 'adopter', 'adoption']) {
+    assert.equal(client.getQueryState([key, 'x']).isInvalidated, true, key)
+  }
+  client.clear()
+})
+
+test('활동이 바뀌는 곳(첫 동기화·동기화·대표 배지 저장·다른 저장)은 지운 공개 키 대신 사용자 정보 캐시를 갱신한다', () => {
+  const fs = require('node:fs')
+  const dashboard = fs.readFileSync('src/features/gamification/ui/ActivityDashboard.tsx', 'utf8')
+  // 첫 진입 동기화(queryFn)와 저장(saveView) 두 곳
+  assert.equal((dashboard.match(/invalidateActivityViews\(client\)/g) ?? []).length, 2)
+  for (const file of [
+    'src/features/gamification/ui/ActivityDashboard.tsx',
+    'src/shared/lib/QueryProvider.tsx',
+  ]) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /'gamification', 'public'/, file)
+  }
+  assert.match(
+    fs.readFileSync('src/shared/lib/QueryProvider.tsx', 'utf8'),
+    /invalidateQueries\(\{ queryKey: \['profile'\] \}\)/,
+  )
 })

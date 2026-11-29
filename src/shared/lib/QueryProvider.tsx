@@ -91,7 +91,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timer)
       timer = setTimeout(() => {
         void queryClient.invalidateQueries({ queryKey: ['gamification', 'private'] })
-        void queryClient.invalidateQueries({ queryKey: ['gamification', 'public'] })
+        // 다른 저장으로 내 EXP 가 바뀌면 내 프로필에 실린 레벨도 바뀐다 (shared 는 entities 를 못 읽어 키를 직접 쓴다)
+        void queryClient.invalidateQueries({ queryKey: ['profile'] })
       }, 1500)
     })
     return () => {

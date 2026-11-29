@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { BreederLevelBadge, toBreederLevel } from '@/entities/gamification'
+import { ActivityLevelBadge, toActivityLevel } from '@/entities/gamification'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
@@ -344,7 +344,7 @@ const CommunityContent = ({
                       guard={guard}
                       // 작성자 레벨은 글 목록 응답에 함께 실려 와 글과 같이 뜬다 (대표 배지 줄은 카드에서 뺀 그대로)
                       nameLeading={
-                        <BreederLevelBadge level={toBreederLevel(post.authorActivity?.level)} />
+                        <ActivityLevelBadge level={toActivityLevel(post.authorActivity?.level)} />
                       }
                       mediaLayout={
                         post.experience?.topics.includes('question') ? 'compact' : 'photo'

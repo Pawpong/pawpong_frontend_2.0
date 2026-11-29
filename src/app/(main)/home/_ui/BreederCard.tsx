@@ -1,13 +1,13 @@
 'use client'
 
-import { BreederLevelBadge, type BreederLevel } from '@/entities/gamification'
+import { ActivityLevelBadge, type KnownActivityLevel } from '@/entities/gamification'
 import { Badge, MediaCard } from '@/shared/ui'
 import { formatJoinedBreederLocation } from '@/shared/lib/formatBreederLocation'
 import { FavoriteBreederIconButton } from './FavoriteBreederIconButton'
 import type { FavoriteBreeder } from '@/shared/types'
 
 interface BreederCardProps {
-  level?: BreederLevel | null
+  level?: KnownActivityLevel | null
   breeder: FavoriteBreeder
   showPopularBadge?: boolean
   preload?: boolean
@@ -21,7 +21,7 @@ const BreederCard = ({ breeder, level, showPopularBadge, preload = false }: Bree
     alt={breeder.nickname}
     title={breeder.nickname}
     description={formatJoinedBreederLocation(breeder.location)}
-    titleLeading={<BreederLevelBadge level={level} />}
+    titleLeading={<ActivityLevelBadge level={level} />}
     badge={
       showPopularBadge && (
         <Badge variant="primaryOutline" size="responsive">
