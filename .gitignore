@@ -50,3 +50,6 @@ servers.local.md
 # playwright
 /test-results
 /playwright-report
+
+# vitest 화면 동작 테스트 실패 스크린샷
+/.vitest

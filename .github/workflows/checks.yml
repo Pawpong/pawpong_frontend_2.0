@@ -41,3 +41,29 @@ jobs:
         run: pnpm format:check
       - name: 전체 테스트
         run: pnpm test
+
+  # 화면 동작 테스트 — 위 검사와 나란히 돌아 기다리는 시간을 늘리지 않는다.
+  # WebKit 이 든 공식 이미지를 E2E 와 같은 버전으로 쓴다 (@playwright/test 를 올리면 함께 올린다)
+  component:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: 화면 동작 테스트
+        run: pnpm test:component
+      - name: 실패 스크린샷 보관
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: component-screenshots-${{ github.sha }}
+          path: .vitest/
+          retention-days: 7
