@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test'
+import { expectClinicWriteWorks } from './clinicWrite'
 
 // 심사용 계정으로 로그인해 로그인이 필요한 화면까지 들어간다. 소셜 로그인은 외부 화면이라 자동으로 확인할 수 없다.
 // 계정은 저장소에 두지 않고 E2E_REVIEW_EMAIL·E2E_REVIEW_PASSWORD (GitHub secret) 로만 받는다. 없으면 건너뛴다.
 const email = process.env.E2E_REVIEW_EMAIL
 const password = process.env.E2E_REVIEW_PASSWORD
 
-test('심사용 계정으로 로그인하면 마이홈에 들어간다', async ({ page }) => {
+// 로그인은 계정당 15분에 20번까지고 새로 하면 이전 세션이 끊긴다 — 로그인이 필요한 확인은 여기에 이어 한 번만 로그인한다
+test('심사용 계정으로 로그인하면 마이홈에 들어가고, 병원 카드 글쓰기가 막히지 않는다', async ({
+  page,
+}) => {
   test.skip(!email || !password, 'E2E_REVIEW_EMAIL·E2E_REVIEW_PASSWORD 가 없다')
 
   await page.goto('/login/review?returnUrl=%2Fhome')
@@ -17,4 +21,6 @@ test('심사용 계정으로 로그인하면 마이홈에 들어간다', async (
   // 다시 열어도 로그인 화면으로 튕기지 않는다 (서버가 쿠키를 읽는다)
   await page.reload()
   expect(new URL(page.url()).pathname).toBe('/home')
+
+  await test.step('병원 카드 글쓰기가 막히지 않는다', () => expectClinicWriteWorks(page))
 })
