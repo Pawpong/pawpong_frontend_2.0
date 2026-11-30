@@ -14,6 +14,7 @@ function editor(isReady) {
       './CommunityPhotoRecovery',
       './CommunityExperienceEditor',
       './CommunityCategoryField',
+      './CommunityRecordPanel',
       '@/shared/ui/Ticket',
       '@/shared/assets',
       '@/features/ai-image',

@@ -201,24 +201,37 @@ export function validateCommunityExperience(experience: CommunityExperience): st
   return null
 }
 
+/** 아무것도 적지 않은 기록 칸. 날짜만 그날로 채워 둔다. */
+export const blankCommunityRecords = (today: string) =>
+  ({
+    walk: { walkedOn: today },
+    clinic: { visitedOn: today, clinicName: '', visitReason: 'other' },
+    life: { recordedOn: today, activity: 'other' },
+  }) satisfies Pick<CommunityExperience, CommunityRecordKind>
+
+// 적었다가 지운 빈 글자·빈 목록·undefined 는 안 적은 것과 같다
+const filledEntries = (record: object) =>
+  Object.entries(record)
+    .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value] as const)
+    .filter(([, value]) => value !== undefined && value !== '' && !isEmptyList(value))
+const isEmptyList = (value: unknown) => Array.isArray(value) && value.length === 0
+
 /**
- * 링크가 열어 둔 채 손대지 않은 병원 기록은 빼고 검사·저장한다 — 안 쓰면 기록 없이 올라간다.
- * 날짜·목적·비용 등 하나라도 바꿨으면 그대로 둬서, 이름을 적으라고 알린다 (적은 값을 조용히 버리지 않게).
+ * 손대지 않은 기록은 빼고 검사·저장한다 — 안 쓰면 기록 없이 올라간다.
+ * 날짜·목적·비용 등 하나라도 바꿨으면 그대로 둔다 (적은 값을 조용히 버리지 않게).
  */
-export function dropBlankClinicRecord(
+export function dropBlankRecords(
   experience: CommunityExperience,
-  started: CommunityExperience['clinic'],
+  today: string,
 ): CommunityExperience {
-  const { clinic, ...rest } = experience
-  if (!clinic || !started) return experience
-  const untouched =
-    !clinic.clinicName.trim() &&
-    clinic.visitedOn === started.visitedOn &&
-    clinic.visitReason === started.visitReason &&
-    clinic.waitMinutes === undefined &&
-    clinic.costKrw === undefined &&
-    clinic.followUpOn === undefined
-  return untouched ? rest : experience
+  const next = { ...experience }
+  const blanks = blankCommunityRecords(today)
+  for (const kind of ['walk', 'clinic', 'life'] as const) {
+    const blank: Map<string, unknown> = new Map(filledEntries(blanks[kind]))
+    const filled = filledEntries(next[kind] ?? {})
+    if (filled.every(([key, value]) => blank.get(key) === value)) delete next[kind]
+  }
+  return next
 }
 
 /** 빈 선택 값을 빼고 이름의 앞뒤 공백을 정리해 서버 형식에 맞춘다. */
