@@ -90,8 +90,7 @@ const PostFormLayout = ({
             사진 첨부 · 최대 {form.maxImages}장
           </h2>
           <ImageUploadArea
-            size="compact"
-            hideLabel
+            size="sm"
             images={form.images}
             onAdd={form.handleAddImages}
             onRemove={form.handleRemoveImage}
