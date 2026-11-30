@@ -4,7 +4,7 @@ import { tv } from '@/shared/lib/tv'
 
 // 사진 추가 칸 — 모양은 하나고 크기만 자리에 따라 고른다.
 const photoAddTileStyles = tv({
-  base: 'flex shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 text-body-sm text-neutral-700 focus-ring transition-colors hover:bg-secondary-50 disabled:opacity-50',
+  base: 'flex shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-neutral-300 bg-white text-body-sm text-neutral-700 focus-ring transition-colors hover:bg-secondary-50 disabled:opacity-50',
   variants: {
     size: {
       /** 80px — 커뮤니티 글쓰기 */
