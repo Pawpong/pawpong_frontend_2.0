@@ -481,7 +481,7 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
         }
       >
         {isMemoryCardHandoff ? (
-          <p className="text-body-md text-neutral-700">완성한 추억 카드를 담았어요.</p>
+          <p className="text-body-md text-neutral-700">완성한 포토카드를 담았어요.</p>
         ) : (
           <Tabs defaultValue="compare">
             <TabsList variant="underline">

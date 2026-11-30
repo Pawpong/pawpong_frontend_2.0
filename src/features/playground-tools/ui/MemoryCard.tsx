@@ -222,7 +222,7 @@ function CardMaker({ owner, playId }: { owner: string; playId: string | null }) 
   const ready = cardReady && !nativeExportUnavailable
   return (
     <div className={styles.cardMaker}>
-      <section className={styles.previewPanel} aria-label="추억 카드 미리보기">
+      <section className={styles.previewPanel} aria-label="포토카드미리보기">
         <div className={styles.previewLabel}>
           <span>오늘의 추억</span>
           <span>1080 × 1350 PNG</span>
@@ -251,7 +251,7 @@ function CardMaker({ owner, playId }: { owner: string; playId: string | null }) 
             type="file"
             accept={PHOTO_ACCEPT}
             className="sr-only"
-            aria-label="추억 카드 사진 선택"
+            aria-label="포토카드사진 선택"
             tabIndex={-1}
             onChange={(e) => {
               const file = e.target.files?.[0]
@@ -442,7 +442,7 @@ function MemoryCardBody() {
 export function MemoryCard() {
   return (
     <ToolPage
-      title="오늘의 추억 카드"
+      title="포토카드 만들기"
       description="좋아하는 사진 한 장을, 오래 간직하고 싶은 한 장으로."
     >
       <Suspense fallback={<p role="status">카드 꾸미기를 열고 있어요.</p>}>
