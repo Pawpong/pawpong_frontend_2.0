@@ -196,7 +196,7 @@ export function changeChecklist(state: ChecklistState, action: ChecklistAction):
 export function checklistText(state: ChecklistState) {
   const template = OUTING_TEMPLATES.find((t) => t.id === state.selected)!
   return [
-    `포퐁 · ${template.title} 준비함`,
+    `포퐁 · ${template.title} 체크리스트`,
     ...checklistItems(state, state.selected).map(
       (i) => `${state.lists[state.selected].checked.includes(i.id) ? '✓' : '□'} ${i.label}`,
     ),

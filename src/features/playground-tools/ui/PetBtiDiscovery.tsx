@@ -16,7 +16,7 @@ export function PetBtiDiscovery() {
   const owner = useToolOwner()
   return (
     <ToolPage
-      title={`우리 아이 ${BTI_NAME}`}
+      title={`${BTI_NAME} 성향 테스트`}
       description="열두 가지 질문으로 알아보는 우리 아이의 16가지 성향. 평소 모습을 떠올려 보세요."
     >
       {owner === null ? (

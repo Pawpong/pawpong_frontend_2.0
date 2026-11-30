@@ -217,7 +217,7 @@ export function AiFilterStudio({
                 'mt-2 font-cafe24 text-2xl leading-snug font-bold text-neutral-850 tab:text-3xl',
               )}
             >
-              {gameCharacter ? '우리 아이를 게임 속 친구로' : '우리 아이, 오늘은 어떤 모습?'}
+              {gameCharacter ? '우리 아이를 게임 속 친구로' : 'AI 프로필 · 도트 사진'}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-neutral-700">
               {gameCharacter

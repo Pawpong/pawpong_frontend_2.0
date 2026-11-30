@@ -162,9 +162,9 @@ function Discovery({ owner }: { owner: string }) {
             href="/playground/outing"
             className="text-primary-600 underline underline-offset-4 focus-ring"
           >
-            외출 준비함
+            외출 체크리스트
           </Link>
-          을 열어보세요.
+          를 열어보세요.
         </p>
       </section>
     </div>
@@ -175,7 +175,7 @@ export function OutingDiscovery() {
   const owner = useToolOwner()
   return (
     <ToolPage
-      title="오늘의 산책 뽑기"
+      title="산책 미션 뽑기"
       description="어디로 갈지보다, 어떤 하루를 보낼지. 우리만의 작은 모험을 골라요."
     >
       {owner === null ? (

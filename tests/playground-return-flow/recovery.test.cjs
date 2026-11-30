@@ -20,7 +20,7 @@ function recovery(runtime = React) {
 test('만료된 사진 전달은 원래 입력을 지우지 않고 올바른 재선택 경로를 안내함', () => {
   for (const [source, href, label] of [
     ['ai-photo', '/ai-filter#ai-archive-heading', 'AI 보관함에서 고르기'],
-    ['memory-card', '/playground/memory-card', '추억 카드 다시 만들기'],
+    ['memory-card', '/playground/memory-card', '포토카드 다시 만들기'],
   ]) {
     const html = renderToStaticMarkup(React.createElement(recovery(), { source }))
     assert.match(html, /사진을 다시 선택해 주세요/)

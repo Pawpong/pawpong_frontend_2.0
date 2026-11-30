@@ -141,7 +141,7 @@ test('copy text includes completion and custom labels for the selected purpose o
   state = model.changeChecklist(state, { type: 'select', outing: 'clinic' })
   state = model.changeChecklist(state, { type: 'toggle', outing: 'clinic', id: 'custom-vet' })
   assert.match(model.checklistText(state), /✓ 지난 검사 기록/)
-  assert.match(model.checklistText(state), /^포퐁 · 병원 방문 준비함/)
+  assert.match(model.checklistText(state), /^포퐁 · 병원 방문 체크리스트/)
   assert.doesNotMatch(model.checklistText(state), /돌아와서 닦을 수건/)
 })
 test('unsaved edits survive another tab update and persist once storage recovers', () => {
