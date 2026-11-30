@@ -159,7 +159,7 @@ export function PreviewHallOfFame() {
     <section className="page-shell" aria-labelledby="preview-hall-title">
       <HomeSectionHeader
         id="preview-hall-title"
-        title="인기 브리더 · 추천 아이"
+        title="명예의 전당"
         description={
           <>
             {isCurrentEmpty
