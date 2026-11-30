@@ -343,6 +343,7 @@ export function ClinicRecordFields({
             value={value.clinicName}
             maxLength={80}
             autoComplete="off"
+            aria-required
             placeholder="공개된 병원 상호"
             onChange={(event) => patch({ clinicName: event.target.value })}
             className={INPUT}

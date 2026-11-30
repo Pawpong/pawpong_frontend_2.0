@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { TicketLink } from '@/shared/ui/Ticket'
@@ -25,6 +26,7 @@ import { CommunityEditorExitDialog } from './CommunityEditorExitDialog'
 import { CommunityPhotoRecovery } from './CommunityPhotoRecovery'
 import {
   communityWritingPrompt,
+  dropBlankClinicRecord,
   EMPTY_COMMUNITY_EXPERIENCE,
   initialCommunityExperience,
   isCommunityExperienceEmpty,
@@ -161,8 +163,11 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
   )
   const [experience, setExperience] = useState(startExperience)
   const experienceEnabled = experienceConfig.data?.enabled === true && !experienceConfig.isError
+  // 새 글에 링크가 열어 둔 빈 병원 기록만 뺀다. 저장돼 있던 기록은 건드리지 않는다.
+  const filledExperience =
+    experience && !post ? dropBlankClinicRecord(experience, startExperience?.clinic) : experience
   const experienceNotice =
-    experienceEnabled && experience ? validateCommunityExperience(experience) : null
+    experienceEnabled && filledExperience ? validateCommunityExperience(filledExperience) : null
   const experienceValid = !experienceNotice
   const { submit, isSubmitting, error } = useSubmitCommunityPostForm(postId)
   // 같은 내용으로 다시 올리면 같은 저장 식별자를 써서 글이 두 번 생기지 않게 한다.
@@ -209,12 +214,12 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
     const generation = getAuthSessionGeneration()
     // 비운 경험은 새 글에서는 보내지 않고, 고치는 글에서는 지웠다고 알린다.
     const submittedExperience =
-      !experienceEnabled || experience === undefined
+      !experienceEnabled || filledExperience === undefined
         ? undefined
-        : experience && !isCommunityExperienceEmpty(experience)
+        : filledExperience && !isCommunityExperienceEmpty(filledExperience)
           ? prepareCommunityExperience({
-              ...experience,
-              route: reindexCommunityRoutePhotos(experience.route, currentPhotos, [
+              ...filledExperience,
+              route: reindexCommunityRoutePhotos(filledExperience.route, currentPhotos, [
                 ...(comparison.submission.keptImageUrls ?? []),
                 ...comparison.submission.files,
               ]),
@@ -268,9 +273,32 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
   const handleSaveDraft = () => save('draft')
 
   // 화면을 떠나지 않고 그 자리에서 여는 것들 — 분류 펼침·장소 시트·AI 꾸미기 시트
-  const [classifyOpen, setClassifyOpen] = useState(false)
+  // 병원·산책처럼 기록을 남기러 들어온 새 글은 적을 칸이 바로 보이게 펴 둔다
+  const [classifyOpen, setClassifyOpen] = useState(
+    () => !post && !!(startExperience?.clinic || startExperience?.walk || startExperience?.life),
+  )
   const classifyId = useId()
+  const classifyRef = useRef<HTMLDivElement>(null)
   const [placeOpen, setPlaceOpen] = useState(false)
+  // 접힌 채 채울 칸이 남았을 때: 장소 문제면 장소 시트를, 아니면 분류를 펴고 그 칸으로 데려간다
+  const showUnfilledField = () => {
+    const places = filledExperience && {
+      ...filledExperience,
+      walk: undefined,
+      clinic: undefined,
+      life: undefined,
+    }
+    if (places && validateCommunityExperience(places)) {
+      setPlaceOpen(true)
+      return
+    }
+    // 펼쳐진 뒤에야 포커스를 받을 수 있어 바로 반영한다
+    flushSync(() => setClassifyOpen(true))
+    const required = classifyRef.current?.querySelectorAll<HTMLInputElement>('[aria-required]')
+    Array.from(required ?? [])
+      .find((field) => !field.value.trim())
+      ?.focus()
+  }
   const [aiOpen, setAiOpen] = useState(false)
   const busy = isSubmitting || form.isProcessingPhotos
   const placePhotos = currentPhotos.map((photo, photoIndex) =>
@@ -329,7 +357,7 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
                 className={classifyOpen ? 'size-4 rotate-180' : 'size-4'}
               />
             </Chip>
-            <div id={classifyId} hidden={!classifyOpen} className="mt-3">
+            <div ref={classifyRef} id={classifyId} hidden={!classifyOpen} className="mt-3">
               <PetCategorySuggestion
                 automaticAllowed={
                   !reviewConfig.isPending &&
@@ -397,9 +425,11 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
             )}
             {/* 분류를 접어 둔 채로 채울 칸이 남으면 올리기 전에 보이게 한다 */}
             {experienceNotice && !classifyOpen && (
-              <p role="status" className="text-body-sm text-primary-700">
-                {experienceNotice}
-              </p>
+              <div role="status">
+                <Button intent="ghost" size="inline" onClick={showUnfilledField}>
+                  {experienceNotice}
+                </Button>
+              </div>
             )}
           </div>
         }
