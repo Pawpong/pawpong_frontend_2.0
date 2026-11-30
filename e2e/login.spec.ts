@@ -6,6 +6,10 @@ import { expectClinicWriteWorks } from './clinicWrite'
 const email = process.env.E2E_REVIEW_EMAIL
 const password = process.env.E2E_REVIEW_PASSWORD
 
+// 실패하면 test-results/ 가 공개 저장소의 Actions 기록으로 올라간다. trace 에는 fill() 로 넣은 비밀번호가
+// 그대로 담기므로 이 파일은 남기지 않는다 (실패 원인은 로그와 error-context.md 로 본다)
+test.use({ trace: 'off' })
+
 // 로그인은 계정당 15분에 20번까지고 새로 하면 이전 세션이 끊긴다 — 로그인이 필요한 확인은 여기에 이어 한 번만 로그인한다
 test('심사용 계정으로 로그인하면 마이홈에 들어가고, 병원 카드 글쓰기가 막히지 않는다', async ({
   page,

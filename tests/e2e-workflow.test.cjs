@@ -11,3 +11,12 @@ test('배포 E2E 컨테이너는 설치된 Playwright 와 같은 버전이다', 
     new RegExp(`mcr\\.microsoft\\.com/playwright:v${version.replace(/\./g, '\\.')}-`),
   )
 })
+
+// 저장소가 공개라 실패 기록(test-results/)을 누구나 받을 수 있다. trace 에는 입력한 비밀번호가 그대로 담긴다.
+test('심사용 계정 비밀번호를 넣는 E2E 는 trace 를 남기지 않는다', () => {
+  for (const file of fs.readdirSync('e2e').filter((name) => name.endsWith('.ts'))) {
+    const code = fs.readFileSync(`e2e/${file}`, 'utf8')
+    if (code.includes('E2E_REVIEW_PASSWORD'))
+      assert.match(code, /test\.use\(\{ trace: 'off' \}\)/, file)
+  }
+})
