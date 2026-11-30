@@ -201,6 +201,26 @@ export function validateCommunityExperience(experience: CommunityExperience): st
   return null
 }
 
+/**
+ * 링크가 열어 둔 채 손대지 않은 병원 기록은 빼고 검사·저장한다 — 안 쓰면 기록 없이 올라간다.
+ * 날짜·목적·비용 등 하나라도 바꿨으면 그대로 둬서, 이름을 적으라고 알린다 (적은 값을 조용히 버리지 않게).
+ */
+export function dropBlankClinicRecord(
+  experience: CommunityExperience,
+  started: CommunityExperience['clinic'],
+): CommunityExperience {
+  const { clinic, ...rest } = experience
+  if (!clinic || !started) return experience
+  const untouched =
+    !clinic.clinicName.trim() &&
+    clinic.visitedOn === started.visitedOn &&
+    clinic.visitReason === started.visitReason &&
+    clinic.waitMinutes === undefined &&
+    clinic.costKrw === undefined &&
+    clinic.followUpOn === undefined
+  return untouched ? rest : experience
+}
+
 /** 빈 선택 값을 빼고 이름의 앞뒤 공백을 정리해 서버 형식에 맞춘다. */
 export function prepareCommunityExperience(experience: CommunityExperience): CommunityExperience {
   const next: CommunityExperience = {
