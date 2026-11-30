@@ -60,7 +60,7 @@ export const CARE_FEATURES: PlaygroundFeature[] = [
   {
     key: 'clinic',
     href: '/community/write?experience=clinic',
-    title: '진료 · 접종 수첩',
+    title: '진료 후기 쓰기',
     description: '진료 내용과 다음 일정을 기록해요.',
   },
 ]
