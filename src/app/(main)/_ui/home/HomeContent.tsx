@@ -81,7 +81,7 @@ export function Journey() {
       <div className="page-shell">
         <HomeSectionHeader
           id="home-journey-title"
-          title="만나기 전, 이렇게 확인해요"
+          title="입양 진행 순서"
           href="/about"
           linkLabel="이용 방법 보기"
         />
@@ -111,7 +111,7 @@ export function HomeContent({ initial }: { initial: InitialBanners | null }) {
           <div className="shrink-0">
             {/* 홈의 유일한 화면 제목 — 섹션 제목보다 한 단계 크다 */}
             <h1 id="home-explore-title" className={TEXT.display}>
-              어떤 만남을 찾고 있나요?
+              반려동물 · 브리더 찾기
             </h1>
             <p className="mt-1 text-body-s text-neutral-700">
               동물과 브리더의 정보를 한곳에서 살펴보세요.

@@ -9,7 +9,7 @@ import { TEXT } from '@/shared/config'
 export interface PlaygroundFeature {
   key: string
   href: string
-  label: string
+  /** 카드 제목 — 감성 문구가 아니라 기능 이름 자체 */
   title: string
   description: string
 }
@@ -137,9 +137,6 @@ export function PlaygroundFeatureCards({
               className="absolute inset-0 bg-gradient-to-t from-primary-900/95 via-primary-900/15 to-transparent"
             />
             <div className="absolute inset-x-0 bottom-0 flex flex-col p-3 text-white tab:p-6">
-              <span className="mb-1 text-xs font-medium text-secondary-200 tab:mb-2 tab:text-body-sm">
-                {item.label}
-              </span>
               <h3 className="font-cafe24 text-xl leading-snug whitespace-pre-line tab:text-2xl">
                 {item.title}
               </h3>

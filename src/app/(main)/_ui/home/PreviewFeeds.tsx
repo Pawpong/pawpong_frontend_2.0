@@ -77,8 +77,7 @@ export function PreviewCommunity() {
     <section aria-labelledby="preview-community-title" className="page-shell">
       <HomeSectionHeader
         id="preview-community-title"
-        title="함께 살아가는 이야기"
-        description="새 가족을 만난 뒤의 일상도 포퐁에서 이어져요."
+        title="커뮤니티"
         href="/community"
         linkLabel="커뮤니티 보기"
       />
@@ -160,7 +159,7 @@ export function PreviewHallOfFame() {
     <section className="page-shell" aria-labelledby="preview-hall-title">
       <HomeSectionHeader
         id="preview-hall-title"
-        title="명예의 동물들"
+        title="명예의 전당"
         description={
           <>
             {isCurrentEmpty

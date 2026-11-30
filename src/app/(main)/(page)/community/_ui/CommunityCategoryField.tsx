@@ -1,43 +1,48 @@
 'use client'
 
-import { useState } from 'react'
 import {
   COMMUNITY_MAX_TOPICS,
-  communityToday,
   CommunityPixelIcon,
   EMPTY_COMMUNITY_EXPERIENCE,
   type CommunityExperience,
   type CommunityExperienceConfig,
 } from '@/entities/community'
 import { cn } from '@/shared/lib/cn'
-import { ClinicRecordFields, LifeRecordFields, WalkRecordFields } from './CommunityRecordFields'
-import { CommunityPlaceSearch } from './CommunityPlaceSearch'
+import type { CommunityRecordKind } from '@/shared/types'
 import { COMMUNITY_CATEGORIES } from './discovery/categories'
-import { Button } from '@/shared/ui'
+
+/** 글에 담긴 주제가 속한 카테고리 — 처음 열 때 골라 둘 칸 */
+export const categoryKeyOf = (experience?: CommunityExperience | null): string =>
+  (experience?.question
+    ? 'question'
+    : COMMUNITY_CATEGORIES.find((category) =>
+        category.topics?.some((topic) => experience?.topics.includes(topic)),
+      )?.key) ?? ''
+
+/** 카테고리에 맞는 기록 칸 */
+export const RECORD_KIND_BY_CATEGORY: Partial<Record<string, CommunityRecordKind>> = {
+  clinic: 'clinic',
+  outing: 'walk',
+  daily: 'life',
+}
 
 /** 목록과 같은 분류를 탐색하되, 글에는 선택한 세부 주제만 저장한다. */
 export function CommunityCategoryField({
+  categoryKey,
+  onCategoryChange,
   value,
   onChange,
   config,
   disabled,
-  error,
 }: {
+  categoryKey: string
+  onCategoryChange: (key: string) => void
   value?: CommunityExperience | null
   onChange: (value: CommunityExperience) => void
   config: CommunityExperienceConfig
   disabled: boolean
-  error?: string | null
 }) {
   const current = value ?? EMPTY_COMMUNITY_EXPERIENCE
-  const [categoryKey, setCategoryKey] = useState(
-    () =>
-      (current.question
-        ? 'question'
-        : COMMUNITY_CATEGORIES.find((category) =>
-            category.topics?.some((topic) => current.topics.includes(topic)),
-          )?.key) ?? '',
-  )
   const category = COMMUNITY_CATEGORIES.find((item) => item.key === categoryKey)
   const label = (key: string) => config.topics.find((topic) => topic.key === key)?.label ?? key
   const toggle = (key: string) => {
@@ -48,31 +53,6 @@ export function CommunityCategoryField({
       topics: selected ? current.topics.filter((topic) => topic !== key) : [...current.topics, key],
     })
   }
-  const recordKind =
-    categoryKey === 'clinic'
-      ? 'clinic'
-      : categoryKey === 'outing'
-        ? 'walk'
-        : categoryKey === 'daily'
-          ? 'life'
-          : undefined
-  const [today] = useState(communityToday)
-  const saveRecord = (patch: Partial<CommunityExperience>) => {
-    const topic = patch.clinic ? 'clinic' : patch.walk ? 'walk' : patch.life ? 'daily' : undefined
-    onChange({
-      ...current,
-      ...patch,
-      topics:
-        topic && !current.topics.includes(topic) && current.topics.length < COMMUNITY_MAX_TOPICS
-          ? [...current.topics, topic]
-          : current.topics,
-    })
-  }
-  const removeRecord = (key: 'clinic' | 'walk' | 'life') => {
-    const next = { ...current }
-    delete next[key]
-    onChange(next)
-  }
   return (
     <fieldset disabled={disabled} className="mt-5 min-w-0 space-y-3">
       <legend className="text-body-md font-semibold">카테고리</legend>
@@ -82,7 +62,7 @@ export function CommunityCategoryField({
             key={item.key}
             type="button"
             aria-pressed={categoryKey === item.key}
-            onClick={() => setCategoryKey(item.key)}
+            onClick={() => onCategoryChange(item.key)}
             className={cn(
               'flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-body-md focus-ring disabled:opacity-50',
               categoryKey === item.key
@@ -186,74 +166,6 @@ export function CommunityCategoryField({
             >
               질문 <span aria-hidden>×</span>
             </button>
-          )}
-        </div>
-      )}
-      {(recordKind || current.clinic || current.walk || current.life) && (
-        <div className="space-y-3 border-t border-neutral-150 pt-4">
-          <p className="text-body-sm text-neutral-700">
-            카테고리에 맞는 기록을 함께 남길 수 있어요. 입력하지 않으면 기록 없이 게시돼요.
-          </p>
-          {(recordKind === 'clinic' || current.clinic) && (
-            <div className="space-y-2">
-              <ClinicRecordFields
-                value={current.clinic ?? { visitedOn: today, clinicName: '', visitReason: 'other' }}
-                onChange={(clinic) => saveRecord({ clinic })}
-                search={
-                  <CommunityPlaceSearch
-                    label="병원 이름 찾아 채우기"
-                    disabled={disabled}
-                    onPick={(place) =>
-                      saveRecord({
-                        clinic: {
-                          ...(current.clinic ?? {
-                            visitedOn: today,
-                            visitReason: 'other' as const,
-                          }),
-                          clinicName: place.name.slice(0, 80),
-                        },
-                      })
-                    }
-                  />
-                }
-              />
-              {current.clinic && (
-                <Button intent="ghost" size="inline" onClick={() => removeRecord('clinic')}>
-                  병원 기록 지우기
-                </Button>
-              )}
-            </div>
-          )}
-          {(recordKind === 'walk' || current.walk) && (
-            <div className="space-y-2">
-              <WalkRecordFields
-                value={current.walk ?? { walkedOn: today }}
-                onChange={(walk) => saveRecord({ walk })}
-              />
-              {current.walk && (
-                <Button intent="ghost" size="inline" onClick={() => removeRecord('walk')}>
-                  산책 기록 지우기
-                </Button>
-              )}
-            </div>
-          )}
-          {(recordKind === 'life' || current.life) && (
-            <div className="space-y-2">
-              <LifeRecordFields
-                value={current.life ?? { recordedOn: today, activity: 'other' }}
-                onChange={(life) => saveRecord({ life })}
-              />
-              {current.life && (
-                <Button intent="ghost" size="inline" onClick={() => removeRecord('life')}>
-                  일상 기록 지우기
-                </Button>
-              )}
-            </div>
-          )}
-          {error && (
-            <p role="status" className="text-body-sm text-primary-700">
-              {error}
-            </p>
           )}
         </div>
       )}

@@ -344,6 +344,65 @@ test('같은 내용의 저장 재시도는 같은 식별자와 이미 올린 사
   assert.equal(calls.uploads, 2)
 })
 
+test('손대지 않은 산책·일상 기록은 빼고, 하나라도 적었으면 그대로 둔다', () => {
+  for (const [query, kind, kept] of [
+    [
+      'walk',
+      'walk',
+      [
+        { walkedOn: '2026-10-01' },
+        { durationMinutes: 0 },
+        { leashRequired: false },
+        { difficulty: 'easy' },
+        { amenities: ['water'] },
+      ],
+    ],
+    [
+      'daily',
+      'life',
+      [
+        { recordedOn: '2026-10-01' },
+        { activity: 'meal' },
+        { petName: '포미' },
+        { condition: 'usual' },
+      ],
+    ],
+  ]) {
+    const opened = records.initialCommunityExperience(query, '2026-10-07')
+    const drop = (patch) =>
+      records.dropBlankRecords({ ...opened, [kind]: { ...opened[kind], ...patch } }, '2026-10-07')
+    for (const patch of [{}, { amenities: [] }, { petName: ' ' }, { durationMinutes: undefined }]) {
+      assert.equal(Object.hasOwn(drop(patch), kind), false)
+      assert.deepEqual(drop(patch).topics, opened.topics)
+    }
+    for (const patch of kept)
+      assert.deepEqual(drop(patch)[kind], { ...opened[kind], ...patch }, JSON.stringify(patch))
+  }
+})
+
+test('손대지 않은 병원 기록만 빼고, 하나라도 적었으면 이름을 적으라고 알린다', () => {
+  const opened = records.initialCommunityExperience('clinic', '2026-10-07')
+  const drop = (patch) =>
+    records.dropBlankRecords({ ...opened, clinic: { ...opened.clinic, ...patch } }, '2026-10-07')
+  // 그대로거나 적었다가 지운 값이면 기록 없이 올릴 수 있다 (고른 주제는 남는다)
+  for (const patch of [{}, { clinicName: '  ' }, { waitMinutes: undefined }]) {
+    const result = drop(patch)
+    assert.equal(Object.hasOwn(result, 'clinic'), false)
+    assert.deepEqual(result.topics, ['clinic'])
+    assert.equal(records.validateCommunityExperience(result), null)
+  }
+  // 이름만 빼고 적은 값은 조용히 버리지 않는다
+  for (const patch of [
+    { visitedOn: '2026-10-01' },
+    { visitReason: 'vaccination' },
+    { waitMinutes: 0 },
+    { costKrw: 0 },
+    { followUpOn: '2026-11-07' },
+  ])
+    assert.match(records.validateCommunityExperience(drop(patch)), /병원 이름/)
+  assert.equal(drop({ clinicName: '포퐁동물병원' }).clinic.clinicName, '포퐁동물병원')
+})
+
 test('기록 남기기 링크는 새 글의 기록 틀만 열고 수치는 비워 둔다', () => {
   const start = records.initialCommunityExperience
   assert.deepEqual(start('walk', '2026-10-07'), {

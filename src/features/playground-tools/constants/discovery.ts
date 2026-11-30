@@ -69,7 +69,7 @@ export const OUTING_DECKS: Record<OutingSetting, Record<OutingPace, readonly Pla
         moments: [
           '보호자가 초록색 풍경 세 가지 찾아보기',
           '아이가 관심 보이는 풍경을 관찰하기',
-          '가장 마음에 든 장면을 추억 카드로 만들기',
+          '가장 마음에 든 장면을 포토카드로 만들기',
         ],
         accent: 'green',
         memoryMessage: '오늘 우리가 찾은 초록빛 장면',
@@ -125,7 +125,7 @@ export const OUTING_DECKS: Record<OutingSetting, Record<OutingPace, readonly Pla
         moments: [
           '보관한 사진 중 좋아하는 장면 고르기',
           '그날 기억나는 작은 이야기 떠올리기',
-          '오늘의 추억 카드에 사진 담기',
+          '포토카드에 사진 담기',
         ],
         accent: 'butter',
         memoryMessage: '사진 속 그날로 떠난 작은 여행',
@@ -153,7 +153,7 @@ export const OUTING_DECKS: Record<OutingSetting, Record<OutingPace, readonly Pla
         moments: [
           '평소 자주 머무는 자리 떠올리기',
           '좋아하는 익숙한 물건 하나 관찰하기',
-          '우리 아이 취향 찾기에서 내 예상 골라보기',
+          '4문항 취향 테스트에서 내 예상 골라보기',
         ],
         accent: 'blue',
         memoryMessage: '너의 취향을 하나 더 알게 된 날',
@@ -166,7 +166,7 @@ export const OUTING_DECKS: Record<OutingSetting, Record<OutingPace, readonly Pla
         moments: [
           '재미있는 표정이 담긴 사진 고르기',
           '그 순간의 마음을 상상해 보기',
-          '사진과 짧은 문장을 추억 카드로 남기기',
+          '사진과 짧은 문장을 포토카드로 남기기',
         ],
         accent: 'peach',
         memoryMessage: '사진 한 장에 붙여 본 우리만의 제목',
@@ -239,7 +239,7 @@ export const TASTE_CARDS: Record<TasteType, PlayCard> = {
       '새로운 장면을 찾아보는 시간을 골랐어요. 익숙한 일상도 다시 보면 작은 모험이 돼요.',
     moments: [
       '함께하는 키워드: 발견',
-      '어울리는 놀이: 오늘의 산책 뽑기',
+      '어울리는 놀이: 산책 미션 뽑기',
       '기념사진 제목: 오늘은 무엇을 발견했을까?',
     ],
     accent: 'green',
@@ -252,7 +252,7 @@ export const TASTE_CARDS: Record<TasteType, PlayCard> = {
     description: '서두르지 않고 바라보는 시간을 골랐어요. 작은 표정과 눈길에도 이야기가 담겨 있죠.',
     moments: [
       '함께하는 키워드: 관찰',
-      '어울리는 놀이: 오늘의 추억 카드',
+      '어울리는 놀이: 포토카드 만들기',
       '기념사진 제목: 너의 시선이 머무는 곳',
     ],
     accent: 'blue',
@@ -266,7 +266,7 @@ export const TASTE_CARDS: Record<TasteType, PlayCard> = {
       '함께 있는 순간을 골랐어요. 특별한 일 없이 같은 하루를 보내는 것만으로도 충분해요.',
     moments: [
       '함께하는 키워드: 다정함',
-      '어울리는 놀이: AI 사진 만들기',
+      '어울리는 놀이: AI 프로필 · 도트 사진',
       '기념사진 제목: 너와 나, 우리의 하루',
     ],
     accent: 'peach',
@@ -390,14 +390,14 @@ export const BTI_PROFILES: Record<BtiType, BtiProfile> = {
     description:
       '어디서든 친구를 만들고, 처음 보는 것도 일단 반가워해요. 우리 집 분위기 메이커예요.',
     trait: '초인종 소리에 누구보다 먼저 현관으로 가는 모습',
-    play: '오늘의 산책 뽑기',
+    play: '산책 미션 뽑기',
     memoryMessage: '오늘도 세상 모든 게 반가운 우리 집 인싸',
   },
   ENFJ: {
     title: '다정한 반장님',
     description: '가족 모두를 살뜰히 챙기고, 누가 속상하면 가장 먼저 다가와요.',
     trait: '내가 누워 있는 날 곁을 지켜 주는 모습',
-    play: '추억 카드 꾸미기',
+    play: '포토카드 만들기',
     memoryMessage: '모두를 챙기느라 바쁜 우리 집 반장님',
   },
   ENTP: {
@@ -411,7 +411,7 @@ export const BTI_PROFILES: Record<BtiType, BtiProfile> = {
     title: '타고난 대장님',
     description: '원하는 게 분명하고, 그걸 얻는 방법도 잘 알아요. 간식 시간은 대장님이 정해요.',
     trait: '밥 시간을 정확히 알려 주는 모습',
-    play: '오늘의 산책 뽑기',
+    play: '산책 미션 뽑기',
     memoryMessage: '오늘의 일정은 대장님 마음대로',
   },
   INFP: {
@@ -419,14 +419,14 @@ export const BTI_PROFILES: Record<BtiType, BtiProfile> = {
     description:
       '조용히 창밖을 바라보며 자기만의 세상을 여행해요. 마음을 연 사람에겐 한없이 다정해요.',
     trait: '창밖을 오래 바라보는 뒷모습',
-    play: '추억 카드 꾸미기',
+    play: '포토카드 만들기',
     memoryMessage: '창밖 너머 무슨 꿈을 꾸고 있을까?',
   },
   INFJ: {
     title: '속 깊은 수호천사',
     description: '말없이 곁을 지키며 내 기분을 먼저 알아채요. 조용하지만 누구보다 깊은 마음이에요.',
     trait: '속상한 날 말없이 옆에 앉아 있는 모습',
-    play: 'AI 사진 만들기',
+    play: 'AI 프로필 · 도트 사진',
     memoryMessage: '말하지 않아도 알아주는 내 작은 천사',
   },
   INTP: {
@@ -440,28 +440,28 @@ export const BTI_PROFILES: Record<BtiType, BtiProfile> = {
     title: '계획하는 전략가',
     description: '하루 일과가 머릿속에 다 있어요. 원하는 게 생기면 조용히 기회를 노려요.',
     trait: '알람보다 먼저 일어나 나를 깨우는 모습',
-    play: '오늘의 산책 뽑기',
+    play: '산책 미션 뽑기',
     memoryMessage: '모든 건 계획대로, 우리 집 전략가',
   },
   ESFP: {
     title: '무대 위 아이돌',
     description: '카메라만 보면 신이 나고, 관심받는 순간을 사랑해요. 오늘도 무대는 거실이에요.',
     trait: '누군가에게 안겨 찍힌 사진이 가득한 사진첩',
-    play: 'AI 사진 만들기',
+    play: 'AI 프로필 · 도트 사진',
     memoryMessage: '오늘도 우리 집 무대의 주인공',
   },
   ESFJ: {
     title: '우리 집 분위기 담당',
     description: '가족이 모이는 곳엔 꼭 있어요. 모두가 함께일 때 가장 행복해해요.',
     trait: '이름만 불러도 하던 걸 멈추고 달려오는 모습',
-    play: '추억 카드 꾸미기',
+    play: '포토카드 만들기',
     memoryMessage: '다 같이 있을 때 제일 행복한 너',
   },
   ESTP: {
     title: '일단 뛰고 보는 행동대장',
     description: '생각보다 몸이 먼저 움직여요. 재미있는 일이 생기면 이미 그 자리에 가 있어요.',
     trait: '무슨 소리만 나면 제일 먼저 달려가는 모습',
-    play: '오늘의 산책 뽑기',
+    play: '산책 미션 뽑기',
     memoryMessage: '생각보다 발이 먼저인 우리 집 행동대장',
   },
   ESTJ: {
@@ -475,14 +475,14 @@ export const BTI_PROFILES: Record<BtiType, BtiProfile> = {
     title: '느긋한 예술가',
     description: '좋아하는 자리에서 햇살을 즐기며 자기 속도로 지내요. 작은 것에도 행복해해요.',
     trait: '그날그날 마음에 드는 곳에서 낮잠 자는 모습',
-    play: 'AI 사진 만들기',
+    play: 'AI 프로필 · 도트 사진',
     memoryMessage: '햇살 한 줌이면 충분한 느긋한 하루',
   },
   ISFJ: {
     title: '든든한 집지킴이',
     description: '익숙한 집과 가족을 가장 사랑해요. 늘 같은 자리에서 우리를 기다려 줘요.',
     trait: '다 해진 최애 장난감을 아끼는 모습',
-    play: '추억 카드 꾸미기',
+    play: '포토카드 만들기',
     memoryMessage: '늘 그 자리에서 기다려 주는 너',
   },
   ISTP: {
@@ -496,7 +496,7 @@ export const BTI_PROFILES: Record<BtiType, BtiProfile> = {
     title: '시간 지키는 모범생',
     description: '매일 같은 시간에 같은 일을 하는 게 제일 편해요. 한번 익힌 건 꼭 기억해요.',
     trait: '늘 같은 자리에서 잠드는 모습',
-    play: '오늘의 산책 뽑기',
+    play: '산책 미션 뽑기',
     memoryMessage: '오늘도 어제처럼, 성실한 우리 집 모범생',
   },
 }

@@ -9,6 +9,7 @@ import {
   LocationLineIcon,
   LocationOnIcon,
   PawPrintIcon,
+  PixelArrowRightIcon,
   SparkleLineIcon,
 } from '@/shared/assets'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
@@ -24,7 +25,9 @@ import { CommunityReviewConsent } from './CommunityReviewConsent'
 import { CommunityEditorExitDialog } from './CommunityEditorExitDialog'
 import { CommunityPhotoRecovery } from './CommunityPhotoRecovery'
 import {
+  communityToday,
   communityWritingPrompt,
+  dropBlankRecords,
   EMPTY_COMMUNITY_EXPERIENCE,
   initialCommunityExperience,
   isCommunityExperienceEmpty,
@@ -32,7 +35,12 @@ import {
   validateCommunityExperience,
   type CommunityExperience,
 } from '@/entities/community'
-import { CommunityCategoryField } from './CommunityCategoryField'
+import {
+  categoryKeyOf,
+  CommunityCategoryField,
+  RECORD_KIND_BY_CATEGORY,
+} from './CommunityCategoryField'
+import { CommunityRecordPanel } from './CommunityRecordPanel'
 import { CommunityPlaceSheet, CommunityEditorTags } from './CommunityExperienceEditor'
 import { profileQueries } from '@/entities/profile'
 import {
@@ -156,13 +164,16 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
   const reviewEnabled = reviewConfig.data?.enabled === true && !reviewConfig.isError
   const [aiReviewConsent, setAiReviewConsent] = useState(false)
   // 수정·임시저장 이어쓰기는 저장된 값을 쓰고, 새 글만 링크가 고른 기록 틀로 시작한다.
+  const [today] = useState(communityToday)
   const [startExperience] = useState<CommunityExperience | null | undefined>(() =>
-    post ? post.experience : initialCommunityExperience(initialRecord),
+    post ? post.experience : initialCommunityExperience(initialRecord, today),
   )
   const [experience, setExperience] = useState(startExperience)
   const experienceEnabled = experienceConfig.data?.enabled === true && !experienceConfig.isError
+  // 새 글의 안 적은 기록만 뺀다. 저장돼 있던 기록은 건드리지 않는다.
+  const filledExperience = experience && !post ? dropBlankRecords(experience, today) : experience
   const experienceNotice =
-    experienceEnabled && experience ? validateCommunityExperience(experience) : null
+    experienceEnabled && filledExperience ? validateCommunityExperience(filledExperience) : null
   const experienceValid = !experienceNotice
   const { submit, isSubmitting, error } = useSubmitCommunityPostForm(postId)
   // 같은 내용으로 다시 올리면 같은 저장 식별자를 써서 글이 두 번 생기지 않게 한다.
@@ -209,12 +220,12 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
     const generation = getAuthSessionGeneration()
     // 비운 경험은 새 글에서는 보내지 않고, 고치는 글에서는 지웠다고 알린다.
     const submittedExperience =
-      !experienceEnabled || experience === undefined
+      !experienceEnabled || filledExperience === undefined
         ? undefined
-        : experience && !isCommunityExperienceEmpty(experience)
+        : filledExperience && !isCommunityExperienceEmpty(filledExperience)
           ? prepareCommunityExperience({
-              ...experience,
-              route: reindexCommunityRoutePhotos(experience.route, currentPhotos, [
+              ...filledExperience,
+              route: reindexCommunityRoutePhotos(filledExperience.route, currentPhotos, [
                 ...(comparison.submission.keptImageUrls ?? []),
                 ...comparison.submission.files,
               ]),
@@ -270,7 +281,25 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
   // 화면을 떠나지 않고 그 자리에서 여는 것들 — 분류 펼침·장소 시트·AI 꾸미기 시트
   const [classifyOpen, setClassifyOpen] = useState(false)
   const classifyId = useId()
+  const [categoryKey, setCategoryKey] = useState(() => categoryKeyOf(startExperience))
+  const recordRef = useRef<HTMLFieldSetElement>(null)
   const [placeOpen, setPlaceOpen] = useState(false)
+  // 채울 칸이 남았을 때: 장소 문제면 장소 시트를 열고, 아니면 비어 있는 기록 칸으로 데려간다
+  const showUnfilledField = () => {
+    const places = filledExperience && {
+      ...filledExperience,
+      walk: undefined,
+      clinic: undefined,
+      life: undefined,
+    }
+    if (places && validateCommunityExperience(places)) {
+      setPlaceOpen(true)
+      return
+    }
+    const fields = Array.from(recordRef.current?.querySelectorAll('input') ?? [])
+    const empty = fields.find((field) => field.matches('[aria-required]') && !field.value.trim())
+    ;(empty ?? fields[0])?.focus()
+  }
   const [aiOpen, setAiOpen] = useState(false)
   const busy = isSubmitting || form.isProcessingPhotos
   const placePhotos = currentPhotos.map((photo, photoIndex) =>
@@ -344,7 +373,8 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
               />
               {experienceEnabled && experienceConfig.data && (
                 <CommunityCategoryField
-                  error={experienceNotice}
+                  categoryKey={categoryKey}
+                  onCategoryChange={setCategoryKey}
                   value={experience}
                   onChange={setExperience}
                   config={experienceConfig.data}
@@ -395,11 +425,24 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
                 </Button>
               </div>
             )}
-            {/* 분류를 접어 둔 채로 채울 칸이 남으면 올리기 전에 보이게 한다 */}
-            {experienceNotice && !classifyOpen && (
-              <p role="status" className="text-body-sm text-primary-700">
-                {experienceNotice}
-              </p>
+            {experienceEnabled && (
+              <CommunityRecordPanel
+                ref={recordRef}
+                value={experience}
+                onChange={setExperience}
+                kind={classifyOpen ? RECORD_KIND_BY_CATEGORY[categoryKey] : undefined}
+                today={today}
+                disabled={busy}
+              />
+            )}
+            {/* 올리기가 막힌 이유 — 누르면 채울 칸으로 간다. 적던 칸이 밀리지 않게 기록 아래에 둔다 */}
+            {experienceNotice && (
+              <div role="status">
+                <Button intent="secondary" size="sm" onClick={showUnfilledField}>
+                  {experienceNotice}
+                  <PixelArrowRightIcon aria-hidden className="size-3.5" />
+                </Button>
+              </div>
             )}
           </div>
         }
@@ -481,7 +524,7 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
         }
       >
         {isMemoryCardHandoff ? (
-          <p className="text-body-md text-neutral-700">완성한 추억 카드를 담았어요.</p>
+          <p className="text-body-md text-neutral-700">완성한 포토카드를 담았어요.</p>
         ) : (
           <Tabs defaultValue="compare">
             <TabsList variant="underline">

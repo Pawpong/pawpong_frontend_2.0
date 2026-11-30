@@ -26,7 +26,7 @@ function nextPlays(from: 'outing' | 'taste' | 'bti'): NextPlay[] {
       href: '/ai-filter',
       label: 'AI PHOTO',
       accent: 'butter',
-      title: 'AI 사진 만들기',
+      title: 'AI 프로필 · 도트 사진',
       detail: '오늘의 사진을 도트·스티커 그림으로',
     },
     {
@@ -48,7 +48,7 @@ function nextPlays(from: 'outing' | 'taste' | 'bti'): NextPlay[] {
           href: '/playground/walk-card',
           label: 'PLAY CARD',
           accent: 'butter',
-          title: '오늘의 산책 뽑기',
+          title: '산책 미션 뽑기',
           detail: '분위기에 맞는 놀이 카드를 뽑아요',
         },
   ]
@@ -105,7 +105,7 @@ export function PlayResultActions({
           <div>
             <Link href={memoryCardHref(card)} className={buttonVariants({ width: 'full' })}>
               <CameraIcon aria-hidden className="mr-2 size-5" />
-              추억 카드로 남기기
+              포토카드로 남기기
             </Link>
           </div>
           <div>

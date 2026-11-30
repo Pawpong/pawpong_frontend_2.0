@@ -46,9 +46,9 @@ const SIDE_TICKETS = [
     href: '/playground/memory-card',
     accent: 'butter',
     label: 'PLAY CARD',
-    title: '오늘의 추억 카드 만들기',
+    title: '포토카드 만들기',
     body: '좋아하는 사진을 골라 따뜻한 카드로 남겨보세요.',
-    cta: '추억 카드 꾸미기',
+    cta: '포토카드 꾸미기',
     Icon: PawPrintIcon,
   },
 ] as const
@@ -102,7 +102,7 @@ function Checklist({ owner }: { owner: string }) {
       return
     }
     if (items.some((i) => i.label === label)) {
-      setMessage('이미 준비함에 있는 항목이에요.')
+      setMessage('이미 체크리스트에 있는 항목이에요.')
       return
     }
     if (data.lists[data.selected].custom.length >= MAX_CUSTOM_ITEMS) {
@@ -155,7 +155,7 @@ function Checklist({ owner }: { owner: string }) {
           </div>
           <div className={styles.listHeading}>
             <div>
-              <span className={styles.eyebrow}>우리 아이 외출 준비함</span>
+              <span className={styles.eyebrow}>우리 아이 외출 체크리스트</span>
               <h2>{template.title}</h2>
               <p>{template.caption}</p>
             </div>
@@ -234,11 +234,11 @@ function Checklist({ owner }: { owner: string }) {
             </button>
           </div>
           {confirm && (
-            <div className={styles.confirm} role="group" aria-label="준비함 초기화 확인">
+            <div className={styles.confirm} role="group" aria-label="체크리스트 초기화 확인">
               <p>
                 {confirm === 'clear'
-                  ? '이 계정의 모든 외출 준비함과 직접 추가한 항목을 지울까요?'
-                  : '이 준비함의 체크를 모두 해제할까요? 직접 추가한 항목은 보관돼요.'}
+                  ? '이 계정의 모든 외출 체크리스트와 직접 추가한 항목을 지울까요?'
+                  : '이 체크리스트의 체크를 모두 해제할까요? 직접 추가한 항목은 보관돼요.'}
               </p>
               <div className={styles.actions}>
                 <Button intent="secondary" size="md" onClick={() => setConfirm(null)}>
@@ -253,7 +253,7 @@ function Checklist({ owner }: { owner: string }) {
                         : { type: 'uncheck', outing: data.selected },
                     )
                     setConfirm(null)
-                    setMessage('준비함을 비웠어요.')
+                    setMessage('체크리스트를비웠어요.')
                   }}
                 >
                   비우기
@@ -272,10 +272,10 @@ function Checklist({ owner }: { owner: string }) {
             {saved
               ? '이 브라우저에 자동 저장돼요. 다른 기기에는 이어지지 않아요.'
               : '브라우저 저장이 차단되어 지금 화면에서만 사용할 수 있어요.'}
-            {owner === 'guest' && ' 로그인 전 준비함은 이 브라우저를 쓰는 사람과 공유돼요.'}
+            {owner === 'guest' && ' 로그인 전 체크리스트는이 브라우저를 쓰는 사람과 공유돼요.'}
           </p>
           <button type="button" className={styles.textButton} onClick={() => setConfirm('clear')}>
-            모든 준비함 지우기
+            모든 체크리스트 지우기
           </button>
         </div>
       </section>
@@ -327,9 +327,9 @@ function Checklist({ owner }: { owner: string }) {
 export function OutingChecklist() {
   const owner = useToolOwner()
   return (
-    <ToolPage title="외출 준비함" description="챙기는 건 가볍게, 함께하는 시간은 더 즐겁게.">
+    <ToolPage title="외출 체크리스트" description="챙기는 건 가볍게, 함께하는 시간은 더 즐겁게.">
       {owner === null ? (
-        <p role="status">준비함을 열고 있어요.</p>
+        <p role="status">체크리스트를열고 있어요.</p>
       ) : (
         <Checklist key={owner} owner={owner} />
       )}
