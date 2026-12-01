@@ -3,7 +3,14 @@ import { AppIconReviewEntry } from './AppIconReviewEntry'
 
 // 언덕 윗선의 높이 (한 칸 = 픽셀 한 계단)
 const HILL_STEPS = [0, 1, 1, 2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5, 4, 4, 4, 3, 3, 2, 1, 1, 0]
-const HILL_HEIGHT = 6
+const HILL_HEIGHT = Math.max(...HILL_STEPS) + 1
+
+// 언덕에 앉은 순서. 가운데(고양이)는 언덕이 높은 만큼 올려 앉힌다
+const PETS = [
+  { name: 'dog', size: 112, className: 'size-24 tall:size-28' },
+  { name: 'cat', size: 96, className: 'mb-3 size-20 tall:size-24' },
+  { name: 'lizard', size: 112, className: 'size-24 tall:size-28' },
+]
 
 /** 로그인 화면 위쪽 그림 — 버터색 하늘, 앱 아이콘과 인사말, 픽셀 언덕에 앉은 세 친구. */
 const LoginScene = ({ reviewHref }: { reviewHref: string }) => (
@@ -19,30 +26,17 @@ const LoginScene = ({ reviewHref }: { reviewHref: string }) => (
 
     <div className="relative" aria-hidden="true">
       <div className="absolute inset-x-0 bottom-5 z-1 flex items-end justify-center">
-        <Image
-          src="/images/onboarding/animal-dog-v3.png"
-          alt=""
-          width={112}
-          height={112}
-          priority
-          className="size-24 tall:size-28"
-        />
-        <Image
-          src="/images/onboarding/animal-cat-v3.png"
-          alt=""
-          width={96}
-          height={96}
-          priority
-          className="mb-3 size-20 tall:size-24"
-        />
-        <Image
-          src="/images/onboarding/animal-lizard-v3.png"
-          alt=""
-          width={112}
-          height={112}
-          priority
-          className="size-24 tall:size-28"
-        />
+        {PETS.map(({ name, size, className }) => (
+          <Image
+            key={name}
+            src={`/images/onboarding/animal-${name}-v3.png`}
+            alt=""
+            width={size}
+            height={size}
+            priority
+            className={className}
+          />
+        ))}
       </div>
       <div className="h-18 tall:h-20" />
       <svg

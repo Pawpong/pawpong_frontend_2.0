@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ReviewLoginForm } from '@/features/auth'
 import { cn } from '@/shared/lib/cn'
 import { cafe24Proup } from '@/shared/lib/fonts'
-import { normalizeReturnUrl } from '@/shared/lib/normalizeReturnUrl'
+import { normalizeReturnUrl, withReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 import { LogoButton } from '@/widgets/gnb'
 
 export const metadata = createPageMetadata({ title: '심사용 계정 로그인', noIndex: true })
@@ -15,8 +15,7 @@ export default async function ReviewLoginPage({
   searchParams: Promise<{ returnUrl?: string }>
 }) {
   const returnUrl = normalizeReturnUrl((await searchParams).returnUrl)
-  const loginHref =
-    returnUrl === '/' ? '/login' : `/login?returnUrl=${encodeURIComponent(returnUrl)}`
+  const loginHref = withReturnUrl('/login', returnUrl)
 
   return (
     <div className="flex min-h-dvh flex-col bg-base-white">

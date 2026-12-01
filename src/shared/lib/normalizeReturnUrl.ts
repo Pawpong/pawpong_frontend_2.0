@@ -17,4 +17,8 @@ const normalizeReturnUrl = (value: string | null | undefined, fallback = '/'): s
   }
 }
 
-export { normalizeReturnUrl }
+/** 로그인 흐름의 주소에 돌아갈 경로를 붙인다. 홈은 기본값이라 붙이지 않는다. */
+const withReturnUrl = (href: string, returnUrl: string): string =>
+  returnUrl === '/' ? href : `${href}?returnUrl=${encodeURIComponent(returnUrl)}`
+
+export { normalizeReturnUrl, withReturnUrl }

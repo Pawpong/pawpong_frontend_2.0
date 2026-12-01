@@ -15,6 +15,7 @@ function load(path, dependencies = {}) {
 const withBase = (base) =>
   load('src/shared/lib/socialLogin.ts', {
     '@/shared/config': { getApiBaseUrl: () => base },
+    '@/shared/lib/normalizeReturnUrl': load('src/shared/lib/normalizeReturnUrl.ts'),
   })
 
 const { socialLoginUrl, isSocialProvider, SOCIAL_PROVIDER_LABEL } =

@@ -7,10 +7,14 @@ import { normalizeReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 import { Badge } from '@/shared/ui/Badge'
 import { Button } from '@/shared/ui/Button'
 import { restoreAuthSession } from '@/shared/lib/authSessionRecovery'
-import { socialLoginUrl, type SocialProvider } from '@/shared/lib/socialLogin'
+import {
+  SOCIAL_PROVIDER_LABEL,
+  socialLoginUrl,
+  type SocialProvider,
+} from '@/shared/lib/socialLogin'
 
 /**
- * 소셜 로그인 버튼 목록 (카카오 / 네이버 / 구글)
+ * 소셜 로그인 버튼 목록 (카카오 / 네이버 / 구글 / Apple)
  *
  * 동작:
  * 1. 버튼 클릭 → 브라우저를 백엔드 OAuth 진입점으로 이동
@@ -26,36 +30,16 @@ import { socialLoginUrl, type SocialProvider } from '@/shared/lib/socialLogin'
  * Figma: PC 3414:750712 / Tablet 3414:751419 / Mobile 3414:751420.
  * Figma에 없는 네이버는 같은 FillButton 규격에 공식 브랜드 색을 적용한다.
  */
-const SOCIAL_BUTTONS: {
-  provider: SocialProvider
-  label: string
-  Icon: typeof KakaoIcon
-}[] = [
-  {
-    provider: 'kakao',
-    label: '카카오로 계속하기',
-    Icon: KakaoIcon,
-    // Figma FillButton(2609:258347)의 브랜드 배경.
-  },
-  {
-    provider: 'naver',
-    label: '네이버로 계속하기',
-    Icon: NaverIcon,
-  },
-  {
-    provider: 'google',
-    label: '구글로 계속하기',
-    Icon: GoogleIcon,
-    // Figma FillButton(2609:258329)의 neutral 표면. 구글의 밝은 버튼 규격 안에서 유지한다.
-  },
-  {
-    // App Store 심사 4.8 — 제3자 소셜 로그인만 제공하면 Apple 로그인도 함께 제공해야 한다.
-    // "동등하게 눈에 띄게" 요구하므로 다른 셋과 같은 크기·같은 목록 안에 둔다.
-    // 색상은 Apple 가이드라인의 검정 버튼 규격.
-    provider: 'apple',
-    label: 'Apple로 계속하기',
-    Icon: AppleIcon,
-  },
+const SOCIAL_BUTTONS: { provider: SocialProvider; Icon: typeof KakaoIcon }[] = [
+  // Figma FillButton(2609:258347)의 브랜드 배경.
+  { provider: 'kakao', Icon: KakaoIcon },
+  { provider: 'naver', Icon: NaverIcon },
+  // Figma FillButton(2609:258329)의 neutral 표면. 구글의 밝은 버튼 규격 안에서 유지한다.
+  { provider: 'google', Icon: GoogleIcon },
+  // App Store 심사 4.8 — 제3자 소셜 로그인만 제공하면 Apple 로그인도 함께 제공해야 한다.
+  // "동등하게 눈에 띄게" 요구하므로 다른 셋과 같은 크기·같은 목록 안에 둔다.
+  // 색상은 Apple 가이드라인의 검정 버튼 규격.
+  { provider: 'apple', Icon: AppleIcon },
 ]
 
 interface SocialLoginListProps {
@@ -124,7 +108,7 @@ export const SocialLoginList = ({ lastProvider }: SocialLoginListProps) => {
 
   return (
     <div className="flex w-full flex-col gap-3">
-      {SOCIAL_BUTTONS.map(({ provider, label, Icon }) => (
+      {SOCIAL_BUTTONS.map(({ provider, Icon }) => (
         <div key={provider} className="relative">
           <Button
             size="lg"
@@ -134,7 +118,7 @@ export const SocialLoginList = ({ lastProvider }: SocialLoginListProps) => {
             onClick={() => startSocialLogin(provider)}
           >
             <Icon className="size-5" />
-            {label}
+            {`${SOCIAL_PROVIDER_LABEL[provider]}로 계속하기`}
             {provider === lastProvider && <span className="sr-only">(최근 사용)</span>}
           </Button>
           {/* 어느 버튼으로 가입했는지 잊은 사용자를 위해 지난번 버튼을 표시한다 */}
@@ -156,3 +140,14 @@ export const SocialLoginList = ({ lastProvider }: SocialLoginListProps) => {
     </div>
   )
 }
+
+/** 버튼 목록이 준비되기 전의 자리 — 버튼 개수는 목록을 따라간다 */
+export const SocialLoginListSkeleton = () => (
+  <div className="flex w-full flex-col gap-3" aria-hidden="true">
+    {SOCIAL_BUTTONS.map(({ provider }) => (
+      <div key={provider} className="h-12 w-full animate-pulse rounded-md bg-neutral-100" />
+    ))}
+    {/* 버튼 아래 안내 한 줄 자리 */}
+    <div className="h-5" />
+  </div>
+)

@@ -20,8 +20,7 @@ const AppIconReviewEntry = ({ reviewHref }: { reviewHref: string }) => {
     const { count, lastAt } = taps.current
     const next = now - lastAt <= TAP_GAP_MS ? count + 1 : 1
     taps.current = { count: next, lastAt: now }
-    if (next !== TAPS_TO_OPEN) return
-    router.push(reviewHref)
+    if (next === TAPS_TO_OPEN) router.push(reviewHref)
   }
 
   return (

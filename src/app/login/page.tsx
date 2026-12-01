@@ -4,11 +4,12 @@ import {
   isSocialProvider,
   ReactivateAccountPrompt,
   SocialLoginList,
+  SocialLoginListSkeleton,
   SocialProviderPrompt,
 } from '@/features/auth'
 import { AlertMessage } from '@/shared/ui'
 import { CheckRoundedIcon } from '@/shared/assets'
-import { normalizeReturnUrl } from '@/shared/lib/normalizeReturnUrl'
+import { normalizeReturnUrl, withReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 import { LAST_SOCIAL_PROVIDER_COOKIE } from '@/shared/lib/lastSocialProvider'
 import { LogoButton } from '@/widgets/gnb'
 import { LoginScene } from './_ui/LoginScene'
@@ -55,8 +56,7 @@ const LoginPage = async ({
   // 모르는 provider 는 모달이 뜨지 않으므로, 사유가 사라지지 않게 인라인으로 남긴다.
   const handledByModal = type === 'deleted_account' || isSocialProvider(provider)
   const loginError = handledByModal ? undefined : error
-  const reviewHref =
-    returnUrl === '/' ? '/login/review' : `/login/review?returnUrl=${encodeURIComponent(returnUrl)}`
+  const reviewHref = withReturnUrl('/login/review', returnUrl)
   // 지난번에 로그인한 제공자 — 어느 버튼으로 가입했는지 잊은 사용자를 위해 '최근 사용' 으로 표시한다
   const lastProvider = (await cookies()).get(LAST_SOCIAL_PROVIDER_COOKIE)?.value
   const lastSocialProvider = isSocialProvider(lastProvider) ? lastProvider : undefined
@@ -98,7 +98,7 @@ const LoginPage = async ({
           </Suspense>
 
           {/* SocialLoginList 는 useSearchParams(returnUrl) 를 쓰므로 Suspense 로 감싼다 (Next 16 요구사항) */}
-          <Suspense fallback={<SocialLoginFallback />}>
+          <Suspense fallback={<SocialLoginListSkeleton />}>
             <SocialLoginList lastProvider={lastSocialProvider} />
           </Suspense>
         </div>
@@ -106,15 +106,5 @@ const LoginPage = async ({
     </main>
   )
 }
-
-const SocialLoginFallback = () => (
-  <div className="flex w-full flex-col gap-3" aria-hidden="true">
-    {Array.from({ length: 4 }, (_, index) => (
-      <div key={index} className="h-12 w-full animate-pulse rounded-md bg-neutral-100" />
-    ))}
-    {/* 버튼 아래 안내 한 줄 자리 */}
-    <div className="h-5" />
-  </div>
-)
 
 export default LoginPage

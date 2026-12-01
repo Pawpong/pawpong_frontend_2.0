@@ -102,6 +102,7 @@ test('이미 가입된 이메일(409)이면 응답 data 의 기존 가입 방법
       '@/shared/api': { isApiError: (error) => error instanceof ApiError },
       '@/shared/lib/socialLogin': loadTypescript('src/shared/lib/socialLogin.ts', {
         '@/shared/config': { getApiBaseUrl: () => '' },
+        '@/shared/lib/normalizeReturnUrl': loadTypescript('src/shared/lib/normalizeReturnUrl.ts'),
       }),
     },
   )
