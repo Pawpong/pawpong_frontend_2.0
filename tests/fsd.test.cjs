@@ -1,13 +1,9 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { spawnSync } = require('node:child_process')
 const { readdirSync, readFileSync, statSync } = require('node:fs')
 const { join } = require('node:path')
 
-test('FSD 규칙(steiger)에 걸리는 곳이 없다', () => {
-  const run = spawnSync('pnpm', ['exec', 'steiger', './src'], { encoding: 'utf8' })
-  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`)
-})
+// steiger 자체는 `pnpm lint:fsd`(CI 의 'FSD 레이어 규칙' 단계)가 돌린다. 여기서 또 돌리면 약 15초를 두 번 쓴다.
 
 // app 계층은 서버 전용 진입점(<슬라이스>/server.ts)을 써야 해서 steiger 의 진입점 우회 규칙을 끈다.
 // 대신 여기서 "app 의 안쪽 import 는 /server 진입점뿐"인지 확인한다. 아래 목록만 이유가 있는 예외다.
