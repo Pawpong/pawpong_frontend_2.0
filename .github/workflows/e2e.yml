@@ -49,13 +49,7 @@ jobs:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
           E2E_REVIEW_EMAIL: ${{ secrets.E2E_REVIEW_EMAIL }}
           E2E_REVIEW_PASSWORD: ${{ secrets.E2E_REVIEW_PASSWORD }}
-      - name: 실패 기록 보관
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-trace-${{ github.event.client_payload.git.shortSha }}
-          path: test-results/
-          retention-days: 7
+      # 실패 기록(test-results/)은 올리지 않는다. 실패 원인은 이 실행의 로그로 본다
 
   # Vercel 이 실행시킨 워크플로라 GitHub 실패 메일이 아무에게도 가지 않는다 — 배포 알림과 같은 디스코드 채널로 알린다
   notify-failure:
