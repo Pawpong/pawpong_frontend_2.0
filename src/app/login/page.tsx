@@ -1,6 +1,5 @@
 import { Suspense } from 'react'
 import { cookies } from 'next/headers'
-import Link from 'next/link'
 import {
   isSocialProvider,
   ReactivateAccountPrompt,
@@ -11,6 +10,7 @@ import { AlertMessage } from '@/shared/ui'
 import { CheckRoundedIcon } from '@/shared/assets'
 import { normalizeReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 import { LAST_SOCIAL_PROVIDER_COOKIE } from '@/shared/lib/lastSocialProvider'
+import { LogoButton } from '@/widgets/gnb'
 import { LoginScene } from './_ui/LoginScene'
 
 /**
@@ -35,7 +35,7 @@ import { LoginScene } from './_ui/LoginScene'
  * ?error= 는 백엔드 콜백이 로그인을 막은 사유다. 탈퇴 계정 외의 사유(다른 소셜로 가입된
  * 이메일 등)는 지금까지 화면에 아무것도 뜨지 않아, 사용자는 왜 안 되는지 알 수 없었다.
  *
- * 화면은 위쪽 그림(LoginScene)과 아래 소셜 버튼으로 나뉜다 (#720). GNB 가 없어 '로그인 없이 둘러보기'가 홈으로 가는 길이다.
+ * 화면은 위쪽 그림(LoginScene)과 아래 소셜 버튼으로 나뉜다 (#720).
  */
 const LoginPage = async ({
   searchParams,
@@ -62,7 +62,11 @@ const LoginPage = async ({
   const lastSocialProvider = isSocialProvider(lastProvider) ? lastProvider : undefined
 
   return (
-    <main className="flex min-h-dvh flex-col bg-base-white">
+    <main className="relative flex min-h-dvh flex-col bg-base-white">
+      {/* 이 화면은 GNB·앱 탭 바가 없어 로고가 홈으로 나가는 유일한 길이다 */}
+      <div className="absolute inset-x-0 top-0 page-shell flex h-12 items-center pc:h-16">
+        <LogoButton />
+      </div>
       <LoginScene reviewHref={reviewHref} />
 
       <section aria-label="소셜 로그인" className="flex justify-center px-4 pb-6 tall:pb-8">
@@ -97,13 +101,6 @@ const LoginPage = async ({
           <Suspense fallback={<SocialLoginFallback />}>
             <SocialLoginList lastProvider={lastSocialProvider} />
           </Suspense>
-
-          <Link
-            href="/"
-            className="mx-auto rounded p-2 text-sm font-medium text-neutral-700 focus-ring hover:text-neutral-850"
-          >
-            로그인 없이 둘러보기
-          </Link>
         </div>
       </section>
     </main>
