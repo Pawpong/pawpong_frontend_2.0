@@ -9,11 +9,9 @@ import {
 } from '@/features/auth'
 import { AlertMessage } from '@/shared/ui'
 import { CheckRoundedIcon } from '@/shared/assets'
-import { cn } from '@/shared/lib/cn'
-import { cafe24Proup } from '@/shared/lib/fonts'
 import { normalizeReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 import { LAST_SOCIAL_PROVIDER_COOKIE } from '@/shared/lib/lastSocialProvider'
-import { LogoButton } from '@/widgets/gnb'
+import { LoginScene } from './_ui/LoginScene'
 
 /**
  * 소셜 로그인 페이지.
@@ -37,9 +35,7 @@ import { LogoButton } from '@/widgets/gnb'
  * ?error= 는 백엔드 콜백이 로그인을 막은 사유다. 탈퇴 계정 외의 사유(다른 소셜로 가입된
  * 이메일 등)는 지금까지 화면에 아무것도 뜨지 않아, 사용자는 왜 안 되는지 알 수 없었다.
  *
- * Figma: PC 3414:750712 / Tablet 3414:751419 / Mobile 3414:751420
- * 원본의 이메일·비밀번호 안내와 별도 회원가입 링크는 현재 소셜 전용 인증 계약에 맞게
- * 소셜 로그인 및 신규 사용자 온보딩 안내로 치환한다.
+ * 화면은 위쪽 그림(LoginScene)과 아래 소셜 버튼으로 나뉜다 (#720). GNB 가 없어 '로그인 없이 둘러보기'가 홈으로 가는 길이다.
  */
 const LoginPage = async ({
   searchParams,
@@ -66,85 +62,61 @@ const LoginPage = async ({
   const lastSocialProvider = isSocialProvider(lastProvider) ? lastProvider : undefined
 
   return (
-    <div className="flex min-h-dvh flex-col bg-base-white">
-      <header className="h-12 shrink-0 bg-white pc:h-16">
-        <div className="page-shell flex h-full items-center">
-          <LogoButton />
-        </div>
-      </header>
+    <main className="flex min-h-dvh flex-col bg-base-white">
+      <LoginScene reviewHref={reviewHref} />
 
-      <main className="flex flex-1 flex-col">
-        <header className="flex flex-col items-center justify-center gap-0.5 px-4 py-8 text-center tab:px-20 tab:py-12">
-          <h1
-            className={cn(
-              cafe24Proup.className,
-              'font-cafe24 text-sm leading-[1.5] font-normal text-neutral-850 tab:text-xl',
-            )}
+      <section aria-label="소셜 로그인" className="flex justify-center px-4 pb-6 tall:pb-8">
+        <div className="flex w-full max-w-[31.25rem] flex-col gap-3">
+          {signup === 'completed' && (
+            <AlertMessage
+              status="info"
+              size="responsive"
+              icon={CheckRoundedIcon}
+              message="회원가입이 완료됐어요. 로그인만 다시 진행해주세요."
+              className="justify-center"
+            />
+          )}
+
+          {loginError && (
+            <div role="alert">
+              <AlertMessage status="error" size="responsive" message={loginError} />
+            </div>
+          )}
+
+          {/* 탈퇴 계정 복구 안내 — useSearchParams 를 쓰므로 Suspense 필요 (Next 16) */}
+          <Suspense fallback={null}>
+            <ReactivateAccountPrompt />
+          </Suspense>
+
+          {/* 다른 소셜로 가입된 계정 — 그 제공자로 바로 보내는 모달 */}
+          <Suspense fallback={null}>
+            <SocialProviderPrompt />
+          </Suspense>
+
+          {/* SocialLoginList 는 useSearchParams(returnUrl) 를 쓰므로 Suspense 로 감싼다 (Next 16 요구사항) */}
+          <Suspense fallback={<SocialLoginFallback />}>
+            <SocialLoginList lastProvider={lastSocialProvider} />
+          </Suspense>
+
+          <Link
+            href="/"
+            className="mx-auto rounded p-2 text-sm font-medium text-neutral-700 focus-ring hover:text-neutral-850"
           >
-            로그인
-          </h1>
-          <p className="text-sm leading-[1.5] font-semibold text-neutral-700 tab:text-xl">
-            소셜 계정으로 간편하게 시작하세요
-          </p>
-        </header>
-
-        <section
-          aria-label="소셜 로그인"
-          className="flex flex-1 justify-center px-4 pt-4 pb-12 tab:px-20 tab:pt-7"
-        >
-          <div className="flex w-full max-w-[31.25rem] flex-col gap-4">
-            {signup === 'completed' && (
-              <AlertMessage
-                status="info"
-                size="responsive"
-                icon={CheckRoundedIcon}
-                message="회원가입이 완료됐어요. 로그인만 다시 진행해주세요."
-                className="justify-center"
-              />
-            )}
-
-            {loginError && (
-              <div role="alert">
-                <AlertMessage status="error" size="responsive" message={loginError} />
-              </div>
-            )}
-
-            {/* 탈퇴 계정 복구 안내 — useSearchParams 를 쓰므로 Suspense 필요 (Next 16) */}
-            <Suspense fallback={null}>
-              <ReactivateAccountPrompt />
-            </Suspense>
-
-            {/* 다른 소셜로 가입된 계정 — 그 제공자로 바로 보내는 모달 */}
-            <Suspense fallback={null}>
-              <SocialProviderPrompt />
-            </Suspense>
-
-            {/* SocialLoginList 는 useSearchParams(returnUrl) 를 쓰므로 Suspense 로 감싼다 (Next 16 요구사항) */}
-            <Suspense fallback={<SocialLoginFallback />}>
-              <SocialLoginList lastProvider={lastSocialProvider} />
-            </Suspense>
-
-            <p className="mt-3 text-center text-sm leading-[1.5] font-medium text-neutral-700 tab:text-base">
-              처음이신가요? 소셜 로그인 후 회원가입이 이어져요.
-            </p>
-            <Link
-              href={reviewHref}
-              className="mx-auto rounded px-2 py-2 text-xs text-neutral-700 underline underline-offset-4 focus-ring hover:text-neutral-850"
-            >
-              심사용 계정 로그인
-            </Link>
-          </div>
-        </section>
-      </main>
-    </div>
+            로그인 없이 둘러보기
+          </Link>
+        </div>
+      </section>
+    </main>
   )
 }
 
 const SocialLoginFallback = () => (
-  <div className="flex w-full flex-col gap-3 tab:gap-4" aria-hidden="true">
-    {Array.from({ length: 3 }, (_, index) => (
-      <div key={index} className="h-10 w-full animate-pulse rounded-lg bg-neutral-100" />
+  <div className="flex w-full flex-col gap-3" aria-hidden="true">
+    {Array.from({ length: 4 }, (_, index) => (
+      <div key={index} className="h-12 w-full animate-pulse rounded-md bg-neutral-100" />
     ))}
+    {/* 버튼 아래 안내 한 줄 자리 */}
+    <div className="h-5" />
   </div>
 )
 

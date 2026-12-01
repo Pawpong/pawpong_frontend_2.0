@@ -32,28 +32,28 @@ const SOCIAL_BUTTONS: {
   Icon: typeof KakaoIcon
 }[] = [
   {
-    provider: 'google',
-    label: '구글 로그인',
-    Icon: GoogleIcon,
-    // Figma FillButton(2609:258329)의 neutral 표면. 구글의 밝은 버튼 규격 안에서 유지한다.
-  },
-  {
     provider: 'kakao',
-    label: '카카오 로그인',
+    label: '카카오로 계속하기',
     Icon: KakaoIcon,
     // Figma FillButton(2609:258347)의 브랜드 배경.
   },
   {
     provider: 'naver',
-    label: '네이버 로그인',
+    label: '네이버로 계속하기',
     Icon: NaverIcon,
+  },
+  {
+    provider: 'google',
+    label: '구글로 계속하기',
+    Icon: GoogleIcon,
+    // Figma FillButton(2609:258329)의 neutral 표면. 구글의 밝은 버튼 규격 안에서 유지한다.
   },
   {
     // App Store 심사 4.8 — 제3자 소셜 로그인만 제공하면 Apple 로그인도 함께 제공해야 한다.
     // "동등하게 눈에 띄게" 요구하므로 다른 셋과 같은 크기·같은 목록 안에 둔다.
     // 색상은 Apple 가이드라인의 검정 버튼 규격.
     provider: 'apple',
-    label: 'Apple로 로그인',
+    label: 'Apple로 계속하기',
     Icon: AppleIcon,
   },
 ]
@@ -123,22 +123,17 @@ export const SocialLoginList = ({ lastProvider }: SocialLoginListProps) => {
   }
 
   return (
-    <div className="flex w-full flex-col gap-3 tab:gap-4">
-      {restoring && (
-        <p role="status" className="text-center text-sm">
-          로그인 상태를 확인하고 있어요.
-        </p>
-      )}
+    <div className="flex w-full flex-col gap-3">
       {SOCIAL_BUTTONS.map(({ provider, label, Icon }) => (
         <div key={provider} className="relative">
           <Button
-            size="md"
+            size="lg"
             intent={provider}
             width="full"
             disabled={restoring}
             onClick={() => startSocialLogin(provider)}
           >
-            <Icon className="size-4" />
+            <Icon className="size-5" />
             {label}
             {provider === lastProvider && <span className="sr-only">(최근 사용)</span>}
           </Button>
@@ -152,6 +147,12 @@ export const SocialLoginList = ({ lastProvider }: SocialLoginListProps) => {
           )}
         </div>
       ))}
+      {/* 확인 중 문구와 안내가 같은 자리를 써서 확인이 끝나도 버튼이 밀리지 않는다 */}
+      <p role="status" className="text-center text-sm text-neutral-700">
+        {restoring
+          ? '로그인 상태를 확인하고 있어요.'
+          : '처음이어도 괜찮아요. 로그인하면 가입이 이어져요.'}
+      </p>
     </div>
   )
 }
