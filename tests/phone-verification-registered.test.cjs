@@ -5,6 +5,7 @@ const { loadTypescript: load } = require('./helpers/load-typescript.cjs')
 const { ApiError } = load('src/shared/api/unwrap.ts')
 const socialLogin = load('src/shared/lib/socialLogin.ts', {
   '@/shared/config': { getApiBaseUrl: () => 'https://api.example.test' },
+  '@/shared/lib/normalizeReturnUrl': load('src/shared/lib/normalizeReturnUrl.ts'),
 })
 const existingProvider = load('src/features/onboarding/model/existingProvider.ts', {
   '@/shared/api': { isApiError: (error) => error instanceof ApiError },

@@ -1,4 +1,5 @@
 import { getApiBaseUrl as getConfiguredApiBaseUrl } from '@/shared/config'
+import { withReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 
 export type SocialProvider = 'kakao' | 'naver' | 'google' | 'apple'
 
@@ -20,7 +21,5 @@ export const isSocialProvider = (value: string | null | undefined): value is Soc
  */
 export const socialLoginUrl = (provider: SocialProvider, returnUrl: string): string => {
   const base = getConfiguredApiBaseUrl() || 'http://localhost:8080'
-  return returnUrl !== '/'
-    ? `${base}/api/auth/${provider}?returnUrl=${encodeURIComponent(returnUrl)}`
-    : `${base}/api/auth/${provider}`
+  return withReturnUrl(`${base}/api/auth/${provider}`, returnUrl)
 }

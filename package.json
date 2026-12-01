@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test tests/*.test.cjs tests/*/*.test.cjs tests/*.test.mjs",
+    "test:component": "vitest run",
     "test:e2e": "playwright test",
     "prepare": "husky"
   },
@@ -54,6 +55,7 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "5.1.0",
     "design-token-codemod": "^0.2.0",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.4.6",
@@ -65,7 +67,9 @@
     "prettier-plugin-tailwindcss": "^0.7.4",
     "steiger": "^0.6.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "5.1.0",
+    "vitest-browser-react": "2.3.0"
   },
   "packageManager": "pnpm@10.34.9",
   "engines": {
