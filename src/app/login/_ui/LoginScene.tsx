@@ -7,8 +7,7 @@ const HILL_HEIGHT = 6
 
 /** 로그인 화면 위쪽 그림 — 버터색 하늘, 앱 아이콘과 인사말, 픽셀 언덕에 앉은 세 친구. */
 const LoginScene = ({ reviewHref }: { reviewHref: string }) => (
-  // 앱은 상태 표시줄 자리가 흰색이라 맨 위는 흰색에서 시작해 버터색으로 이어지게 한다
-  <div className="flex flex-1 flex-col bg-linear-to-b from-white to-secondary-100 to-[8rem]">
+  <div className="flex flex-1 flex-col bg-secondary-100">
     <header className="flex flex-1 flex-col items-center justify-end gap-3 px-4 pt-6 pb-4 text-center tall:gap-5 tall:pt-8 tall:pb-8">
       <AppIconReviewEntry reviewHref={reviewHref} />
       <h1 className="font-cafe24 text-2xl leading-[1.5] text-neutral-850">
