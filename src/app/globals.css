@@ -5,6 +5,9 @@
 /* 다크모드 미사용: dark: variant를 클래스 기반으로 고정해 OS 다크모드(prefers-color-scheme) 자동 적용 차단 */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* 세로가 넉넉한 화면 — 한 화면에 담아야 하는 화면(로그인)이 짧은 폰에서 여백·그림을 줄일 때 쓴다 */
+@custom-variant tall (@media (min-height: 48rem));
+
 /* 레이어 — 숫자 직접 사용 대신 역할 기반으로 쌓임 순서를 고정한다.
    z-index는 Tailwind v4의 @theme 네임스페이스가 아니라서 유틸리티로 직접 정의한다. */
 @utility z-sticky {
