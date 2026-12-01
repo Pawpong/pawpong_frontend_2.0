@@ -8,6 +8,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Test layers
+
+Put each check in the lowest layer that can catch the bug. When a bug escapes, add a test at the layer that would have caught it.
+
+| Layer     | Tool · location · command                                                           | What belongs here                                                                                                                                                                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit      | `node:test` · `tests/**/*.test.cjs` · `pnpm test`                                   | Rules, calculations, request/response mapping. Load and run the code (`tests/helpers/load-typescript.cjs`); do not assert on source text unless the rule is about the code itself (imports, config)                                                                                 |
+| Component | Vitest browser mode (WebKit) · `tests/component/*.test.tsx` · `pnpm test:component` | What a user sees and does on one screen: a field is visible, a button is enabled, the request body is right. Prime the query cache instead of calling the server and intercept `apiClient`; only Next-only modules are stubbed (`tests/component/stubs/`). Needs Node 24 (`.nvmrc`) |
+| E2E       | Playwright · `e2e/` · `pnpm test:e2e`                                               | Only flows that stop the service when broken: login, writing a post, adoption, browse → detail, app bridge. New screens get component tests, not E2E                                                                                                                                |
+
+- Every PR runs types, lint, FSD, format and unit tests, with component tests in a parallel job. E2E runs after each deploy and gates production.
+- Keep the whole E2E run under about 2 minutes. It gates production, so each added test is another way to block a good deploy; trim before adding.
+- A test that types the review account password must set `test.use({ trace: 'off' })` — failure artifacts are public.
+
 ## E2E before shipping to dev
 
 If you changed page structure (links, buttons, titles, routes, headers) or the app bridge (`src/shared/lib/nativeBridge.ts`, `src/shared/lib/nativeStack.ts`, `src/widgets/bottom-nav`), run E2E against your local server before merging into `dev`:
