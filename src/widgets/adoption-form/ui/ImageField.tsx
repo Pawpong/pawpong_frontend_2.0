@@ -20,7 +20,7 @@ const ImageField = ({ className, requirement = '선택', ...props }: ImageFieldP
     <TextLabel size="14" requirement={requirement}>
       사진
     </TextLabel>
-    <ImageUploadArea size="post" hideLabel {...props} />
+    <ImageUploadArea size="lg" {...props} />
   </div>
 )
 

@@ -2,8 +2,8 @@
 
 import { useRef, useState } from 'react'
 import { SessionImage as Image } from './SessionImage'
-import { tv, type VariantProps } from '@/shared/lib/tv'
-import { CameraIcon, ImageIcon, CloseIcon } from '@/shared/assets'
+import { tv } from '@/shared/lib/tv'
+import { CloseIcon } from '@/shared/assets'
 import { BREAKPOINTS } from '@/shared/lib/useBreakpoint'
 import { ImageModal } from './ImageModal'
 import {
@@ -16,68 +16,19 @@ import {
 } from './Dialog'
 import { IconButton } from './IconButton'
 import { ActionSheetItem } from './ActionSheetItem'
+import { PhotoAddTile } from './PhotoAddTile'
 
 const MAX_IMAGES = 10
 
-/**
- * 업로드 타일 지오메트리.
- * - default: 기존 화면(분양글 등장록·부모견·사육환경·명예의전당)이 쓰는 기존 규격
- * - post: 커뮤니티 게시글 작성 (Figma 1056-46032 PC / 1056-46732 tab·mo) — mo·tab 100·radius4, PC 180·radius8
- */
-const imageUploadVariants = tv({
-  slots: {
-    root: 'flex flex-col',
-    tiles: 'flex',
-    addButton: 'focus-ring flex shrink-0 flex-col items-center',
-    addIcon: '',
-    addCounter: '',
-    preview: 'relative shrink-0 overflow-hidden',
-  },
-  variants: {
-    size: {
-      default: {
-        root: 'gap-[0.375rem] tab:gap-3',
-        tiles: 'gap-[0.375rem] tab:flex-wrap tab:gap-x-[1.438rem] tab:gap-y-3',
-        addButton:
-          'size-[3.793rem] rounded-[0.438rem] border border-[#cdcdcd] pt-[0.802rem] pr-[1.162rem] pb-[0.569rem] pl-[1.131rem] tab:h-[12.623rem] tab:w-[12.363rem] tab:justify-center tab:gap-[0.188rem] tab:rounded-[0.596rem] tab:border-fill-placeholder tab:p-0',
-        addIcon: 'size-[1.459rem] text-text-primary tab:size-[3.285rem]',
-        addCounter: 'text-[0.729rem] font-medium text-text-primary tab:text-[1.642rem]',
-        preview:
-          'size-[3.793rem] rounded-[0.438rem] border border-[#cdcdcd] bg-fill-placeholder tab:h-[12.623rem] tab:w-[12.363rem] tab:rounded-[0.596rem] tab:border-0',
-      },
-      compact: {
-        root: 'gap-3',
-        tiles: 'flex-wrap gap-2',
-        addButton:
-          'size-20 justify-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-700 transition-colors hover:bg-secondary-50 disabled:opacity-50',
-        addIcon: 'size-6',
-        addCounter: 'text-body-sm',
-        preview: 'size-20 rounded-lg border border-neutral-150 bg-neutral-50',
-      },
-      composer: {
-        root: 'gap-3',
-        tiles: 'flex-wrap gap-3',
-        addButton:
-          'size-25 items-center justify-center gap-0.5 rounded border border-neutral-500 bg-white p-2 text-neutral-700 transition-colors hover:bg-neutral-50 focus-ring disabled:opacity-50 pc:size-45 pc:gap-2 pc:rounded-lg',
-        addIcon: 'size-8 text-neutral-700',
-        addCounter: 'text-body-md font-semibold text-neutral-700 pc:text-body-lg',
-        preview: 'size-25 rounded border border-neutral-150 bg-point-50 pc:size-45 pc:rounded-lg',
-      },
-      post: {
-        root: 'gap-1 pc:gap-2',
-        tiles: 'flex-wrap gap-3',
-        addButton:
-          'size-25 justify-center gap-0.5 rounded border border-neutral-500 bg-white p-2 pc:size-45 pc:gap-2 pc:rounded-lg',
-        addIcon: 'size-8 text-neutral-700',
-        addCounter: 'text-sm leading-[1.5] font-semibold text-neutral-700 pc:text-base',
-        preview: 'size-25 rounded border border-neutral-500 pc:size-45 pc:rounded-lg',
-      },
-    },
-  },
-  defaultVariants: { size: 'default' },
+// 올린 사진 칸 — 추가 칸(PhotoAddTile)과 크기·모서리를 맞춘다
+const previewStyles = tv({
+  base: 'relative shrink-0 overflow-hidden rounded-lg border border-neutral-150 bg-neutral-50',
+  variants: { size: { sm: 'size-20', lg: 'size-25 pc:size-45' } },
 })
 
-interface ImageUploadAreaProps extends VariantProps<typeof imageUploadVariants> {
+interface ImageUploadAreaProps {
+  /** sm: 커뮤니티 글쓰기(첫 사진이 대표) / lg: 분양글(대표사진을 고른다) */
+  size: 'sm' | 'lg'
   disabled?: boolean
   accept?: string
   images: string[]
@@ -86,8 +37,6 @@ interface ImageUploadAreaProps extends VariantProps<typeof imageUploadVariants> 
   /** 대표사진 인덱스 (옵션 — 넘기면 대표사진 기능 활성화) */
   representativeIndex?: number
   onSetRepresentative?: (index: number) => void
-  /** 라벨 숨김 (외부에서 직접 라벨을 렌더링할 때) */
-  hideLabel?: boolean
   /** 최대 이미지 수 */
   maxImages?: number
 }
@@ -98,15 +47,13 @@ const ImageUploadArea = ({
   onRemove,
   representativeIndex,
   onSetRepresentative,
-  hideLabel = false,
   maxImages = MAX_IMAGES,
   size,
   disabled = false,
   accept = 'image/*',
 }: ImageUploadAreaProps) => {
-  const styles = imageUploadVariants({ size })
-  const isComposer = size === 'composer' || size === 'compact'
-  const AddIcon = size === 'post' || isComposer ? CameraIcon : ImageIcon
+  const isComposer = size === 'sm'
+  const counter = `${images.length}/${maxImages}`
   const inputRef = useRef<HTMLInputElement>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [modalIndex, setModalIndex] = useState(0)
@@ -149,37 +96,16 @@ const ImageUploadArea = ({
   const isRepresentative = (index: number) => hasRepresentative && representativeIndex === index
 
   return (
-    <div className={styles.root()}>
-      {!hideLabel && (
-        <p className="text-body-s text-text-primary">
-          <span className="font-bold">이미지</span>{' '}
-          <span className="hidden font-medium tab:inline">선택</span>
-          <span className="text-xs font-medium tab:hidden">
-            (최소 1장 이상 업로드 해주세요) 필수
-          </span>
-        </p>
-      )}
-
-      <div className={styles.tiles()}>
+    <div>
+      <div className="flex flex-wrap gap-2">
         {(!isComposer || images.length < maxImages) && (
-          <button
-            type="button"
+          <PhotoAddTile
+            size={size}
+            counter={counter}
+            aria-label={`사진 추가 (${counter})`}
             onClick={handleClick}
             disabled={disabled || images.length >= maxImages}
-            aria-label={`사진 추가 (${images.length}/${maxImages})`}
-            className={styles.addButton()}
-          >
-            <AddIcon className={styles.addIcon()} />
-            <span className={styles.addCounter()}>
-              {isComposer ? (
-                <>
-                  <span className="text-info-500">{images.length}</span>/{maxImages}
-                </>
-              ) : (
-                `${images.length}/${maxImages}`
-              )}
-            </span>
-          </button>
+          />
         )}
 
         <input
@@ -194,7 +120,7 @@ const ImageUploadArea = ({
 
         {/* Image Previews */}
         {images.map((src, index) => (
-          <div key={src} className={styles.preview()}>
+          <div key={src} className={previewStyles({ size })}>
             <button
               type="button"
               disabled={disabled}
@@ -207,16 +133,12 @@ const ImageUploadArea = ({
                 alt={`업로드 이미지 ${index + 1}`}
                 fill
                 loading={index === 0 ? 'eager' : 'lazy'}
-                sizes={
-                  isComposer || size === 'post'
-                    ? '(min-width: 1440px) 180px, 100px'
-                    : '(max-width: 767px) 61px, 198px'
-                }
+                sizes={isComposer ? '80px' : '(min-width: 1440px) 180px, 100px'}
                 className="object-cover"
               />
             </button>
 
-            {/* 대표 이미지 라벨 — 등록 순서상 첫 번째 이미지 (composer 전용) */}
+            {/* 대표 이미지 라벨 — 등록 순서상 첫 번째 이미지 (글쓰기 전용) */}
             {isComposer && index === 0 && (
               <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center bg-black/60 px-2.5 py-0.5 pc:py-1">
                 <span className="text-[0.625rem] font-medium text-white pc:text-xs">
@@ -235,15 +157,9 @@ const ImageUploadArea = ({
             )}
 
             {/* 삭제 버튼 (X) */}
-            <span
-              className={
-                isComposer
-                  ? 'absolute top-1 right-1'
-                  : 'absolute top-1 right-1 tab:top-[0.323rem] tab:right-[0.323rem]'
-              }
-            >
+            <span className="absolute top-1 right-1">
               <IconButton
-                tone={isComposer ? 'surface' : 'overlay'}
+                tone="surface"
                 size="xs"
                 disabled={disabled}
                 onClick={(e) => {
@@ -252,20 +168,9 @@ const ImageUploadArea = ({
                 }}
                 aria-label={`이미지 ${index + 1} 삭제`}
               >
-                <CloseIcon
-                  className={isComposer ? 'size-3 pc:size-3.5' : 'size-2.5 text-white tab:size-3.5'}
-                />
+                <CloseIcon className="size-3 pc:size-3.5" />
               </IconButton>
             </span>
-
-            {/* 순번 — desktop only. post 타일(100·180)에는 45px 배지가 과해 노출하지 않는다 */}
-            {!hasRepresentative && size !== 'post' && !isComposer && (
-              <div className="pointer-events-none absolute top-0 left-0 hidden size-[2.822rem] items-center justify-center tab:flex">
-                <span className="text-[1.562rem] leading-[1.552rem] font-bold text-white">
-                  {index + 1}
-                </span>
-              </div>
-            )}
           </div>
         ))}
       </div>

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { PHOTO_ACCEPT } from '@/shared/lib/preparePhoto'
 import { TEXT } from '@/shared/config'
-import { CloseIcon, PlusIcon } from '@/shared/assets'
-import { InputField, RepresentativePhoto, IconButton } from '@/shared/ui'
+import { CloseIcon } from '@/shared/assets'
+import { InputField, PhotoAddTile, RepresentativePhoto, IconButton } from '@/shared/ui'
 import {
   MAX_REPRESENTATIVE_PHOTOS,
   addRepresentativePhotos,
@@ -81,16 +81,13 @@ export function RepresentativePhotosField({
 
           if (!photo) {
             return (
-              <button
+              <PhotoAddTile
                 key={`empty-${index}`}
-                type="button"
+                size="fill"
                 onClick={() => choosePhotos(index)}
                 disabled={disabled}
                 aria-label="대표사진 추가"
-                className="flex aspect-square items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-white text-neutral-700 focus-ring transition-colors hover:border-primary-500 hover:text-primary-500"
-              >
-                <PlusIcon className="size-6" />
-              </button>
+              />
             )
           }
 
