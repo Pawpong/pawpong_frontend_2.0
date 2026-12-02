@@ -1,2 +1,2 @@
 export * from './api/report.mutations'
-export { ReportBreederAction } from './ui/ReportBreederAction'
+export { ReportBreederAction, useReportBreederFlow } from './ui/ReportBreederAction'

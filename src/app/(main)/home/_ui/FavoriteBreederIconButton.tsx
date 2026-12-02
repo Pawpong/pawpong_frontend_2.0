@@ -19,28 +19,14 @@ const VARIANT = {
   card: { tone: 'favorite', size: 'touch', icon: 'size-7.5' },
 } as const
 
-/** 브리더 즐겨찾기 — 빈 윤곽선 별을 누르면 별 안쪽만 노랗게 채워진다. */
-const FavoriteBreederIconButton = ({
-  breederId,
-  isFavorited,
-  size = 'profile',
-}: FavoriteBreederIconButtonProps) => {
+/** 즐겨찾기 켜고 끄기 — 별 버튼과 브리더 홈 ⋮ 메뉴가 같이 쓴다. 처리 중에는 중복 요청을 막는다. */
+const useFavoriteBreederToggle = (breederId: string, isFavorited: boolean) => {
   const addFavorite = useAddFavorite()
   const removeFavorite = useRemoveFavorite()
   const requestPending = useRef(false)
   const isPending = addFavorite.isPending || removeFavorite.isPending
-  const label = isPending
-    ? isFavorited
-      ? '즐겨찾기 해제 중'
-      : '즐겨찾기 등록 중'
-    : isFavorited
-      ? '즐겨찾기 해제'
-      : '즐겨찾기 등록'
 
-  // 카드의 상세 이동과 분리하고, 처리 중에는 키보드 포커스를 유지하면서 중복 요청을 막는다.
-  const handleClick = (event: MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
+  const toggle = () => {
     if (isPending || requestPending.current) return
     requestPending.current = true
     const mutation = isFavorited ? removeFavorite : addFavorite
@@ -51,6 +37,31 @@ const FavoriteBreederIconButton = ({
       .finally(() => {
         requestPending.current = false
       })
+  }
+
+  return { toggle, isPending }
+}
+
+/** 브리더 즐겨찾기 — 빈 윤곽선 별을 누르면 별 안쪽만 노랗게 채워진다. */
+const FavoriteBreederIconButton = ({
+  breederId,
+  isFavorited,
+  size = 'profile',
+}: FavoriteBreederIconButtonProps) => {
+  const { toggle, isPending } = useFavoriteBreederToggle(breederId, isFavorited)
+  const label = isPending
+    ? isFavorited
+      ? '즐겨찾기 해제 중'
+      : '즐겨찾기 등록 중'
+    : isFavorited
+      ? '즐겨찾기 해제'
+      : '즐겨찾기 등록'
+
+  // 카드의 상세 이동과 분리하고, 처리 중에는 키보드 포커스를 유지한다.
+  const handleClick = (event: MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    toggle()
   }
 
   const variant = VARIANT[size]
@@ -69,4 +80,4 @@ const FavoriteBreederIconButton = ({
   )
 }
 
-export { FavoriteBreederIconButton }
+export { FavoriteBreederIconButton, useFavoriteBreederToggle }
