@@ -7,7 +7,7 @@ import { AsyncState } from '@/shared/ui/AsyncState'
 import { Button, buttonVariants } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { RetryButton } from '@/shared/ui/RetryButton'
-import { ArrowBackIcon, PawPrintIcon, PixelArrowRightIcon } from '@/shared/assets'
+import { PawPrintIcon, PixelArrowRightIcon } from '@/shared/assets'
 import { FeatureIntro } from '@/shared/ui/FeatureIntro'
 import { FeatureShowcase, FeatureShowcaseTiles } from '@/shared/ui/FeatureShowcase'
 import { PET_ROOM_PREVIEWS, PET_STEPS } from '../constants/pet-intro'
@@ -141,13 +141,6 @@ export function PetPage() {
   const navigation = usePetNavigation()
   return (
     <div className="space-y-6">
-      <Link
-        href="/playground"
-        className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary-600 focus-ring"
-      >
-        <ArrowBackIcon aria-hidden className="size-4" />
-        놀이터로
-      </Link>
       {/* 놀이터 도구 화면과 같은 소개 영역을 쓴다. */}
       <FeatureIntro eyebrow="사진에서 시작되는 작은 일상" title="내 반려동물 키우기">
         우리 아이와 함께하는 작은 도트 세상

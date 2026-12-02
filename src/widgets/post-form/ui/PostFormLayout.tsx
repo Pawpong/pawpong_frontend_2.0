@@ -67,7 +67,6 @@ const PostFormLayout = ({
         title={title}
         mobileTitle={mobileTitle}
         icon="close"
-        titleAlign="start"
         gap="tight"
         onBack={onBack ?? (() => router.back())}
         right={

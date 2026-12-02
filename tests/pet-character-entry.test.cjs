@@ -66,12 +66,18 @@ test('공개 잠금과 비로그인 및 검증 대기나 오류 상태에서는 
 })
 
 test('제작 페이지는 캐릭터 모드의 올바른 작업 ID만 사진 선택으로 전달함', async () => {
+  const AiFilterContent = () => null
   const { default: Page } = loadModule('src/app/(main)/(page)/ai-filter/page.tsx', {
     'react/jsx-runtime': jsx,
     '@/shared/lib/metadata': { createPageMetadata: (value) => value },
-    './_ui/AiFilterContent': { AiFilterContent: () => null },
+    '@/shared/ui': { NavigationBar: () => null },
+    './_ui/AiFilterContent': { AiFilterContent },
   })
-  const page = (params) => Page({ searchParams: Promise.resolve(params) })
+  // 페이지는 맨 위 제목 바와 내용을 함께 그린다 — 내용 쪽 props 만 본다
+  const page = async (params) =>
+    [(await Page({ searchParams: Promise.resolve(params) })).props.children]
+      .flat()
+      .find((child) => child.type === AiFilterContent)
   const valid = await page({ purpose: 'pet-sprite-v1', sourceJobId })
   assert.equal(valid.props.gameCharacter, true)
   assert.equal(valid.props.sourceJobId, sourceJobId)

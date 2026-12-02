@@ -1,5 +1,6 @@
 import { createPageMetadata } from '@/shared/lib/metadata'
 
+import { NavigationBar } from '@/shared/ui'
 import { FaqContent } from './_ui/FaqContent'
 
 export const metadata = createPageMetadata({
@@ -8,6 +9,11 @@ export const metadata = createPageMetadata({
   path: '/faq',
 })
 
-const FaqPage = () => <FaqContent />
+const FaqPage = () => (
+  <>
+    <NavigationBar title="자주 묻는 질문" backHref="/" />
+    <FaqContent />
+  </>
+)
 
 export default FaqPage

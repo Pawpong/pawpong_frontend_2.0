@@ -1,5 +1,6 @@
 import { createPageMetadata } from '@/shared/lib/metadata'
 
+import { NavigationBar } from '@/shared/ui'
 import { AiFilterContent } from './_ui/AiFilterContent'
 
 export const metadata = createPageMetadata({
@@ -17,16 +18,19 @@ const AiFilterPage = async ({
   const params = await searchParams
   const gameCharacter = params.purpose === 'pet-sprite-v1'
   return (
-    <AiFilterContent
-      gameCharacter={gameCharacter}
-      sourceJobId={
-        gameCharacter &&
-        typeof params.sourceJobId === 'string' &&
-        /^[a-f\d]{24}$/i.test(params.sourceJobId)
-          ? params.sourceJobId
-          : undefined
-      }
-    />
+    <>
+      <NavigationBar title="AI 사진" backHref="/playground" />
+      <AiFilterContent
+        gameCharacter={gameCharacter}
+        sourceJobId={
+          gameCharacter &&
+          typeof params.sourceJobId === 'string' &&
+          /^[a-f\d]{24}$/i.test(params.sourceJobId)
+            ? params.sourceJobId
+            : undefined
+        }
+      />
+    </>
   )
 }
 

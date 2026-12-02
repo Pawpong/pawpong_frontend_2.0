@@ -2,23 +2,15 @@
 .page {
   color: var(--color-neutral-850, #3e3e3e);
 }
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  color: var(--color-primary-600, #94591f);
-  font-size: 0.875rem;
-}
 /* 공통 focus-ring 유틸리티와 같은 두께·색·간격을 쓴다. */
-.back:focus-visible,
 .textButton:focus-visible,
 .theme:focus-visible {
   outline: 2px solid var(--color-primary-500, #ad651d);
   outline-offset: 2px;
 }
+/* 위 간격은 맨 위 제목 바가 정한다 */
 .header {
-  margin: 0.75rem 0 2rem;
+  margin: 0 0 2rem;
 }
 .eyebrow {
   display: inline-flex;
