@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { TabBar, TabsContent } from '@/shared/ui'
+import { NavigationBar, TabBar, TabsContent } from '@/shared/ui'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
 import { BOOKMARK_TABS } from '../_lib/constants'
 import { FavoritesTab } from './FavoritesTab'
@@ -27,6 +27,7 @@ const BookmarksContent = ({ initialTab }: { initialTab?: string }) => {
 
   return (
     <div>
+      <NavigationBar title="관심 목록" backHref="/home" />
       <TabBar items={tabs} value={currentTab} onValueChange={setActiveTab} ariaLabel="관심 목록">
         <TabsContent value="favorites">
           <FavoritesTab />

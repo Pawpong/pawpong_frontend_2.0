@@ -144,8 +144,6 @@ const CommunityContent = ({
     )
     router.push(`${entry.pathname}${entry.search}`)
   })
-  // 하단 탭으로 오가는 최상위 화면이라 링크로 바로 열면 돌아갈 기록이 없다 — 그때는 홈으로 보낸다
-  const goBack = () => (window.history.length > 1 ? router.back() : router.push('/'))
   const selectedLabel = PET_OPTIONS.find((option) => option.value === petType)?.label
   // 동물 · 카테고리 · 말머리를 목록 제목에 이어 지금 보는 범위를 한 줄로 알려 준다
   const listPath = appliedSearch
@@ -159,7 +157,6 @@ const CommunityContent = ({
       {/* PC 는 사이드바가 화면 이름·글쓰기를 맡아 머리를 두지 않는다 */}
       <RootHeader
         title="커뮤니티"
-        onBack={goBack}
         className="lap:hidden"
         right={
           <IconButton tone="brand" edge="both" aria-label="커뮤니티 글쓰기" onClick={writePost}>

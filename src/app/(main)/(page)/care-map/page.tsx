@@ -2,6 +2,7 @@ import { createPageMetadata } from '@/shared/lib/metadata'
 
 import { isCarePlaceKind } from '@/entities/care-place'
 import { CareMapContent } from '@/features/care-map'
+import { NavigationBar } from '@/shared/ui'
 
 export const metadata = createPageMetadata({
   title: '전국 돌봄 지도',
@@ -17,5 +18,10 @@ export default async function CareMapPage({
 }) {
   const { kind } = await searchParams
   const initialKind = isCarePlaceKind(kind) ? kind : 'hospital'
-  return <CareMapContent key={initialKind} initialKind={initialKind} />
+  return (
+    <>
+      <NavigationBar title="돌봄 지도" backHref="/" />
+      <CareMapContent key={initialKind} initialKind={initialKind} />
+    </>
+  )
 }

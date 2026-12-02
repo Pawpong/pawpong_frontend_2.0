@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { TabBar, TabsContent } from '@/shared/ui'
+import { NavigationBar, TabBar, TabsContent } from '@/shared/ui'
 import { ApplicationList } from './ApplicationList'
 import { ReviewList } from './ReviewList'
 import { ReceivedApplicationList } from './ReceivedApplicationList'
@@ -31,6 +31,7 @@ const ActivityContent = ({
 
   return (
     <div>
+      <NavigationBar title="신청·후기" backHref="/home" />
       <TabBar
         items={TABS_BY_ROLE[userRole]}
         value={initialTab}

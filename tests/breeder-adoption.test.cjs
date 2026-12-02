@@ -18,6 +18,7 @@ const bookmarks = (userRole, initialTab) => {
             children,
           ),
         TabsContent: () => null,
+        NavigationBar: () => null,
       },
       '@/features/auth': { useAuthStatus: () => ({ userRole }) },
       '@/shared/lib/useAuthStatus': { useAuthStatus: () => ({ userRole }) },

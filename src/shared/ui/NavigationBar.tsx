@@ -8,7 +8,7 @@ import { IconButton, iconButtonVariants } from './IconButton'
 
 interface NavigationBarProps {
   title: string
-  /** 하단 탭 루트 화면 (RootHeader 전용): 앱에서만 52px 높이·왼쪽 제목·뒤로가기 숨김, 웹은 가운데 제목 */
+  /** 하단 탭 루트 화면 (RootHeader 전용): 앱에서만 52px 높이·왼쪽 제목, 웹은 가운데 제목 */
   appRoot?: boolean
   /** 지정 시 mo 에서만 이 문구를 쓴다 (tab+ 는 title) */
   mobileTitle?: string
@@ -20,10 +20,8 @@ interface NavigationBarProps {
   icon?: 'arrow' | 'close'
   /** 오른쪽 액션 슬롯 (아이콘 버튼 등) */
   right?: ReactNode
-  /** 타이틀 타이포 — page 는 브랜드 서체(최상위 화면). 미세 조정은 titleClassName 으로 */
+  /** 타이틀 타이포 — page 는 브랜드 서체로 RootHeader 만 쓴다. 미세 조정은 titleClassName 으로 */
   titleVariant?: VariantProps<typeof navigationTitle>['variant']
-  /** 제목 정렬 — start: 닫기 아이콘 바로 옆에 붙인다 (커뮤니티 글쓰기) */
-  titleAlign?: VariantProps<typeof navigationTitle>['align']
   titleClassName?: string
   /**
    * default: 내용 높이 + 위아래 여백 (서브 화면)
@@ -41,20 +39,16 @@ const BAR_HEIGHT = { default: 'py-1 tab:py-2', top: 'h-13' } as const
 // 브랜드 타이틀 클래스가 호출부 네 곳에 복제되며 세 가지 값으로 갈라져 있었다
 // (마이홈은 pc 없음 / 커뮤니티·명예의전당은 pc:text-2xl / 공지사항은 모바일부터 2xl).
 const navigationTitle = tv({
-  base: 'min-w-0 flex-1 truncate',
+  base: 'min-w-0 flex-1 truncate text-center',
   variants: {
-    align: {
-      center: 'text-center',
-      start: 'pl-3 text-left',
-    },
     variant: {
       /** 서브 화면 — Figma: medium(mo) 14 / large(tab+) 16. 라벨 높이가 바 높이(33/44)를 정한다 */
       default: 'text-sm tab:text-base',
-      /** 하단 네비로 오가는 최상위 화면 (마이홈·커뮤니티·명예의 전당·공지사항) */
+      /** 하단 탭 첫 화면 (탐색·채팅·커뮤니티·마이) — RootHeader */
       page: 'font-cafe24 text-lg text-neutral-850 tab:text-xl pc:text-2xl',
     },
   },
-  defaultVariants: { variant: 'default', align: 'center' },
+  defaultVariants: { variant: 'default' },
 })
 
 /** 서브 페이지 상단바 (가운데 정렬 타이틀 + 옵션 뒤로가기/오른쪽 액션) — Figma node 976:25817 · 2046:160967 */
@@ -67,7 +61,6 @@ const NavigationBar = ({
   icon = 'arrow',
   right,
   titleVariant,
-  titleAlign,
   titleClassName,
   height = 'default',
   gap = 'default',
@@ -103,7 +96,7 @@ const NavigationBar = ({
       <div className="flex min-w-0 flex-1 items-center">
         {hasBack && (
           // flex: 버튼(inline-flex)이 글줄 기준선에 얹혀 제목보다 3~4px 위로 뜨지 않게
-          <div className={cn('flex', appRoot && 'in-data-app:hidden')}>
+          <div className="flex">
             {onBack ? (
               <IconButton size="fit" onClick={onBack} aria-label={backLabel}>
                 {backIcon}
@@ -121,11 +114,11 @@ const NavigationBar = ({
             )}
           </div>
         )}
-        {/* 웹 루트 화면에 뒤로가기가 없으면 오른쪽 아이콘(24px) 폭만큼 왼쪽을 채워 제목을 가운데로 */}
-        {appRoot && !hasBack && right && <div className="size-6 in-data-app:hidden" />}
+        {/* 웹 루트 화면은 뒤로가기가 없어 오른쪽 아이콘(24px) 폭만큼 왼쪽을 채워 제목을 가운데로 */}
+        {appRoot && right && <div className="size-6 in-data-app:hidden" />}
         <TextLabel
           className={cn(
-            navigationTitle({ variant: titleVariant, align: titleAlign }),
+            navigationTitle({ variant: titleVariant }),
             appRoot && 'in-data-app:text-left',
             titleClassName,
           )}
