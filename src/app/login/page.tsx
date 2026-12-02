@@ -69,7 +69,8 @@ const LoginPage = async ({
       </div>
       <LoginScene reviewHref={reviewHref} />
 
-      <section aria-label="소셜 로그인" className="flex justify-center px-4 pb-6 tall:pb-8">
+      {/* 남는 세로 공간을 위 그림과 반씩 나눠 가져 내용이 화면 아래에 붙지 않게 한다 */}
+      <section aria-label="소셜 로그인" className="flex flex-1 justify-center px-4 pb-6 tall:pb-8">
         <div className="flex w-full max-w-[31.25rem] flex-col gap-3">
           {signup === 'completed' && (
             <AlertMessage
