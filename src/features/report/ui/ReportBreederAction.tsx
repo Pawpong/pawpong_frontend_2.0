@@ -13,20 +13,12 @@ const BREEDER_REPORT_OPTIONS = [
   { value: 'other', label: '기타' },
 ] satisfies { value: ReportBreederPayload['reason']; label: string }[]
 
-export const ReportBreederAction = ({
-  breederId,
-  triggerVariant = 'flag',
-}: {
-  breederId: string
-  /** flag: 깃발 아이콘, menu: ⋯ 메뉴 안의 '신고' (브리더 홈 상단) */
-  triggerVariant?: 'flag' | 'menu'
-}) => {
+/** 브리더 신고 깃발 버튼 — 분양 상세와 브리더 홈 상단이 같은 모양을 쓴다 */
+export const ReportBreederAction = ({ breederId }: { breederId: string }) => {
   const reportBreeder = useReportBreeder()
   return (
     <ReportAction
-      triggerVariant={triggerVariant}
-      // ⋯ 메뉴는 브리더 홈 상단에서 갈색 공유 아이콘 옆에 붙는다
-      menuTone="brand"
+      triggerVariant="flag"
       targetLabel="브리더"
       options={BREEDER_REPORT_OPTIONS}
       requireOtherDescription
