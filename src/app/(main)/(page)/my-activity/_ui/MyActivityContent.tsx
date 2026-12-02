@@ -12,7 +12,7 @@ const MyActivityContent = () => {
 
   return (
     <div className="flex w-full flex-col">
-      <NavigationBar title="나의 활동" backHref="/home" />
+      <NavigationBar title="나의 활동" backHref="/home?tab=manage" />
       <MyHomeActivity userId={myProfile?.userId} />
     </div>
   )

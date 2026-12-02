@@ -27,7 +27,7 @@ const BookmarksContent = ({ initialTab }: { initialTab?: string }) => {
 
   return (
     <div>
-      <NavigationBar title="관심 목록" backHref="/home" />
+      <NavigationBar title="관심 목록" backHref="/home?tab=manage" />
       <TabBar items={tabs} value={currentTab} onValueChange={setActiveTab} ariaLabel="관심 목록">
         <TabsContent value="favorites">
           <FavoritesTab />

@@ -13,7 +13,7 @@ const VerificationPage = async () => {
   // 바는 불러오는 중·오류 화면에도 같은 자리에 있도록 내용 밖에 둔다
   return (
     <>
-      <NavigationBar title="인증 서류 관리" backHref="/home" />
+      <NavigationBar title="인증 서류 관리" backHref="/home?tab=manage" />
       <VerificationContent />
     </>
   )

@@ -6,12 +6,13 @@ const { loadTypescript } = require('./helpers/load-typescript.cjs')
 // 경로 규칙은 앱(pawpong_rn tests/nativeStack.test.cjs)과 같아야 한다.
 const id = '69b0aab0bb7113dab1531ebb'
 
-const load = ({ stack = true, pathname = '/explore', layer } = {}) => {
+const load = ({ stack = true, pathname = '/explore', layer, historyLength = 2 } = {}) => {
   const posted = []
   const listeners = []
   const win = {
     __PAWPONG_STACK_LAYER__: layer,
     location: { origin: 'https://pawpong.kr', pathname },
+    history: { length: historyLength },
     ReactNativeWebView: { postMessage: (message) => posted.push(JSON.parse(message)) },
     addEventListener: (_type, fn) => listeners.push(fn),
     removeEventListener: () => {},
@@ -33,7 +34,7 @@ const load = ({ stack = true, pathname = '/explore', layer } = {}) => {
   )
   const receive = (data) =>
     listeners.forEach((fn) => fn({ data: JSON.stringify(data), origin: '' }))
-  return { nativeStack, posted, receive }
+  return { nativeStack, posted, receive, win }
 }
 
 test('브리더 홈·분양 상세만, 지금 화면이 아닐 때 새 화면으로 연다', () => {
@@ -65,17 +66,25 @@ test('버튼으로 상세를 열 때도 앱 루트면 새 화면으로, 아니�
   assert.deepEqual(detail.posted, [])
 })
 
-test('쌓는 앱에서만 뒤로 버튼을 앱에 맡기고, 아니면 웹 뒤로', () => {
-  const app = load()
-  let webBack = 0
-  app.nativeStack.goBackFromScreen(() => webBack++)
-  assert.deepEqual(app.posted, [{ type: 'BACK' }])
-  assert.equal(webBack, 0)
+test('쌓는 앱에서만 뒤로 버튼을 앱에 맡기고, 아니면 웹 뒤로 — 사이트 안에서 온 적 없으면 정한 화면으로', () => {
+  const moves = []
+  const router = { back: () => moves.push('back'), push: (href) => moves.push(href) }
 
-  const browser = load({ stack: false })
-  browser.nativeStack.goBackFromScreen(() => webBack++)
+  const app = load()
+  app.nativeStack.goBackFromScreen(router, '/explore')
+  assert.deepEqual(app.posted, [{ type: 'BACK' }])
+  assert.deepEqual(moves, [])
+
+  // 공유 링크를 새 탭으로 열면 빈 페이지 한 칸이 있어 기록이 2 여도 사이트 안에서 온 게 아니다
+  const browser = load({ stack: false, historyLength: 2 })
+  browser.nativeStack.goBackFromScreen(router, '/explore')
   assert.deepEqual(browser.posted, [])
-  assert.equal(webBack, 1)
+  assert.deepEqual(moves, ['/explore'])
+
+  // 이 문서에서 한 번 이동한 뒤(탐색 → 상세)면 웹 뒤로
+  browser.win.history.length = 3
+  browser.nativeStack.goBackFromScreen(router, '/explore')
+  assert.deepEqual(moves, ['/explore', 'back'])
 })
 
 test('변경은 최종 값으로 보내고, 받은 변경은 종류별로만 넘긴다', () => {

@@ -13,7 +13,7 @@ const ApplicationFormPage = async () => {
   // 바는 불러오는 중·오류 화면에도 같은 자리에 있도록 내용 밖에 둔다
   return (
     <>
-      <NavigationBar title="신청서 질문 관리" backHref="/home" />
+      <NavigationBar title="신청서 질문 관리" backHref="/home?tab=manage" />
       <ApplicationFormContent />
     </>
   )

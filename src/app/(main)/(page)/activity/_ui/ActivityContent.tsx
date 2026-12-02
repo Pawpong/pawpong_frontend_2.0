@@ -31,7 +31,7 @@ const ActivityContent = ({
 
   return (
     <div>
-      <NavigationBar title="신청·후기" backHref="/home" />
+      <NavigationBar title="신청·후기" backHref="/home?tab=manage" />
       <TabBar
         items={TABS_BY_ROLE[userRole]}
         value={initialTab}

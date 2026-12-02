@@ -78,10 +78,22 @@ export const openScreen = (href: string, fallback: () => void): void => {
   if (!requestOpenScreen(new URL(href, window.location.origin))) fallback()
 }
 
-/** 뒤로 버튼 — 앱이 상세 WebView 를 쓰면 판단을 앱에 맡기고, 아니면 웹 뒤로 */
-export const goBackFromScreen = (fallback: () => void): void => {
+// 문서가 처음 열릴 때의 기록 수 — 루트 레이아웃(NativeStackSync)이 첫 로드에 이 모듈을 읽는다.
+// 새 탭도 빈 페이지 한 칸이 있어 history.length > 1 만으로는 '사이트 안에서 왔는지' 알 수 없다.
+// 기록 수만 보므로 앞으로 갔다가 브라우저 뒤로로 첫 화면에 돌아온 뒤에는 웹 뒤로를 탄다 — 필요하면 history.state 에 위치를 남긴다
+const LANDING_HISTORY_LENGTH = typeof window === 'undefined' ? 0 : window.history.length
+
+/**
+ * 뒤로 버튼 — 앱이 상세 WebView 를 쓰면 판단을 앱에 맡기고, 아니면 웹 뒤로.
+ * 공유 링크로 바로 열어 이 문서 안에서 이동한 적이 없으면 homeHref 로 보낸다 (웹 뒤로는 사이트 밖으로 나간다).
+ */
+export const goBackFromScreen = (
+  router: { back: () => void; push: (href: string) => void },
+  homeHref: string,
+): void => {
   if (hasNativeStack()) postNativeMessage({ type: STACK_MESSAGE.BACK })
-  else fallback()
+  else if (window.history.length > LANDING_HISTORY_LENGTH) router.back()
+  else router.push(homeHref)
 }
 
 export const postStackChange = (change: StackChange): void => {
