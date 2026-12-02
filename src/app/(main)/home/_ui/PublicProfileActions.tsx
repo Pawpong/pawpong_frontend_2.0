@@ -1,17 +1,28 @@
 'use client'
 
+import { useState } from 'react'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
-import { ReportBreederAction } from '@/features/report'
-import { ShareButton } from '@/shared/ui'
+import { useReportBreederFlow } from '@/features/report'
+import { MoreVertIcon } from '@/shared/assets'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  IconButton,
+  ShareModal,
+} from '@/shared/ui'
 import type { AdopterPublicProfile, BreederPublicProfile } from '@/shared/types'
-import { FavoriteBreederIconButton } from './FavoriteBreederIconButton'
+import { useFavoriteBreederToggle } from './FavoriteBreederIconButton'
 import { homeShareProps } from '../_lib/homeShareProps'
 
+const DANGER_ITEM = 'text-error-500 focus:text-error-600'
+
 /**
- * 남의 홈 즐겨찾기·공유·신고 — 모바일은 상단 바 오른쪽, 2단(tab+)은 프로필 카드 아바타 줄 오른쪽에 둔다.
- * 즐겨찾기는 공유 옆에 모으고 팔로우·메시지는 프로필 아래에 둔다 (즐겨찾기는 브리더 홈에만).
- * 신고는 분양 상세와 같은 깃발 버튼 — ⋯ 메뉴 안에 신고 하나만 있어 한 번 더 눌러야 했다.
- * 브리더 신고 API 가 입양자 전용이라 입양자·비로그인(누르면 로그인 안내)에게만 보인다.
+ * 남의 홈 ⋮ 메뉴 — 즐겨찾기(브리더 홈)·공유·신고를 한곳에 모은다.
+ * 모바일은 상단 바 오른쪽, 2단(tab+)은 프로필 카드 아바타 줄 오른쪽에 둔다.
+ * 아이콘 셋을 나란히 두면 아바타 옆에 떠 보이고 신고 아이콘은 뜻이 잘 읽히지 않아 메뉴로 모았다 (게시글 ⋮ 메뉴와 같은 방식).
+ * 신고는 브리더 신고 API 가 입양자 전용이라 브리더 홈에서 입양자·비로그인(누르면 로그인 안내)에게만 보인다.
  */
 const PublicProfileActions = ({
   profile,
@@ -19,21 +30,38 @@ const PublicProfileActions = ({
   profile: AdopterPublicProfile | BreederPublicProfile
 }) => {
   const { isReady, isLoggedIn, userRole } = useAuthStatus()
-  const breederId = 'businessLocation' in profile ? profile.breederId : null
-  const canReport = breederId !== null && isReady && (!isLoggedIn || userRole === 'adopter')
+  const [shareOpen, setShareOpen] = useState(false)
+  const breeder = 'businessLocation' in profile ? profile : null
+  const breederId = breeder?.breederId ?? ''
+  const canReport = breeder !== null && isReady && (!isLoggedIn || userRole === 'adopter')
+  const favorite = useFavoriteBreederToggle(breederId, breeder?.isFavorited ?? false)
+  const report = useReportBreederFlow(breederId)
 
   return (
-    <div className="flex shrink-0 items-center gap-1">
-      {'businessLocation' in profile && (
-        <FavoriteBreederIconButton
-          breederId={profile.breederId}
-          isFavorited={profile.isFavorited}
-          size="inline"
-        />
-      )}
-      <ShareButton {...homeShareProps(profile)} ariaLabel="프로필 공유하기" />
-      {canReport && <ReportBreederAction breederId={breederId} />}
-    </div>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton size="touch" tone="brand" edge="end" aria-label="더보기">
+            <MoreVertIcon className="size-6" />
+          </IconButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {breeder && (
+            <DropdownMenuItem onSelect={favorite.toggle} disabled={favorite.isPending}>
+              {breeder.isFavorited ? '즐겨찾기 해제' : '즐겨찾기'}
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onSelect={() => setShareOpen(true)}>공유하기</DropdownMenuItem>
+          {canReport && (
+            <DropdownMenuItem onSelect={report.request} className={DANGER_ITEM}>
+              신고하기
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ShareModal open={shareOpen} onOpenChange={setShareOpen} {...homeShareProps(profile)} />
+      {canReport && report.dialogs}
+    </>
   )
 }
 
