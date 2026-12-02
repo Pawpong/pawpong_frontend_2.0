@@ -240,11 +240,12 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
       {/* 아바타 줄(아바타 · 이름/메타) → 소개(풀폭) → 남의 홈 팔로우·메시지 / 내 홈 편집·공유.
           소개를 아바타 옆 좁은 칸에 두면 한 줄로 잘려서, 아바타 줄 아래 전체 폭으로 내렸다.
           즐겨찾기·공유·신고는 모바일 상단 바, 2단(tab+)은 아바타 줄 오른쪽의 PublicProfileActions 가 맡는다.
-          sidebar 레이아웃은 2단(tab+)에서만 세로로 쌓는다. */}
+          sidebar 레이아웃은 2단(tab+)에서만 세로로 쌓는다. 1단(모바일)에서는 폭 제한 없이 페이지 공통 여백을 따른다 —
+          672px 제한이 있으면 704~767px 폭에서 카드만 헤더·탭·목록보다 안쪽으로 들어간다. */}
       <div
         className={cn(
-          'mx-auto flex w-full max-w-168 flex-col gap-3',
-          isSidebar ? 'tab:max-w-none tab:gap-4' : 'pc:max-w-[48.75rem]',
+          'flex w-full flex-col gap-3',
+          isSidebar ? 'tab:gap-4' : 'mx-auto max-w-168 pc:max-w-[48.75rem]',
         )}
       >
         <div
