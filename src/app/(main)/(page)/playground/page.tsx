@@ -1,5 +1,6 @@
 import { createPageMetadata } from '@/shared/lib/metadata'
 
+import { NavigationBar } from '@/shared/ui'
 import { PlaygroundContent } from './_ui/PlaygroundContent'
 import { ManagedFeatureHighlights } from '../_ui/ManagedFeatureHighlights'
 
@@ -12,6 +13,7 @@ export const metadata = createPageMetadata({
 export default function PlaygroundPage() {
   return (
     <>
+      <NavigationBar title="놀이터" backHref="/" />
       <PlaygroundContent />
       <ManagedFeatureHighlights placement="playground" />
     </>

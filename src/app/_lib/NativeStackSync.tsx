@@ -25,11 +25,18 @@ import {
  * - 상세: 대기 화면에서 STACK_NAVIGATE 를 받아 SPA 로 이동하고, 히스토리가 바뀔 때마다(쿼리만 바뀌어도)
  *   처음 연 화면인지 알린다. 기준 위치는 sessionStorage 에 있어 로그인 완료처럼 문서가 바뀌어도 남는다.
  * - 둘 다: 다른 WebView 에서 바뀐 즐겨찾기를 이 화면 캐시에 반영한다.
+ * - 쌓지 않는 곳(브라우저·안드로이드): 상세 뒤로 버튼이 쓸 기록 위치만 센다.
  */
 const NativeStackSync = () => {
   useBreederFavoriteStackSync()
   useAdoptionFavoriteStackSync()
   const router = useRouter()
+
+  // 앱이 쌓지 않는 곳(브라우저·안드로이드)도 기록 위치를 센다 — 상세의 뒤로 버튼이 이 문서의 첫 화면이면
+  // 웹 뒤로 대신 정한 화면으로 보낸다 (goBackFromScreen). 쌓는 앱은 뒤로를 앱이 판단해 세지 않는다
+  useEffect(() => {
+    if (!hasNativeStack()) installHistoryIndex(() => {}, { resume: false })
+  }, [])
 
   useEffect(() => {
     if (!hasNativeStack() || isDetailLayer()) return

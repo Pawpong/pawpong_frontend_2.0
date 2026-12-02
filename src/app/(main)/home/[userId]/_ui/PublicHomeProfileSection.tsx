@@ -21,7 +21,7 @@ const PublicHomeProfileSection = ({ profile }: PublicHomeProfileSectionProps) =>
   return (
     <NavigationBar
       title=""
-      onBack={() => goBackFromScreen(() => router.back())}
+      onBack={() => goBackFromScreen(router, '/')}
       right={<PublicProfileActions profile={profile} />}
       height="top"
       className="sticky top-(--header-h) z-sticky page-shell tab:hidden"

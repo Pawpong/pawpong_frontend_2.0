@@ -13,6 +13,9 @@ const HOME_TAB = {
   manage: { value: 'manage', label: '관리', mobileOnly: true },
 } satisfies Record<string, HomeTabConfig>
 
+// 관리 탭에서 들어가는 화면(관심 목록·설정 등)의 뒤로가기 — 마이홈 기본 탭이 아니라 관리 탭으로 돌아온다
+const MY_HOME_MANAGE_HREF = `/home?tab=${HOME_TAB.manage.value}`
+
 // 배열은 항목 조합만 담당
 // 마이홈 탭은 내가 만든 콘텐츠만 둔다 — 즐겨찾는 브리더는 저장목록, 나의 활동은 /my-activity 로 옮겼다
 const MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.myPosts, HOME_TAB.manage]
@@ -80,6 +83,7 @@ export {
   BREEDER_HOME_TABS,
   BREEDER_MY_HOME_TABS,
   MY_ACTIVITY_HREF,
+  MY_HOME_MANAGE_HREF,
   MY_HOME_SIDE_LINKS,
   BREEDER_MY_HOME_SIDE_LINKS,
   BREEDER_ADMIN_LINKS,
