@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { profileQueries } from '@/entities/profile'
 import { MyHomeActivity } from '@/features/gamification'
 import { NavigationBar } from '@/shared/ui'
+import { MY_HOME_MANAGE_HREF } from '@/app/(main)/home/_lib/constants'
 
 /** 마이홈 탭에서 옮겨 온 나의 활동. 마이홈 이름 앞 레벨 배지와 사이드바 '나의 활동' 링크가 여기로 온다. */
 const MyActivityContent = () => {
@@ -12,7 +13,7 @@ const MyActivityContent = () => {
 
   return (
     <div className="flex w-full flex-col">
-      <NavigationBar title="나의 활동" backHref="/home?tab=manage" />
+      <NavigationBar title="나의 활동" backHref={MY_HOME_MANAGE_HREF} />
       <MyHomeActivity userId={myProfile?.userId} />
     </div>
   )

@@ -7,6 +7,7 @@ import { BOOKMARK_TABS } from '../_lib/constants'
 import { FavoritesTab } from './FavoritesTab'
 import { AdoptionListTab } from './AdoptionListTab'
 import { FavoriteBreedersContent } from './FavoriteBreedersContent'
+import { MY_HOME_MANAGE_HREF } from '@/app/(main)/home/_lib/constants'
 
 // 각 탭이 자기 데이터를 직접 조회한다 — 비활성 탭은 Radix가 언마운트하므로
 // 열린 탭의 API만 호출된다(enabled 분기 불필요).
@@ -27,7 +28,7 @@ const BookmarksContent = ({ initialTab }: { initialTab?: string }) => {
 
   return (
     <div>
-      <NavigationBar title="관심 목록" backHref="/home?tab=manage" />
+      <NavigationBar title="관심 목록" backHref={MY_HOME_MANAGE_HREF} />
       <TabBar items={tabs} value={currentTab} onValueChange={setActiveTab} ariaLabel="관심 목록">
         <TabsContent value="favorites">
           <FavoritesTab />

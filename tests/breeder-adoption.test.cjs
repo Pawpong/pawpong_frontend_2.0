@@ -24,6 +24,7 @@ const bookmarks = (userRole, initialTab) => {
       '@/shared/lib/useAuthStatus': { useAuthStatus: () => ({ userRole }) },
       '@/shared/lib/useLoginGuard': { useAuthStatus: () => ({ userRole }) },
       '../_lib/constants': loadTypescript('src/app/(main)/(page)/bookmarks/_lib/constants.ts'),
+      '@/app/(main)/home/_lib/constants': loadTypescript('src/app/(main)/home/_lib/constants.ts'),
       './FavoritesTab': { FavoritesTab: () => null },
       './FavoriteBreedersContent': { FavoriteBreedersContent: () => null },
       './AdoptionListTab': { AdoptionListTab: () => null },

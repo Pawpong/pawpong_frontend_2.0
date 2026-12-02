@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { NavigationBar, TabBar, TabsContent } from '@/shared/ui'
+import { MY_HOME_MANAGE_HREF } from '@/app/(main)/home/_lib/constants'
 import { ApplicationList } from './ApplicationList'
 import { ReviewList } from './ReviewList'
 import { ReceivedApplicationList } from './ReceivedApplicationList'
@@ -31,7 +32,7 @@ const ActivityContent = ({
 
   return (
     <div>
-      <NavigationBar title="신청·후기" backHref="/home?tab=manage" />
+      <NavigationBar title="신청·후기" backHref={MY_HOME_MANAGE_HREF} />
       <TabBar
         items={TABS_BY_ROLE[userRole]}
         value={initialTab}
