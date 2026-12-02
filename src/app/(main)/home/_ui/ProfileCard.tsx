@@ -19,6 +19,8 @@ import {
   FollowersModal,
   LoginPromptModal,
   CtaModal,
+  type FollowList,
+  type FollowTab,
   type FollowUser,
 } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
@@ -42,24 +44,23 @@ const toFollowUser = (card: FollowUserCard): FollowUser => ({
   id: card.userId,
   nickname: card.nickname,
   profileImageUrl: card.profileImageUrl,
+  bio: card.bio,
   mutual: card.isFollowing && card.isFollowedBy,
 })
 
-// 팔로워/팔로잉 두 쿼리가 쓰던 변환·paging 조립을 헬퍼로 (중복 2회 → 1곳)
+// 팔로워/팔로잉 두 쿼리를 모달 한 탭의 목록·상태로 바꾼다
 type FollowListQuery = UseInfiniteQueryResult<InfiniteData<PaginationResponse<FollowUserCard>>>
 
-const toFollowUsers = (query: FollowListQuery): FollowUser[] =>
-  (query.data?.pages ?? []).flatMap((page) => page.items.map(toFollowUser))
-
-const toMutualFollowers = (query: FollowListQuery): FollowUser[] =>
-  (query.data?.pages ?? []).flatMap((page) =>
-    page.items.filter((card) => card.isFollowing).map(toFollowUser),
-  )
-
-const toPaging = (query: FollowListQuery) => ({
+const toFollowList = (query: FollowListQuery, count: number): FollowList => ({
+  users: (query.data?.pages ?? []).flatMap((page) => page.items.map(toFollowUser)),
+  count,
+  isPending: query.isPending,
+  isError: query.isError,
+  onRetry: () => void query.refetch(),
+  isRetrying: query.isRefetching,
   hasMore: query.hasNextPage,
   isLoadingMore: query.isFetchingNextPage,
-  onLoadMore: query.fetchNextPage,
+  onLoadMore: () => void query.fetchNextPage(),
 })
 
 /**
@@ -82,26 +83,29 @@ interface ProfileCardBreederProps {
 
 type ProfileCardProps = ProfileCardBaseProps | ProfileCardBreederProps
 
-// 아바타 미리보기 + "친구 목록" 라벨 → 실제 팔로워/팔로잉 숫자.
-// 카운트는 profile 에 이미 있는데 모달에만 넘기고 있어서, 카드가 공간만 쓰고 정보는 없었다.
+// 팔로워·팔로잉 숫자 — 누른 쪽 탭으로 목록을 연다
 const FollowCounts = ({
   followerCount,
   followingCount,
-  onClick,
+  onOpen,
 }: {
   followerCount: number
   followingCount: number
-  onClick: () => void
+  onOpen: (tab: FollowTab) => void
 }) => (
-  <Button intent="ghost" size="inline" onClick={onClick}>
-    <span className="font-medium text-neutral-700">팔로워</span>
-    <span className="font-semibold text-neutral-850">{followerCount}</span>
-    <span aria-hidden className="px-0.5 text-neutral-300">
+  <span className="flex items-center gap-1">
+    <Button intent="ghost" size="inline" onClick={() => onOpen('followers')}>
+      <span className="font-medium text-neutral-700">팔로워</span>
+      <span className="font-semibold text-neutral-850">{followerCount}</span>
+    </Button>
+    <span aria-hidden className="text-neutral-300">
       ·
     </span>
-    <span className="font-medium text-neutral-700">팔로잉</span>
-    <span className="font-semibold text-neutral-850">{followingCount}</span>
-  </Button>
+    <Button intent="ghost" size="inline" onClick={() => onOpen('following')}>
+      <span className="font-medium text-neutral-700">팔로잉</span>
+      <span className="font-semibold text-neutral-850">{followingCount}</span>
+    </Button>
+  </span>
 )
 
 /* ── mode별 하단 액션 (디자인: pill border 버튼) ── */
@@ -112,7 +116,7 @@ const ACTION_LAYOUT = 'flex min-w-0 flex-1'
 
 /* ── 남의 홈에서 보이는 액션 (Figma 3349-2026986) ── */
 
-// 흰 배경 + 테두리(secondary). 팔로우와 나란히 낮은 높이(sm)로 둔다.
+// 흰 배경 + 테두리(secondary). 팔로우와 나란히, 내 홈 프로필 편집·공유와 같은 높이(md)로 둔다.
 // 누르면 채팅방 생성(또는 기존 방 조회) 후 /chat 으로 이동
 const MessageButton = ({ targetId }: { targetId: string }) => {
   const router = useRouter()
@@ -125,7 +129,7 @@ const MessageButton = ({ targetId }: { targetId: string }) => {
       <div className={ACTION_LAYOUT}>
         <Button
           intent="secondary"
-          size="sm"
+          size="md"
           disabled={isPending}
           onClick={guard(() =>
             startChat(
@@ -163,7 +167,7 @@ interface VisitorActionsProps {
   isFollowing: boolean
 }
 
-// 팔로우는 메시지와 아래 줄의 폭을 반씩 나누고 낮은 높이(sm)를 유지한다.
+// 팔로우는 메시지와 아래 줄의 폭을 반씩 나누고 같은 높이(md)로 둔다.
 // 처리 중 문구·에러 안내가 있어 공통 FollowButton 대신 직접 쓴다
 const FollowActionButton = ({ targetId, isFollowing }: VisitorActionsProps) => {
   const follow = useFollowUser()
@@ -176,7 +180,7 @@ const FollowActionButton = ({ targetId, isFollowing }: VisitorActionsProps) => {
     <div className={cn(ACTION_LAYOUT, 'flex-col gap-1')}>
       <Button
         intent={isFollowing ? 'secondary' : 'primary'}
-        size="sm"
+        size="md"
         disabled={isPending}
         onClick={guard(() => (isFollowing ? unfollow : follow).mutate(targetId))}
         width="full"
@@ -203,6 +207,11 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
   // 세로 배치는 2단(tab+)에서만 — 모바일은 두 레이아웃 모두 같은 가로 스트립이다
   const isSidebar = layout === 'sidebar'
   const [followOpen, setFollowOpen] = useState(false)
+  const [followTab, setFollowTab] = useState<FollowTab>('followers')
+  const openFollowList = (tab: FollowTab) => {
+    setFollowTab(tab)
+    setFollowOpen(true)
+  }
 
   // 브리더 판별을 한 곳에서 — 이전엔 'isFavorited' in / 'breederId' in /
   // 'businessLocation' in 으로 같은 판정을 네 번 했다 (타입 단언 없이 in-내로잉)
@@ -211,11 +220,9 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
   const isFollowing = breederProfile?.isFollowing ?? (profile as AdopterPublicProfile).isFollowing
   const isVisitor = mode === 'other' || mode === 'breeder'
 
-  // 카드에서 미리보기가 사라져 모달을 열 때만 받는다 (공개 홈 진입 시 선요청 제거)
+  // 목록은 모달을 열 때만 받는다 (홈 진입 시 선요청 없음). 남의 홈도 그 사람의 목록을 그대로 보여준다
   const followersQuery = useInfiniteQuery(profileQueries.followers(profileUserId, followOpen))
-  const followingsQuery = useInfiniteQuery(
-    profileQueries.followings(profileUserId, followOpen && !isVisitor),
-  )
+  const followingsQuery = useInfiniteQuery(profileQueries.followings(profileUserId, followOpen))
   const { mutate: unfollow } = useUnfollowUser()
   const { mutate: removeFollower } = useRemoveFollower()
   // 특별시·광역시는 city/district 가 사실상 같은 지역이라(서울특별시/서울시) 그대로
@@ -227,10 +234,6 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
       )
     : null
 
-  const followers = toFollowUsers(followersQuery)
-  const following = toFollowUsers(followingsQuery)
-  const mutualFollowers = isVisitor ? toMutualFollowers(followersQuery) : []
-
   // 남의 홈 즐겨찾기·공유(+브리더 홈은 ⋯ 신고) — 2단(tab+)은 아바타 줄 오른쪽, 모바일은 상단 바가 같은 묶음을 갖는다.
   // 내 홈 공유는 아이콘 대신 프로필 편집 옆 '내 홈 공유' 버튼이 맡는다
   const profileActions = isVisitor && <PublicProfileActions profile={profile} />
@@ -240,11 +243,12 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
       {/* 아바타 줄(아바타 · 이름/메타) → 소개(풀폭) → 남의 홈 팔로우·메시지 / 내 홈 편집·공유.
           소개를 아바타 옆 좁은 칸에 두면 한 줄로 잘려서, 아바타 줄 아래 전체 폭으로 내렸다.
           즐겨찾기·공유·신고는 모바일 상단 바, 2단(tab+)은 아바타 줄 오른쪽의 PublicProfileActions 가 맡는다.
-          sidebar 레이아웃은 2단(tab+)에서만 세로로 쌓는다. */}
+          sidebar 레이아웃은 2단(tab+)에서만 세로로 쌓는다. 1단(모바일)에서는 폭 제한 없이 페이지 공통 여백을 따른다 —
+          672px 제한이 있으면 704~767px 폭에서 카드만 헤더·탭·목록보다 안쪽으로 들어간다. */}
       <div
         className={cn(
-          'mx-auto flex w-full max-w-168 flex-col gap-3',
-          isSidebar ? 'tab:max-w-none tab:gap-4' : 'pc:max-w-[48.75rem]',
+          'flex w-full flex-col gap-3',
+          isSidebar ? 'tab:gap-4' : 'mx-auto max-w-168 pc:max-w-[48.75rem]',
         )}
       >
         <div
@@ -298,7 +302,7 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
               <FollowCounts
                 followerCount={profile.followerCount}
                 followingCount={profile.followingCount}
-                onClick={() => setFollowOpen(true)}
+                onOpen={openFollowList}
               />
             </div>
           </div>
@@ -346,15 +350,17 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
       <FollowersModal
         open={followOpen}
         onOpenChange={setFollowOpen}
-        variant={isVisitor ? 'mutual' : 'manage'}
-        followerCount={isVisitor ? mutualFollowers.length : profile.followerCount}
-        followingCount={profile.followingCount}
-        followers={isVisitor ? mutualFollowers : followers}
-        following={following}
-        onRemoveFollower={removeFollower}
-        onUnfollow={unfollow}
+        title={profile.nickname}
+        tab={followTab}
+        onTabChange={setFollowTab}
+        lists={{
+          followers: toFollowList(followersQuery, profile.followerCount),
+          following: toFollowList(followingsQuery, profile.followingCount),
+        }}
+        // 남의 홈은 보기만 한다 — 삭제·팔로우 취소는 내 목록에서만
+        onRemoveFollower={isVisitor ? undefined : removeFollower}
+        onUnfollow={isVisitor ? undefined : unfollow}
         getProfileHref={(id) => `/home/${id}`}
-        paging={{ followers: toPaging(followersQuery), following: toPaging(followingsQuery) }}
       />
     </>
   )
