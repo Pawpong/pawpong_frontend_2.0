@@ -112,7 +112,7 @@ const ACTION_LAYOUT = 'flex min-w-0 flex-1'
 
 /* ── 남의 홈에서 보이는 액션 (Figma 3349-2026986) ── */
 
-// 흰 배경 + 테두리(secondary). 팔로우와 나란히 낮은 높이(sm)로 둔다.
+// 흰 배경 + 테두리(secondary). 팔로우와 나란히, 내 홈 프로필 편집·공유와 같은 높이(md)로 둔다.
 // 누르면 채팅방 생성(또는 기존 방 조회) 후 /chat 으로 이동
 const MessageButton = ({ targetId }: { targetId: string }) => {
   const router = useRouter()
@@ -125,7 +125,7 @@ const MessageButton = ({ targetId }: { targetId: string }) => {
       <div className={ACTION_LAYOUT}>
         <Button
           intent="secondary"
-          size="sm"
+          size="md"
           disabled={isPending}
           onClick={guard(() =>
             startChat(
@@ -163,7 +163,7 @@ interface VisitorActionsProps {
   isFollowing: boolean
 }
 
-// 팔로우는 메시지와 아래 줄의 폭을 반씩 나누고 낮은 높이(sm)를 유지한다.
+// 팔로우는 메시지와 아래 줄의 폭을 반씩 나누고 같은 높이(md)로 둔다.
 // 처리 중 문구·에러 안내가 있어 공통 FollowButton 대신 직접 쓴다
 const FollowActionButton = ({ targetId, isFollowing }: VisitorActionsProps) => {
   const follow = useFollowUser()
@@ -176,7 +176,7 @@ const FollowActionButton = ({ targetId, isFollowing }: VisitorActionsProps) => {
     <div className={cn(ACTION_LAYOUT, 'flex-col gap-1')}>
       <Button
         intent={isFollowing ? 'secondary' : 'primary'}
-        size="sm"
+        size="md"
         disabled={isPending}
         onClick={guard(() => (isFollowing ? unfollow : follow).mutate(targetId))}
         width="full"
