@@ -2,62 +2,73 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Dialog, DialogPortal, DialogOverlay, DialogClose } from '@/shared/ui'
+import { CloseIcon } from '@/shared/assets'
+import {
+  Dialog,
+  DialogBareContent,
+  DialogBareTitle,
+  DialogClose,
+  DialogOverlay,
+  DialogPortal,
+} from './Dialog'
 import { ProfileAvatar } from './ProfileAvatar'
 import { Button } from './Button'
 import { FollowButton } from './FollowButton'
-import { TextLabel } from './TextLabel'
+import { IconButton } from './IconButton'
 import { NavigationBar } from './NavigationBar'
 import { InfiniteScrollTrigger } from './InfiniteScrollTrigger'
+import { ListState } from './ListState'
+import { SkeletonBlock } from './Skeleton'
+import { Tabs, TabsList, TabsTrigger } from './Tabs'
 import { CtaModal } from './CtaModal'
-import { CloseIcon } from '@/shared/assets'
-import { cn } from '@/shared/lib/cn'
 
 interface FollowUser {
   id: string
   nickname: string
   profileImageUrl?: string
+  /** 한 줄 소개 (없으면 빈 문자열) */
+  bio?: string
   /** 팔로잉 탭에서 맞팔 여부 — true면 "맞팔로잉"(다크), false면 "팔로잉"(아웃라인) */
   mutual?: boolean
 }
 
 type FollowTab = 'followers' | 'following'
 
-interface FollowersModalProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  /** 내 목록 관리 또는 공개 홈의 공통 팔로우 목록 */
-  variant?: 'manage' | 'mutual'
-  /** 탭에 표시할 총 개수 (로드된 목록 길이와 다를 수 있음) */
-  followerCount: number
-  followingCount: number
-  followers: FollowUser[]
-  following: FollowUser[]
-  /** 처음 열 때 활성 탭 */
-  defaultTab?: FollowTab
-  /** 팔로워 삭제 */
-  onRemoveFollower?: (userId: string) => void
-  /** 팔로잉 해제(언팔로우) */
-  onUnfollow?: (userId: string) => void
-  /** 프로필 이동 링크 */
-  getProfileHref?: (userId: string) => string
-  /** 탭별 무한스크롤 (없으면 첫 페이지만 표시) */
-  paging?: Record<FollowTab, FollowListPaging>
-}
-
-interface FollowListPaging {
+/** 탭 하나의 목록과 불러오기 상태 */
+interface FollowList {
+  users: FollowUser[]
+  /** 탭에 표시할 총 개수 (불러온 목록 길이와 다를 수 있음) */
+  count: number
+  isPending: boolean
+  isError: boolean
+  onRetry: () => void
+  isRetrying: boolean
   hasMore: boolean
   isLoadingMore: boolean
   onLoadMore: () => void
 }
 
-const TABS: { value: FollowTab; label: string }[] = [
-  { value: 'followers', label: '팔로워' },
-  { value: 'following', label: '팔로잉' },
-]
+interface FollowersModalProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** 누구의 목록인지 — 창 제목 */
+  title: string
+  tab: FollowTab
+  onTabChange: (tab: FollowTab) => void
+  lists: Record<FollowTab, FollowList>
+  /** 내 목록에서만 넘긴다 — 없으면 보기 전용(남의 홈) */
+  onRemoveFollower?: (userId: string) => void
+  onUnfollow?: (userId: string) => void
+  getProfileHref: (userId: string) => string
+}
 
-// 확인 모달 문구/액션 라벨을 mode 룩업으로 통합 (삼항 3곳 제거)
+const TAB_LABEL: Record<FollowTab, string> = { followers: '팔로워', following: '팔로잉' }
+
+const EMPTY_TEXT: Record<FollowTab, string> = {
+  followers: '아직 팔로워가 없어요',
+  following: '아직 팔로우하는 사람이 없어요',
+}
+
 type ConfirmMode = 'remove' | 'unfollow'
 
 const CONFIRM: Record<ConfirmMode, { question: string; actionLabel: string }> = {
@@ -65,43 +76,59 @@ const CONFIRM: Record<ConfirmMode, { question: string; actionLabel: string }> = 
   unfollow: { question: '의 팔로우를 취소하시겠어요?', actionLabel: '팔로우 취소' },
 }
 
+// 목록 한 줄과 같은 틀의 빈 칸 — 불러오는 동안 화면이 출렁이지 않게
+const RowsSkeleton = () => (
+  <div role="status" className="flex flex-col gap-1">
+    <span className="sr-only">목록을 불러오고 있어요</span>
+    {Array.from({ length: 6 }, (_, index) => (
+      <div key={index} className="flex items-center gap-3 py-2">
+        <SkeletonBlock className="size-10 shrink-0 rounded-full" />
+        <div className="flex flex-1 flex-col gap-1.5">
+          <SkeletonBlock className="h-4 w-24 rounded" />
+          <SkeletonBlock className="h-3 w-40 rounded" />
+        </div>
+      </div>
+    ))}
+  </div>
+)
+
+/**
+ * 팔로워·팔로잉 목록 — 모바일·태블릿은 전체 화면, PC 는 가운데 카드.
+ * 내 홈은 팔로워 삭제·팔로우 취소를 하고, 남의 홈은 보기만 한다.
+ */
 const FollowersModal = ({
   open,
   onOpenChange,
-  variant = 'manage',
-  followerCount,
-  followingCount,
-  followers,
-  following,
-  defaultTab = 'followers',
+  title,
+  tab,
+  onTabChange,
+  lists,
   onRemoveFollower,
   onUnfollow,
   getProfileHref,
-  paging,
 }: FollowersModalProps) => {
-  const [tab, setTab] = useState<FollowTab>(defaultTab)
   // 확인 모달 대상 — remove(팔로워 삭제) / unfollow(팔로우 취소)
   const [pending, setPending] = useState<{ user: FollowUser; mode: ConfirmMode } | null>(null)
-  const isMutual = variant === 'mutual'
+  const list = lists[tab]
 
-  // 탭별 목록/개수를 한 곳에서 조회 (counts 객체 + users 삼항 통합)
-  const LISTS: Record<FollowTab, { users: FollowUser[]; count: number }> = {
-    followers: { users: followers, count: followerCount },
-    following: { users: following, count: followingCount },
-  }
-  const activeTab: FollowTab = isMutual ? 'followers' : tab
-  const { users } = LISTS[activeTab]
-
-  const renderName = (user: FollowUser) => {
-    const name = <TextLabel size="14">{user.nickname}</TextLabel>
-    const href = getProfileHref?.(user.id)
-    return href ? (
-      <Link href={href} className="min-w-0">
-        {name}
-      </Link>
-    ) : (
-      name
-    )
+  const renderAction = (user: FollowUser) => {
+    if (tab === 'followers' && onRemoveFollower)
+      return (
+        <Button intent="secondary" size="sm" onClick={() => setPending({ user, mode: 'remove' })}>
+          삭제
+        </Button>
+      )
+    if (tab === 'following' && onUnfollow)
+      return (
+        <div className="flex w-[4.5625rem] shrink-0">
+          <FollowButton
+            status={user.mutual ? 'mutual' : 'following'}
+            onClick={() => setPending({ user, mode: 'unfollow' })}
+            width="full"
+          />
+        </div>
+      )
+    return null
   }
 
   return (
@@ -109,106 +136,96 @@ const FollowersModal = ({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogPortal>
           <DialogOverlay className="bg-black/60" />
-          {/* 모바일·탭은 전체화면 시트, pc는 가운데 카드 */}
-          <DialogPrimitive.Content
+          <DialogBareContent
             // 설명 텍스트가 없는 모달 — Radix의 aria-describedby 누락 경고를 명시적으로 끔
             aria-describedby={undefined}
-            onOpenAutoFocus={(e) => e.preventDefault()}
-            className="fixed inset-0 z-modal flex h-full w-full flex-col overflow-hidden bg-white lap:inset-auto lap:top-1/2 lap:left-1/2 lap:h-[min(40.875rem,90vh)] lap:w-[min(46.0625rem,calc(100vw-2rem))] lap:-translate-x-1/2 lap:-translate-y-1/2 lap:rounded-[1.25rem] lap:shadow-[0_7px_7px_0_rgba(55,55,55,0.1)]"
+            onOpenAutoFocus={(event) => event.preventDefault()}
+            className="fixed inset-0 z-modal flex flex-col overflow-hidden bg-white pt-[env(safe-area-inset-top)] lap:inset-auto lap:top-1/2 lap:left-1/2 lap:h-[min(40rem,85vh)] lap:w-[min(30rem,calc(100vw-2rem))] lap:-translate-x-1/2 lap:-translate-y-1/2 lap:rounded-[1.25rem] lap:pt-0 lap:shadow-[0_7px_7px_0_rgba(55,55,55,0.1)]"
           >
-            <DialogPrimitive.Title className="sr-only">
-              {isMutual ? '함께 팔로우하는 사람' : '팔로워·팔로잉 목록'}
-            </DialogPrimitive.Title>
+            <DialogBareTitle className="sr-only">{`${title} 팔로워·팔로잉`}</DialogBareTitle>
 
-            {/* 모바일·탭: 뒤로가기 + 타이틀 */}
+            {/* 모바일·태블릿: 뒤로가기 + 이름 */}
+            {/* 전체 화면이라 페이지 상단 바와 같은 높이를 준다 — 기본 높이는 화면 맨 위에 붙어 보인다 */}
             <NavigationBar
-              title={isMutual ? '함께 팔로우하는 사람' : '친구 목록'}
+              title={title}
               onBack={() => onOpenChange(false)}
-              // 상단 여백 — Figma header 영역 (모바일 48px / 탭 64px). 좌우는 아래 목록과 같은 모달 안쪽 여백
-              className="mt-12 shrink-0 px-4 tab:mt-16 tab:px-12 lap:hidden"
+              height="top"
+              className="shrink-0 px-4 tab:px-6 lap:hidden"
             />
-
-            {/* pc: 닫기 */}
-            <div className="hidden h-12 shrink-0 items-center justify-end px-6 py-3 lap:flex">
-              <DialogClose aria-label="닫기">
-                <CloseIcon className="size-6 text-neutral-850" />
+            {/* pc: 이름 + 닫기 */}
+            <div className="hidden shrink-0 items-center justify-between px-6 pt-5 pb-2 lap:flex">
+              <p className="truncate text-base leading-[1.5] font-bold text-neutral-850">{title}</p>
+              <DialogClose asChild>
+                <IconButton size="sm" edge="end" aria-label="닫기">
+                  <CloseIcon className="size-5" />
+                </IconButton>
               </DialogClose>
             </div>
 
-            {/* 탭 */}
-            <div className="flex shrink-0 border-b border-neutral-150 px-4 tab:px-12">
-              {(isMutual
-                ? [{ value: 'followers' as const, label: '함께 팔로우하는 사람' }]
-                : TABS
-              ).map(({ value, label }) => {
-                const active = activeTab === value
-                // 라벨·개수가 공유하는 active 스타일을 한 번만 계산
-                const textClass = cn(
-                  'text-sm leading-[1.5]',
-                  active ? 'font-semibold text-neutral-850' : 'font-medium text-neutral-700',
-                )
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setTab(value)}
-                    className={cn(
-                      // 모바일·탭: 한 줄(라벨 개수) / pc: 라벨 위, 개수 아래
-                      'flex flex-1 items-center justify-center gap-1 p-3 focus-ring-inset lap:flex-col lap:gap-0 lap:py-2',
-                      active && 'border-b border-neutral-850',
-                    )}
-                  >
-                    <span className={cn(textClass, 'lap:text-base')}>{label}</span>
-                    {!isMutual && <span className={textClass}>{LISTS[value].count}</span>}
-                  </button>
-                )
-              })}
-            </div>
+            {/* 탭 위 여백은 공통 탭 바(TabBar)와 같다 */}
+            <Tabs
+              value={tab}
+              onValueChange={(value) => onTabChange(value as FollowTab)}
+              className="shrink-0 border-b border-neutral-150 px-4 pt-3 tab:px-6 tab:pt-4 lap:pt-2"
+            >
+              <TabsList variant="underline" aria-label="팔로워·팔로잉">
+                {(Object.keys(TAB_LABEL) as FollowTab[]).map((value) => (
+                  <TabsTrigger key={value} value={value} variant="underline" size="compact">
+                    {TAB_LABEL[value]} {lists[value].count}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
 
-            {/* 목록 */}
-            <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-5 tab:px-12 lap:py-8">
-              {users.map((user) => (
-                <div key={user.id} className="flex w-full items-center gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <ProfileAvatar
-                      size="small"
-                      src={user.profileImageUrl}
-                      alt={user.nickname}
-                      className="shrink-0"
-                    />
-                    {renderName(user)}
-                  </div>
-
-                  {!isMutual &&
-                    (activeTab === 'followers' ? (
-                      <Button
-                        intent="ghost"
-                        onClick={() => setPending({ user, mode: 'remove' })}
-                        size="inline"
+            {/* 앱 탭 바는 WebView 위에 앱이 그려 덮을 수 없다 — 탭 바 높이만큼 아래를 비워 마지막 줄이 가려지지 않게 한다 */}
+            <div className="flex-1 overflow-y-auto px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] in-data-native-tabs:pb-[calc(4.75rem+env(safe-area-inset-bottom))] tab:px-6 lap:pb-4">
+              <ListState
+                isPending={list.isPending}
+                isError={list.isError}
+                isEmpty={list.users.length === 0}
+                loadingText="목록을 불러오고 있어요"
+                loadingFallback={<RowsSkeleton />}
+                errorText="목록을 불러오지 못했어요"
+                emptyText={EMPTY_TEXT[tab]}
+                onRetry={list.onRetry}
+                isRetrying={list.isRetrying}
+              >
+                <ul className="flex flex-col gap-1">
+                  {list.users.map((user) => (
+                    <li key={user.id} className="flex items-center gap-3">
+                      <Link
+                        href={getProfileHref(user.id)}
+                        className="-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 focus-ring transition-colors hover:bg-neutral-50"
                       >
-                        삭제
-                      </Button>
-                    ) : (
-                      <div className="flex w-[4.5625rem] shrink-0">
-                        <FollowButton
-                          status={user.mutual ? 'mutual' : 'following'}
-                          onClick={() => setPending({ user, mode: 'unfollow' })}
-                          width="full"
+                        <ProfileAvatar
+                          size="medium"
+                          src={user.profileImageUrl}
+                          alt=""
+                          className="shrink-0"
                         />
-                      </div>
-                    ))}
-                </div>
-              ))}
-
-              {paging && (
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate text-sm leading-[1.5] font-semibold text-neutral-850">
+                            {user.nickname}
+                          </span>
+                          {user.bio && (
+                            <span className="truncate text-xs leading-[1.5] text-neutral-700">
+                              {user.bio}
+                            </span>
+                          )}
+                        </span>
+                      </Link>
+                      {renderAction(user)}
+                    </li>
+                  ))}
+                </ul>
                 <InfiniteScrollTrigger
-                  onIntersect={paging[activeTab].onLoadMore}
-                  hasNextPage={paging[activeTab].hasMore}
-                  isFetchingNextPage={paging[activeTab].isLoadingMore}
+                  onIntersect={list.onLoadMore}
+                  hasNextPage={list.hasMore}
+                  isFetchingNextPage={list.isLoadingMore}
                 />
-              )}
+              </ListState>
             </div>
-          </DialogPrimitive.Content>
+          </DialogBareContent>
         </DialogPortal>
       </Dialog>
 
@@ -257,4 +274,10 @@ const FollowersModal = ({
   )
 }
 
-export { FollowersModal, type FollowersModalProps, type FollowUser, type FollowTab }
+export {
+  FollowersModal,
+  type FollowersModalProps,
+  type FollowUser,
+  type FollowTab,
+  type FollowList,
+}
