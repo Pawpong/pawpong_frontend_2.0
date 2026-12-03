@@ -43,12 +43,6 @@ interface HomeTabsProps {
   sideLinks?: HomeSideLink[]
 }
 
-const toBarItems = (tabs: HomeTabConfig[]) =>
-  tabs.map((tab) => ({
-    value: tab.value,
-    label: <span className="flex items-center justify-center gap-2.5">{tab.label}</span>,
-  }))
-
 const SIDE_ITEM =
   'flex h-11 items-center rounded-lg px-3 text-sm leading-[1.5] font-medium transition-colors'
 
@@ -108,7 +102,7 @@ const HomeTabs = ({
   const stickyOffset = stickyTop ?? gnbH
   // 두 분기가 같은 값을 두 벌 쓰던 것을 하나로
   const barProps = {
-    items: toBarItems(tabs),
+    items: tabs,
     size: 'compact' as const,
     barStyle: { top: Math.max(stickyOffset - 1, 0) },
     ariaLabel: '홈 콘텐츠',

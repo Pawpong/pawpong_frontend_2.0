@@ -52,6 +52,9 @@ import {
 } from './CommunityDiscovery'
 import { CommunityFeedItem } from './CommunityFeedItem'
 
+// 화면 대표 제목 — 모바일 머리 제목과 PC 의 보이지 않는 h1 이 같은 글자를 쓴다
+const PAGE_TITLE = '커뮤니티'
+
 // '전체'는 카테고리의 '전체'와 같은 격자 아이콘을 써서 뜻을 맞춘다
 const PET_OPTIONS = [
   { value: '', label: '전체 이야기', shortLabel: '전체', icon: 'all' },
@@ -157,9 +160,9 @@ const CommunityContent = ({
     <>
       {/* PC 는 사이드바가 화면 이름·글쓰기를 맡아 머리를 두지 않는다 */}
       {/* 화면 대표 제목(h1) — 모바일·태블릿은 머리의 제목, PC 는 머리가 없어 보이지 않는 제목으로 둔다 */}
-      <h1 className="sr-only hidden lap:block">커뮤니티</h1>
+      <h1 className="sr-only hidden lap:block">{PAGE_TITLE}</h1>
       <RootHeader
-        title="커뮤니티"
+        title={PAGE_TITLE}
         titleAs="h1"
         className="lap:hidden"
         right={
