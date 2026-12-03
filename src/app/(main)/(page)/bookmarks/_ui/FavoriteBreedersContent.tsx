@@ -33,6 +33,7 @@ const FavoriteBreedersContent = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isPending,
     isError,
     refetch,
@@ -74,6 +75,7 @@ const FavoriteBreedersContent = () => {
         onIntersect={fetchNextPage}
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
+        isError={isFetchNextPageError}
       />
     </div>
   )

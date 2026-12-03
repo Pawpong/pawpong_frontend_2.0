@@ -60,6 +60,7 @@ const toFollowList = (query: FollowListQuery, count: number): FollowList => ({
   isRetrying: query.isRefetching,
   hasMore: query.hasNextPage,
   isLoadingMore: query.isFetchingNextPage,
+  isLoadMoreError: query.isFetchNextPageError,
   onLoadMore: () => void query.fetchNextPage(),
 })
 

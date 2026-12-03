@@ -2,14 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
-import {
-  RetryButton,
-  Button,
-  SortOptions,
-  InfiniteScrollTrigger,
-  ListHeader,
-  ListState,
-} from '@/shared/ui'
+import { Button, SortOptions, InfiniteScrollTrigger, ListHeader, ListState } from '@/shared/ui'
 import { TEXT } from '@/shared/config'
 import { flattenPages, getTotalItems } from '@/shared/lib/infiniteList'
 import { dedupeBy } from '@/shared/lib/dedupeBy'
@@ -112,19 +105,12 @@ const MyPetPostingList = ({
         </div>
       </ListState>
 
-      {isFetchNextPageError && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-center gap-3 text-body-md text-neutral-700"
-        >
-          다음 분양글을 불러오지 못했어요.
-          <RetryButton onRetry={() => void fetchNextPage()} isRetrying={isFetchingNextPage} />
-        </div>
-      )}
+      {/* 다음 페이지 실패 안내·다시 시도는 공통 트리거가 맡는다 */}
       <InfiniteScrollTrigger
         onIntersect={() => void fetchNextPage()}
-        hasNextPage={Boolean(hasNextPage) && !isFetchNextPageError}
+        hasNextPage={Boolean(hasNextPage)}
         isFetchingNextPage={isFetchingNextPage}
+        isError={isFetchNextPageError}
       />
     </section>
   )

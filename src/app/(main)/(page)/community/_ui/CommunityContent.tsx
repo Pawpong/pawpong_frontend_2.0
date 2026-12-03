@@ -116,6 +116,7 @@ const CommunityContent = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isPending,
     isError,
     refetch,
@@ -377,6 +378,7 @@ const CommunityContent = ({
               onIntersect={fetchNextPage}
               hasNextPage={hasNextPage ?? false}
               isFetchingNextPage={isFetchingNextPage}
+              isError={isFetchNextPageError}
             />
           </section>
         </div>

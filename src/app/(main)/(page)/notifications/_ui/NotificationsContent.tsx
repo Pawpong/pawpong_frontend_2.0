@@ -80,6 +80,7 @@ const NotificationsContent = () => {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     refetch,
     isFetching: isRetrying,
   } = useInfiniteQuery({
@@ -287,6 +288,7 @@ const NotificationsContent = () => {
               <InfiniteScrollTrigger
                 hasNextPage={hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
+                isError={isFetchNextPageError}
                 onIntersect={() => void fetchNextPage()}
               />
               {hasNextPage && (

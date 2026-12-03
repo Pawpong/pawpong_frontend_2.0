@@ -102,6 +102,7 @@ const PublicBreederListings = ({ breederId, gridClassName }: PublicBreederListin
           onIntersect={() => void next?.fetchNextPage()}
           hasNextPage={next?.hasNextPage ?? false}
           isFetchingNextPage={query.isFetchingNextPage || adoptedQuery.isFetchingNextPage}
+          isError={next?.isFetchNextPageError ?? false}
         />
       </div>
     </PageShell>

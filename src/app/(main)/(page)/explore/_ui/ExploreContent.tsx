@@ -60,8 +60,11 @@ const ExploreContent = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isPending,
     isError,
+    refetch,
+    isFetching: isRetrying,
   } = useInfiniteQuery({
     ...adoptionExploreQuery(query),
     enabled: query.type === 'adoption',
@@ -197,6 +200,8 @@ const ExploreContent = () => {
                       narrowed ? '조건에 맞는 분양글이 없어요.' : '등록된 분양글이 없어요.'
                     }
                     emptyAction={emptyAction}
+                    onRetry={() => void refetch()}
+                    isRetrying={isRetrying}
                   >
                     <AdoptionCardGrid listings={listings} className={EXPLORE_GRID} />
                   </ListState>
@@ -205,6 +210,7 @@ const ExploreContent = () => {
                   onIntersect={fetchNextPage}
                   hasNextPage={hasNextPage ?? false}
                   isFetchingNextPage={isFetchingNextPage}
+                  isError={isFetchNextPageError}
                 />
               </div>
             )}

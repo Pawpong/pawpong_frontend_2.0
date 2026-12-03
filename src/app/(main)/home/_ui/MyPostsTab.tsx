@@ -118,6 +118,7 @@ const ActivityPosts = ({
         onLoadMore: () => void query.fetchNextPage(),
         hasNextPage: !!query.hasNextPage,
         isFetchingNextPage: query.isFetchingNextPage,
+        isError: query.isFetchNextPageError,
       }}
       header={renderHeader(query.data ? getTotalItems(query.data) : undefined)}
       emptyAction={EMPTY_ACTION[filter]}

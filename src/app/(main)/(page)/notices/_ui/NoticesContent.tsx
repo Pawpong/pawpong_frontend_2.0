@@ -45,6 +45,7 @@ const NoticesContent = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isPending,
     isError,
     refetch,
@@ -81,6 +82,7 @@ const NoticesContent = () => {
             onIntersect={fetchNextPage}
             hasNextPage={!!hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
+            isError={isFetchNextPageError}
           />
         </div>
       </div>

@@ -91,6 +91,7 @@ const PublicBreederReviews = ({ breederId }: PublicBreederReviewsProps) => {
           onIntersect={query.fetchNextPage}
           hasNextPage={!!query.hasNextPage}
           isFetchingNextPage={query.isFetchingNextPage}
+          isError={query.isFetchNextPageError}
         />
       </div>
     </PageShell>

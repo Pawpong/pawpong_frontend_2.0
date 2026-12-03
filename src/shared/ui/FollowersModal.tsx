@@ -45,6 +45,8 @@ interface FollowList {
   isRetrying: boolean
   hasMore: boolean
   isLoadingMore: boolean
+  /** 다음 페이지 요청 실패 — 자동 요청을 멈추고 다시 시도로 바꾼다 */
+  isLoadMoreError: boolean
   onLoadMore: () => void
 }
 
@@ -222,6 +224,7 @@ const FollowersModal = ({
                   onIntersect={list.onLoadMore}
                   hasNextPage={list.hasMore}
                   isFetchingNextPage={list.isLoadingMore}
+                  isError={list.isLoadMoreError}
                 />
               </ListState>
             </div>
