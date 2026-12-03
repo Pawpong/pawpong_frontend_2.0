@@ -127,6 +127,8 @@ const CommentList = ({ thread }: CommentListProps) => {
         onIntersect={fetchNextPage}
         hasNextPage={!isError && !isPending && (hasNextPage ?? false)}
         isFetchingNextPage={isFetchingNextPage}
+        // 실패 안내·다시 불러오기는 위의 댓글 전용 안내가 맡아, 실패하면 트리거를 아예 끈다
+        isError={isError}
       />
     </>
   )

@@ -66,6 +66,8 @@ export const ActivityListLayout = ({
         onIntersect={onLoadMore}
         hasNextPage={!isError && hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
+        // 실패 안내·다시 시도는 위의 갱신 실패 줄이 맡아, 실패하면 트리거를 아예 끈다
+        isError={isError}
       />
     </section>
   </div>

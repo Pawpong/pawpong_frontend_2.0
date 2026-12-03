@@ -51,6 +51,7 @@ const PublicHomePosts = ({ userId, heading = false }: PublicHomePostsProps) => {
           onLoadMore: () => void query.fetchNextPage(),
           hasNextPage: query.hasNextPage ?? false,
           isFetchingNextPage: query.isFetchingNextPage,
+          isError: query.isFetchNextPageError,
         }}
       />
     </PageShell>

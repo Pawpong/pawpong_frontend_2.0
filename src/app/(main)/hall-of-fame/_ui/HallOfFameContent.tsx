@@ -161,6 +161,7 @@ const HallOfFameContent = () => {
               onIntersect={() => void history.fetchNextPage()}
               hasNextPage={history.hasNextPage}
               isFetchingNextPage={history.isFetchingNextPage}
+              isError={history.isFetchNextPageError}
             />
           </ListState>
         </PageShell>

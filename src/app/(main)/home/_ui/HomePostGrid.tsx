@@ -23,6 +23,8 @@ interface HomePostGridProps {
     onLoadMore: () => void
     hasNextPage: boolean
     isFetchingNextPage: boolean
+    /** 다음 페이지 요청 실패 (isFetchNextPageError) — 자동 요청을 멈추고 다시 시도로 바꾼다 */
+    isError: boolean
   }
   /** 목록 위 머리 (마이홈 칩 줄·입양자 홈 '피드 n건') */
   header?: ReactNode
@@ -97,6 +99,7 @@ const HomePostGrid = ({
           onIntersect={pagination.onLoadMore}
           hasNextPage={pagination.hasNextPage}
           isFetchingNextPage={pagination.isFetchingNextPage}
+          isError={pagination.isError}
         />
       )}
 
