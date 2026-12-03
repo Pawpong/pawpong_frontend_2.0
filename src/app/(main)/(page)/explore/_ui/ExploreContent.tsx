@@ -111,6 +111,8 @@ const ExploreContent = () => {
       onValueChange={(value) => handleTypeChange(value as ExploreType)}
       className="w-full"
     >
+      {/* 화면 대표 제목(h1) — 보이는 제목 없이 탭이 바로 시작해 보이지 않는 제목으로 둔다 */}
+      <h1 className="sr-only">반려동물 탐색</h1>
       <TabBarList
         items={EXPLORE_TABS}
         ariaLabel="탐색 유형"
