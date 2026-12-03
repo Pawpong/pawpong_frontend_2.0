@@ -27,6 +27,7 @@ import {
   MY_HOME_TAB_PANEL,
   MY_HOME_LISTINGS_PANEL,
 } from '../_lib/constants'
+import { PAGE_TITLE } from '@/shared/config'
 
 const HOME_LISTING_PAGE_SIZE = 16
 
@@ -62,7 +63,7 @@ const MyHomeContent = () => {
   // 오른쪽 연필·공유는 프로필 카드의 '프로필 편집 · 내 홈 공유' 버튼 줄을 앱에서 대신한다
   const appHeader = (
     <RootHeader
-      title="마이"
+      title={PAGE_TITLE.myHome}
       className="page-shell hidden in-data-app:flex"
       right={profileCardProps && <MyHomeHeaderActions profile={profileCardProps.profile} />}
     />

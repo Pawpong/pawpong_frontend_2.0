@@ -1,5 +1,6 @@
 'use client'
 
+import { PAGE_TITLE } from '@/shared/config'
 import { TASTE_QUESTIONS } from '../constants/discovery'
 import { tasteResult } from '../model/discovery'
 import { useToolOwner } from '../model/useToolOwner'
@@ -10,7 +11,7 @@ export function PetTasteDiscovery() {
   const owner = useToolOwner()
   return (
     <ToolPage
-      title="4문항 취향 테스트"
+      title={PAGE_TITLE.taste}
       description="잘 아는 것 같다가도 새롭게 보이는 우리 아이. 오늘은 어떤 모습이 떠오르나요?"
     >
       {owner === null ? (

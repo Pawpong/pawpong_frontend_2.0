@@ -6,6 +6,7 @@ test('마이홈은 화면을 그리기 전에 서버에서 로그인을 확인�
   const returnUrls = []
   const page = load('src/app/(main)/home/page.tsx', {
     '@/shared/lib/metadata': { createPageMetadata: () => ({}) },
+    '@/shared/config': load('src/shared/config/pageTitles.ts'),
     '@/features/auth/server': {
       requireAuth: async (returnUrl) => {
         returnUrls.push(returnUrl)

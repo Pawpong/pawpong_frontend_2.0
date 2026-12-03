@@ -28,7 +28,10 @@ function guide(configQuery, catalogQuery = { isPending: false, isError: false, d
       '@/shared/lib/useAuthStatus': { useAuthStatus: () => ({ userRole: 'adopter' }) },
       '@/shared/lib/useLoginGuard': { useAuthStatus: () => ({ userRole: 'adopter' }) },
       '@/features/inquiry': { SupportInquiryModal: () => null },
-      '@/shared/config': loadTypescript('src/shared/config/typography.ts'),
+      '@/shared/config': {
+        ...loadTypescript('src/shared/config/typography.ts'),
+        ...loadTypescript('src/shared/config/pageTitles.ts'),
+      },
       '@/shared/ui': {
         AsyncState: ({ status, message, action, onRetry }) =>
           createElement(

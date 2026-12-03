@@ -1,5 +1,6 @@
 'use client'
 
+import { PAGE_TITLE } from '@/shared/config'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSubmitContestEntryForm } from '@/features/contest'
@@ -98,7 +99,7 @@ const ContestEntryContent = () => {
   return (
     <>
       <ComposerLayout
-        title="명예의 전당 콘테스트 참여"
+        title={PAGE_TITLE.hallOfFameParticipate}
         mobileTitle="콘테스트 참여"
         category="명예의 전당"
         introTitle={

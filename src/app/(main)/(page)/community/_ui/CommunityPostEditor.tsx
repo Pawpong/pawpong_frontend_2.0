@@ -82,6 +82,7 @@ import {
   type VisibilityType,
 } from '@/widgets/post-form'
 import type { CommunityPetType, CommunityPostDetail, CommunityPostStatus } from '@/shared/types'
+import { PAGE_TITLE } from '@/shared/config'
 
 interface CommunityPostEditorProps {
   /** 전달하면 수정 모드 — 기존 게시글로 폼을 채운다 */
@@ -102,8 +103,8 @@ interface PostFormProps {
 
 // postId 유무로 갈리던 문구를 모드별 룩업으로 한 곳에 모음
 const FORM_TEXT = {
-  create: { title: '글 작성', mobileTitle: '게시글 작성', submitLabel: '작성하기' },
-  edit: { title: '글 수정', mobileTitle: '게시글 수정', submitLabel: '수정 완료' },
+  create: { title: PAGE_TITLE.communityWrite, submitLabel: '작성하기' },
+  edit: { title: PAGE_TITLE.communityEdit, submitLabel: '수정 완료' },
 } as const
 
 const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFormProps) => {
@@ -321,7 +322,6 @@ const PostForm = ({ postId, post, initialRecord, photoSource, returnTo }: PostFo
     <>
       <PostFormLayout
         title={formText.title}
-        mobileTitle={formText.mobileTitle}
         form={visibleForm}
         placeholder={
           (experienceEnabled && communityWritingPrompt(experience)) ||
@@ -633,7 +633,7 @@ const CommunityPostEditor = ({
   if (postQuery.isPending || meQuery.isPending) {
     return (
       <div className="flex min-h-screen flex-col bg-white">
-        <NavigationBar title="게시글 수정" icon="close" backHref="/home" />
+        <NavigationBar title={PAGE_TITLE.communityEdit} icon="close" backHref="/home" />
         <div className="flex flex-1 items-center justify-center">
           <p role="status" className="text-sm font-medium text-neutral-700">
             게시글을 불러오는 중이에요.
@@ -645,7 +645,7 @@ const CommunityPostEditor = ({
   if (postQuery.isError || meQuery.isError || !post) {
     return (
       <div className="flex min-h-screen flex-col bg-white">
-        <NavigationBar title="게시글 수정" icon="close" backHref="/home" />
+        <NavigationBar title={PAGE_TITLE.communityEdit} icon="close" backHref="/home" />
         <div className="flex flex-1 items-center justify-center">
           <div role="alert" className="flex flex-col items-center gap-3 text-center">
             <p className="text-sm font-medium text-neutral-700">게시글을 불러오지 못했어요.</p>

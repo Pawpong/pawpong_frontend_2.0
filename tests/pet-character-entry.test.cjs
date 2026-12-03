@@ -3,6 +3,7 @@ const assert = require('node:assert/strict')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { loadModule } = require('./helpers/load-module.cjs')
+const { loadTypescript } = require('./helpers/load-typescript.cjs')
 
 const sourceJobId = '0123456789abcdef01234567'
 const jsx = require('react/jsx-runtime')
@@ -69,6 +70,7 @@ test('제작 페이지는 캐릭터 모드의 올바른 작업 ID만 사진 선�
   const AiFilterContent = () => null
   const { default: Page } = loadModule('src/app/(main)/(page)/ai-filter/page.tsx', {
     'react/jsx-runtime': jsx,
+    '@/shared/config': loadTypescript('src/shared/config/pageTitles.ts'),
     '@/shared/lib/metadata': { createPageMetadata: (value) => value },
     '@/shared/ui': { NavigationBar: () => null },
     './_ui/AiFilterContent': { AiFilterContent },

@@ -1,8 +1,9 @@
 import { createPageMetadata } from '@/shared/lib/metadata'
 
 import { CommunityPostEditor } from '@/app/(main)/(page)/community/_ui/CommunityPostEditor'
+import { PAGE_TITLE } from '@/shared/config'
 
-export const metadata = createPageMetadata({ title: '게시글 작성', noIndex: true })
+export const metadata = createPageMetadata({ title: PAGE_TITLE.communityWrite, noIndex: true })
 
 const CommunityWritePage = async ({
   searchParams,

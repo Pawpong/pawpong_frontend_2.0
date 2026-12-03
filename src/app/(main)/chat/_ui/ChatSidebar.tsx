@@ -3,6 +3,7 @@
 import { ChatUserSearch } from './ChatUserSearch'
 import type { ChatRoomResponseDto } from '@/shared/types'
 import { ChatRoomFilterableList } from './ChatRoomFilterableList'
+import { PAGE_TITLE } from '@/shared/config'
 
 interface ChatSidebarProps {
   activeRoomId: string
@@ -14,7 +15,7 @@ const ChatSidebar = ({ activeRoomId, onSelectRoom, onRoomClosed }: ChatSidebarPr
   return (
     <aside className="flex h-full w-[25rem] shrink-0 flex-col border-r border-neutral-150 bg-white">
       <div className="flex h-[4.5rem] shrink-0 items-center justify-between border-b border-neutral-150 px-5">
-        <h1 className="font-cafe24 text-xl text-neutral-850">채팅</h1>
+        <h1 className="font-cafe24 text-xl text-neutral-850">{PAGE_TITLE.chat}</h1>
         <ChatUserSearch onSelectRoom={onSelectRoom} />
       </div>
 

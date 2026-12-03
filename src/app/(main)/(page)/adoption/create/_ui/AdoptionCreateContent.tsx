@@ -3,6 +3,7 @@
 import { RetryButton, Button, CtaModal, NavigationBar } from '@/shared/ui'
 import { AdoptionPostingForm } from '../../_ui/AdoptionPostingForm'
 import { useAdoptionCreateForm } from '../_lib/useAdoptionCreateForm'
+import { PAGE_TITLE } from '@/shared/config'
 
 const AdoptionCreateContent = () => {
   const {
@@ -32,7 +33,7 @@ const AdoptionCreateContent = () => {
     return (
       <div data-page-tint="point">
         <NavigationBar
-          title="분양글 작성"
+          title={PAGE_TITLE.adoptionCreate}
           icon="close"
           onBack={handleCloseClick}
           className="bg-transparent"

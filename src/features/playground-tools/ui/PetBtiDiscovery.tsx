@@ -1,5 +1,6 @@
 'use client'
 
+import { PAGE_TITLE } from '@/shared/config'
 import { BTI_NAME, BTI_QUESTIONS } from '../constants/discovery'
 import { btiResult } from '../model/discovery'
 import { useToolOwner } from '../model/useToolOwner'
@@ -16,7 +17,7 @@ export function PetBtiDiscovery() {
   const owner = useToolOwner()
   return (
     <ToolPage
-      title={`${BTI_NAME} 성향 테스트`}
+      title={PAGE_TITLE.bti}
       description="열두 가지 질문으로 알아보는 우리 아이의 16가지 성향. 평소 모습을 떠올려 보세요."
     >
       {owner === null ? (

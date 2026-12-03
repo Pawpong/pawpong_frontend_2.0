@@ -16,6 +16,7 @@ import {
   FAMILY_MEMBERS_FIELD,
 } from '@/app/(main)/(page)/adoption/[id]/apply/_lib/constants'
 import { useEditApplicationForm } from '../_lib/useEditApplicationForm'
+import { PAGE_TITLE } from '@/shared/config'
 
 interface EditApplicationFormFieldsProps {
   applicationId: string
@@ -44,7 +45,7 @@ const EditApplicationFormFields = ({ applicationId, detail }: EditApplicationFor
         data-page-top
         className="sticky top-(--header-h) z-sticky frame-bleed border-b border-neutral-150 bg-white tab:top-14"
       >
-        <NavigationBar title="신청서 수정" icon="close" onBack={handleCloseClick} />
+        <NavigationBar title={PAGE_TITLE.applicationEdit} icon="close" onBack={handleCloseClick} />
         <div className="py-3">
           <p className="text-sm font-medium text-neutral-700">
             {detail.breederName} · {detail.petName || '입양 상담 신청'}

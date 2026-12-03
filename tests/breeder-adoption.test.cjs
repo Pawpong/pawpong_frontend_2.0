@@ -9,6 +9,7 @@ const bookmarks = (userRole, initialTab) => {
   const { BookmarksContent } = loadTypescript(
     'src/app/(main)/(page)/bookmarks/_ui/BookmarksContent.tsx',
     {
+      '@/shared/config': loadTypescript('src/shared/config/pageTitles.ts'),
       '@/shared/ui': {
         TabBar: ({ items, value, children }) =>
           createElement(

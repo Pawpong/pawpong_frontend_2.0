@@ -1,5 +1,6 @@
 'use client'
 
+import { PAGE_TITLE } from '@/shared/config'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -442,7 +443,7 @@ function MemoryCardBody() {
 export function MemoryCard() {
   return (
     <ToolPage
-      title="포토카드 만들기"
+      title={PAGE_TITLE.memoryCard}
       description="좋아하는 사진 한 장을, 오래 간직하고 싶은 한 장으로."
     >
       <Suspense fallback={<p role="status">카드 꾸미기를 열고 있어요.</p>}>

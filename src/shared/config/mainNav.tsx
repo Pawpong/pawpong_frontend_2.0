@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { PAGE_TITLE } from './pageTitles'
 import { cn } from '@/shared/lib/cn'
 import { ProfileAvatar } from '@/shared/ui'
 import { NAV_ICON_DATA, NavIconSvg, type NavIconData } from '@/shared/assets'
@@ -84,19 +85,19 @@ const NAV_ITEMS: Omit<MainNavItem, 'Icon'>[] = [
   },
   {
     href: '/chat',
-    label: '채팅',
+    label: PAGE_TITLE.chat,
     glyphs: pair(NAV_ICON_DATA.chat, NAV_ICON_DATA.chatActive),
     isActive: (p) => p.startsWith('/chat'),
   },
   {
     href: '/community',
-    label: '커뮤니티',
+    label: PAGE_TITLE.community,
     glyphs: pair(NAV_ICON_DATA.community, NAV_ICON_DATA.communityActive),
     isActive: (p) => p.startsWith('/community'),
   },
   {
     href: '/playground',
-    label: '놀이터',
+    label: PAGE_TITLE.playground,
     glyphs: pair(NAV_ICON_DATA.sparkle, NAV_ICON_DATA.sparkleActive),
     isActive: (p) => p.startsWith('/playground') || p.startsWith('/ai-filter'),
   },
@@ -104,7 +105,7 @@ const NAV_ITEMS: Omit<MainNavItem, 'Icon'>[] = [
     href: '/home',
     label: '마이홈',
     // 하단 탭은 칸이 좁아 두 글자로 줄인다 (헤더는 마이홈)
-    bottomLabel: '마이',
+    bottomLabel: PAGE_TITLE.myHome,
     glyphs: 'avatar',
     // /home/{userId} 는 남의 홈(내 ID 면 /home 으로 보낸다) — 마이 탭이 아니다
     isActive: (p) => p === '/home',

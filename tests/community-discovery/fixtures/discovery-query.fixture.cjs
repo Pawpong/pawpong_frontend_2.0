@@ -10,6 +10,7 @@ const nothing = () => null
 function renderDiscoveryQuery(config, query = 'media=map') {
   let options, configOptions
   const { CommunityContent } = load('src/app/(main)/(page)/community/_ui/CommunityContent.tsx', {
+    '@/shared/config': load('src/shared/config/pageTitles.ts'),
     'next/navigation': {
       useRouter: () => ({ replace: nothing, push: nothing }),
       useSearchParams: () => new URLSearchParams(query),
