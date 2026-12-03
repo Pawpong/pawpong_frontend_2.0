@@ -40,6 +40,8 @@ interface OptimisticReactionOptions {
   active: boolean
   mutationFn: (active: boolean) => Promise<unknown>
   patch: (post: ReactablePost, nextActive: boolean) => ReactablePost
+  /** 이 토글이 바꾸는 필드만 고른다 — 실패 시 이 필드만 되돌려 같은 글의 다른 반응은 유지한다 */
+  ownFields: (post: ReactablePost) => Partial<ReactablePost>
   /** 낙관적 패치만으로 부족해 실제 재조회가 필요한 쿼리 (예: 저장목록에서 항목 제거) */
   refetchKey?: QueryKey
 }
@@ -57,6 +59,7 @@ const useOptimisticReaction = ({
   active,
   mutationFn,
   patch,
+  ownFields,
   refetchKey,
 }: OptimisticReactionOptions) => {
   const qc = useQueryClient()
@@ -74,8 +77,20 @@ const useOptimisticReaction = ({
       )
       return { snapshot }
     },
+    // 오래된 스냅샷 전체로 덮으면 그 사이 성공한 다른 글·다른 반응까지 지워진다. 이 글의 이 반응만 되돌린다.
     onError: (_error, _currentActive, context) => {
-      context?.snapshot.forEach(([queryKey, data]) => qc.setQueryData(queryKey, data))
+      context?.snapshot.forEach(([queryKey, previous]) => {
+        const original: ReactablePost[] = []
+        patchCommunityPost(previous, postId, (post) => {
+          original.push(post)
+          return post
+        })
+        const restored = original.at(0)
+        if (!restored) return
+        qc.setQueryData(queryKey, (data: unknown) =>
+          patchCommunityPost(data, postId, (post) => ({ ...post, ...ownFields(restored) })),
+        )
+      })
     },
     onSettled: () => {
       void qc.invalidateQueries({ ...scope, refetchType: 'none' })
@@ -103,6 +118,7 @@ export const useToggleCommunityPostLike = (postId: string, isLiked: boolean) => 
       isLiked: nextLiked,
       likeCount: Math.max(0, post.likeCount + (nextLiked ? 1 : -1)),
     }),
+    ownFields: ({ isLiked, likeCount }) => ({ isLiked, likeCount }),
     // '좋아요한 글' 목록은 좋아요한 글만 담으므로 해제·추가가 바로 반영되게 재조회한다
     refetchKey: communityQueries.myLikedAll(),
   })
@@ -125,6 +141,7 @@ export const useToggleCommunityPostBookmark = (postId: string, isSaved: boolean)
       isSaved: nextSaved,
       saveCount: Math.max(0, post.saveCount + (nextSaved ? 1 : -1)),
     }),
+    ownFields: ({ isSaved, saveCount }) => ({ isSaved, saveCount }),
     refetchKey: communityQueries.myBookmarksAll(),
   })
 
