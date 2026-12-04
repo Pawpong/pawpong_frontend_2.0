@@ -36,7 +36,9 @@ export function FeatureHighlights({
 
   return (
     <div className="py-4 tab:py-6">
-      <div className="grid gap-5" aria-label="포퐁의 새로운 기능">
+      {/* grid-cols-1(최소 0) — 칸 폭을 정하지 않으면 돌봄 지도 배너의 최소 폭(5:1·최소 높이 152px → 760px)만큼
+          칸이 늘어나 768~791px 화면이 가로로 밀린다 */}
+      <div className="grid grid-cols-1 gap-5" aria-label="포퐁의 새로운 기능">
         {cards.map((card) =>
           card.icon === 'map' ? (
             <div key={card.id}>{renderMap(card)}</div>

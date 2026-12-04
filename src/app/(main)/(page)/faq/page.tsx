@@ -11,7 +11,7 @@ export const metadata = createPageMetadata({
 
 const FaqPage = () => (
   <>
-    <NavigationBar title="자주 묻는 질문" backHref="/" />
+    <NavigationBar title="자주 묻는 질문" titleAs="h1" backHref="/" />
     <FaqContent />
   </>
 )

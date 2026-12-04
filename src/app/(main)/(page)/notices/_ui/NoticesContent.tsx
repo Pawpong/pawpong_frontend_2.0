@@ -46,7 +46,7 @@ const NoticesContent = () => {
 
   return (
     <div>
-      <NavigationBar title="공지사항" backHref="/" />
+      <NavigationBar title="공지사항" titleAs="h1" backHref="/" />
 
       <div>
         {/* FAQ 목록과 같은 1134px 열 (pc:max-w-[70.875rem]) */}

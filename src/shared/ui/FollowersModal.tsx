@@ -71,8 +71,9 @@ const EMPTY_TEXT: Record<FollowTab, string> = {
 type ConfirmMode = 'remove' | 'unfollow'
 
 const CONFIRM: Record<ConfirmMode, { question: string; actionLabel: string }> = {
-  remove: { question: ' 을 삭제 하시겠어요?', actionLabel: '삭제' },
-  unfollow: { question: '의 팔로우를 취소하시겠어요?', actionLabel: '팔로우 취소' },
+  // 이름 뒤에 바로 붙는 문구 — "히영님을 팔로워에서 삭제할까요?"
+  remove: { question: '을 팔로워에서 삭제할까요?', actionLabel: '삭제' },
+  unfollow: { question: '의 팔로우를 취소할까요?', actionLabel: '팔로우 취소' },
 }
 
 // 목록 한 줄과 같은 틀의 빈 칸 — 불러오는 동안 화면이 출렁이지 않게

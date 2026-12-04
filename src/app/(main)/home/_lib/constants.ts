@@ -4,7 +4,6 @@ import type { HomeTabConfig } from '../_ui/HomeTabs'
 // (라벨·아이콘 변경 시 한 곳만 고치면 됨. posts는 공개/마이홈에서 라벨이 달라 분리)
 const HOME_TAB = {
   listings: { value: 'listings', label: '분양 목록' },
-  publicListings: { value: 'listings', label: '분양 목록', mobileLabel: '분양목록' },
   posts: { value: 'posts', label: '게시글' },
   feed: { value: 'posts', label: '피드' },
   reviews: { value: 'reviews', label: '후기' },
@@ -20,11 +19,7 @@ const MY_HOME_MANAGE_HREF = `/home?tab=${HOME_TAB.manage.value}`
 // 마이홈 탭은 내가 만든 콘텐츠만 둔다 — 즐겨찾는 브리더는 저장목록, 나의 활동은 /my-activity 로 옮겼다
 const MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.myPosts, HOME_TAB.manage]
 
-const BREEDER_HOME_TABS: HomeTabConfig[] = [
-  HOME_TAB.publicListings,
-  HOME_TAB.feed,
-  HOME_TAB.reviews,
-]
+const BREEDER_HOME_TABS: HomeTabConfig[] = [HOME_TAB.listings, HOME_TAB.feed, HOME_TAB.reviews]
 
 // 브리더 마이홈은 시안(3170-825849)이 '게시글' 표기 — 입양자 마이홈의 '내가 쓴 글'과 다르다
 const BREEDER_MY_HOME_TABS: HomeTabConfig[] = [HOME_TAB.listings, HOME_TAB.posts, HOME_TAB.manage]
