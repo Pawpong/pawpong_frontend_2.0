@@ -17,6 +17,7 @@ export const useCreateCommunityComment = (
 ) => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationKey: ['community-comment-create', postId, session?.scope ?? 'guest'],
     mutationFn: (data: CreateCommunityCommentRequest) =>
       createCommunityComment(postId, data, session),
@@ -34,6 +35,7 @@ export const useUpdateCommunityComment = (
 ) => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationKey: ['community-comment-update', postId, commentId, session?.scope ?? 'guest'],
     mutationFn: (data: UpdateCommunityCommentRequest) =>
       updateCommunityComment(commentId, data, session),
@@ -49,6 +51,7 @@ export const useDeleteCommunityComment = (
 ) => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationKey: ['community-comment-delete', postId, session?.scope ?? 'guest'],
     mutationFn: (commentId: string) => deleteCommunityComment(commentId, session),
     onSuccess: () => {

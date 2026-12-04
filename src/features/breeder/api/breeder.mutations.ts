@@ -35,6 +35,7 @@ import {
 export const useUpdateBreederProfile = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (data: ProfileUpdateRequestDto) => updateBreederProfile(data),
     onSuccess: async () => {
       void qc.invalidateQueries({ queryKey: breederQueries.all() })

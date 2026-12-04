@@ -24,6 +24,7 @@ import {
 export const useCreateCommunityPost = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (data: CreateCommunityPostRequest) => createCommunityPost(data),
     onSuccess: (post) => {
       if (post.status === 'published' && post.visibility === 'public' && !isCommunityPostHeld(post))
@@ -36,6 +37,7 @@ export const useCreateCommunityPost = () => {
 export const useUpdateCommunityPost = (postId: string) => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (data: UpdateCommunityPostRequest) => updateCommunityPost(postId, data),
     onSuccess: () => invalidateCommunityPostData(qc, postId),
   })
@@ -44,6 +46,7 @@ export const useUpdateCommunityPost = (postId: string) => {
 export const useDeleteCommunityPost = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (postId: string) => deleteCommunityPost(postId),
     onSuccess: (_data, postId) => invalidateDeletedCommunityPost(qc, postId),
   })

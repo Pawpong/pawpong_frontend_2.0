@@ -26,6 +26,7 @@ const invalidatePostingCaches = (qc: ReturnType<typeof useQueryClient>) => {
 export const useCreatePetPosting = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (data: CreatePetPostingRequest) => createPetPosting(data),
     onSuccess: () => invalidatePostingCaches(qc),
   })
@@ -36,6 +37,7 @@ export const useCreatePetPosting = () => {
 export const useUpdatePetPosting = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: ({ petId, data }: { petId: string; data: UpdatePetPostingRequest }) =>
       updatePetPosting(petId, data),
     onSuccess: () => invalidatePostingCaches(qc),
@@ -45,6 +47,7 @@ export const useUpdatePetPosting = () => {
 export const useDeletePetPosting = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (petId: string) => deletePetPosting(petId),
     onSuccess: () => invalidatePostingCaches(qc),
   })
