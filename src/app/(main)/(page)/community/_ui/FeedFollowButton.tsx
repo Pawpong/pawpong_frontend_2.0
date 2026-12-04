@@ -1,6 +1,6 @@
 'use client'
 
-import { useFollowUser, useUnfollowUser } from '@/features/profile'
+import { useFollowUser, useIsFollowPending, useUnfollowUser } from '@/features/profile'
 import { FollowButton } from '@/shared/ui'
 
 interface FeedFollowButtonProps {
@@ -13,7 +13,8 @@ interface FeedFollowButtonProps {
 const FeedFollowButton = ({ userId, isFollowing, guard }: FeedFollowButtonProps) => {
   const follow = useFollowUser()
   const unfollow = useUnfollowUser()
-  const isPending = follow.isPending || unfollow.isPending
+  // 같은 작성자가 여러 카드에 나와 카드별 isPending 대신 작성자 기준으로 막는다
+  const isPending = useIsFollowPending(userId)
 
   return (
     <FollowButton
