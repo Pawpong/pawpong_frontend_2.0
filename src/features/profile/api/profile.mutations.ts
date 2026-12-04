@@ -36,7 +36,13 @@ const isAuthorCard = (value: unknown, userId: string): value is { isFollowingAut
  * - 수: 대상 공개 홈은 refetchOnMount: false 라 닫혀 있어도 지금 다시 받고(팔로워 수),
  *   내 프로필(팔로잉 수)·내 팔로잉 목록·대상의 팔로워 목록만 무효화한다.
  */
-const applyFollowChange = (qc: QueryClient, userId: string, following: boolean) => {
+const applyFollowChange = async (qc: QueryClient, userId: string, following: boolean) => {
+  // 진행 중인 피드 요청(다음 쪽 등)은 끝날 때 시작 시점의 쪽들에 새 쪽을 붙여 저장해 이 패치를 덮는다 — 먼저 끊는다.
+  // 끊긴 다음 쪽은 무한 스크롤 트리거가 다시 부른다. 첫 로딩(데이터 없음)까지 끊으면 멈추므로 뺀다 (좋아요 토글과 같은 기준)
+  await qc.cancelQueries({
+    queryKey: communityQueries.all(),
+    predicate: (query) => query.state.data !== undefined,
+  })
   qc.setQueriesData({ queryKey: communityQueries.all() }, (data) =>
     patchCachedItem(data, (value) =>
       isAuthorCard(value, userId) ? { ...value, isFollowingAuthor: following } : value,
@@ -57,23 +63,24 @@ const applyFollowChange = (qc: QueryClient, userId: string, following: boolean) 
         predicate: (query) => query.state.data !== undefined,
       }),
     ),
-    ...invalidateFollowLists(qc, { followersOf: userId, followingsOf: myId }),
+    ...invalidateFollowLists(qc, { followersOf: [userId], followingsOf: ids(myId) }),
   ])
 }
 
-/** 관계가 바뀐 두 사람의 목록과 내 프로필(팔로워·팔로잉 수)만 — profile 루트에는 즐겨찾기 등 무관한 목록도 있다 */
+/** 관계가 바뀐 사람들의 목록과 내 프로필(팔로워·팔로잉 수)만 — profile 루트에는 즐겨찾기 등 무관한 목록도 있다 */
 const invalidateFollowLists = (
   qc: QueryClient,
-  { followersOf, followingsOf }: { followersOf?: string; followingsOf?: string },
+  { followersOf = [], followingsOf = [] }: { followersOf?: string[]; followingsOf?: string[] },
 ) => [
   qc.invalidateQueries({ queryKey: profileQueries.me().queryKey }),
-  ...(followersOf
-    ? [qc.invalidateQueries({ queryKey: profileQueries.followListKey('followers', followersOf) })]
-    : []),
-  ...(followingsOf
-    ? [qc.invalidateQueries({ queryKey: profileQueries.followListKey('followings', followingsOf) })]
-    : []),
+  ...followersOf.map((id) =>
+    qc.invalidateQueries({ queryKey: profileQueries.followListKey('followers', id) }),
+  ),
+  ...followingsOf.map((id) =>
+    qc.invalidateQueries({ queryKey: profileQueries.followListKey('followings', id) }),
+  ),
 ]
+const ids = (...values: (string | undefined)[]) => values.filter((value) => value !== undefined)
 
 export const useFollowUser = () => {
   const qc = useQueryClient()
@@ -108,10 +115,16 @@ export const useRemoveFollower = () => {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (userId: string) => removeFollower(userId),
-    // 상대가 나를 팔로우하던 관계 — 내 팔로워 목록과 상대의 팔로잉 목록이 바뀐다
+    // 상대가 나를 팔로우하던 관계 — 내 팔로워 목록과 상대의 팔로잉 목록이 바뀌고,
+    // 내가 상대를 계속 팔로우 중이면 내 팔로잉 목록의 그 줄도 맞팔(isFollowedBy)이 꺼진다
     onSuccess: (_data, userId) => {
       const myId = qc.getQueryData(profileQueries.me().queryKey)?.userId
-      void Promise.all(invalidateFollowLists(qc, { followersOf: myId, followingsOf: userId }))
+      void Promise.all(
+        invalidateFollowLists(qc, {
+          followersOf: ids(myId),
+          followingsOf: ids(userId, myId),
+        }),
+      )
     },
   })
 }
