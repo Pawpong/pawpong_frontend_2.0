@@ -12,6 +12,7 @@ import { followUser, unfollowUser, removeFollower } from './profile.api'
 export const useUpdateMyProfile = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (data: UpdateMyProfileRequest) => updateMyProfile(data),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: profileQueries.me().queryKey })

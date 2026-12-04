@@ -349,11 +349,15 @@ const freshFeed = (client) =>
   client.setQueryData(['community', 'feed'], { pages: [] }) &&
   (() => client.getQueryState(['community', 'feed']).isInvalidated)
 
-test('일반 저장 뒤에는 내 레벨이 실제로 바뀐 경우에만 레벨을 싣는 캐시를 갱신한다 (좋아요마다 피드를 다시 받지 않음)', async () => {
+test('내 점수가 바뀌는 저장 뒤에는 내 레벨이 실제로 바뀐 경우에만 레벨을 싣는 캐시를 갱신한다 (저장마다 피드를 다시 받지 않음)', async () => {
   const { QueryClient } = require('@tanstack/react-query')
   const level = (value) => ({ activity: { level: { value, family: 'first_meeting' } } })
   let server = level(2)
-  const { refreshAfterActivity } = levelViews(async () => server)
+  let meFetches = 0
+  const { refreshAfterActivity } = levelViews(async () => {
+    meFetches += 1
+    return server
+  })
   const client = new QueryClient()
 
   // 비로그인(내 프로필 없음): 내 프로필을 새로 묻지 않는다
@@ -363,12 +367,21 @@ test('일반 저장 뒤에는 내 레벨이 실제로 바뀐 경우에만 레벨
   assert.equal(feedInvalidated(), false)
 
   client.setQueryData(['profile', 'me'], level(2))
+  // 즐겨찾기·팔로우 목록처럼 레벨과 무관한 profile 캐시는 건드리지 않는다
+  client.setQueryData(['profile', 'favoriteBreeders', 10], { pages: [] })
   await refreshAfterActivity(client)
   assert.equal(feedInvalidated(), false)
+  assert.equal(client.getQueryState(['profile', 'favoriteBreeders', 10]).isInvalidated, false)
+  assert.equal(meFetches, 1)
 
+  // 레벨이 바뀌어도 내 프로필은 한 번만 받는다 (후속 갱신에서 그 키만 뺀다)
   server = level(3)
+  meFetches = 0
   await refreshAfterActivity(client)
   assert.equal(feedInvalidated(), true)
+  assert.equal(meFetches, 1)
+  assert.equal(client.getQueryState(['profile', 'me']).isInvalidated, false)
+  assert.equal(client.getQueryState(['profile', 'favoriteBreeders', 10]).isInvalidated, true)
   for (const key of ['breeder', 'adopter', 'adoption']) {
     client.setQueryData([key, 'x'], 1)
   }
@@ -429,4 +442,55 @@ test('활동이 바뀌는 곳은 공통 갱신 함수를 쓰고, 일반 저장 �
     read('src/shared/lib/QueryProvider.tsx'),
     /'gamification'|\['profile'\]|getMutationCache/,
   )
+})
+
+test('나의 활동·내 레벨은 내 점수가 바뀌는 저장(meta.activity) 뒤에만 다시 받는다 (알림 읽음·팔로우·좋아요는 제외)', async (t) => {
+  const { QueryClient } = require('@tanstack/react-query')
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const client = new QueryClient()
+  const refreshed = []
+  const { ActivityRefreshBridge } = load('src/features/gamification/ui/ActivityRefreshBridge.tsx', {
+    react: { useEffect: (effect) => effect() },
+    '@tanstack/react-query': { useQueryClient: () => client },
+    '../lib/invalidateActivityViews': { refreshAfterActivity: async () => refreshed.push('me') },
+  })
+  ActivityRefreshBridge()
+  const save = (meta) =>
+    client
+      .getMutationCache()
+      .build(client, { mutationFn: async () => 'ok', meta })
+      .execute()
+
+  await save(undefined)
+  t.mock.timers.tick(1500)
+  assert.deepEqual(refreshed, [])
+
+  await save({ activity: true })
+  t.mock.timers.tick(1500)
+  assert.deepEqual(refreshed, ['me'])
+
+  // 저장한 사람 본인의 점수가 바뀌는 저장에만 붙인다 — 후기는 받은 브리더, 좋아요는 글 작성자의 점수다
+  const fs = require('node:fs')
+  const marked = (file, hook) => {
+    const source = fs.readFileSync(file, 'utf8')
+    const start = source.indexOf(`export const ${hook} `)
+    const end = source.indexOf('export const ', start + 1)
+    return /meta: \{ activity: true \}/.test(source.slice(start, end === -1 ? undefined : end))
+  }
+  for (const [file, hook] of [
+    ['src/features/community/api/communityComment.mutations.ts', 'useCreateCommunityComment'],
+    ['src/features/community/lib/useSubmitCommunityPostForm.ts', 'useSubmitCommunityPostForm'],
+    ['src/features/pet-posting/api/pet-posting.mutations.ts', 'useCreatePetPosting'],
+    ['src/features/profile/api/profile.mutations.ts', 'useUpdateMyProfile'],
+    ['src/features/contest/api/contest.mutations.ts', 'useSubmitContestEntry'],
+  ])
+    assert.equal(marked(file, hook), true, hook)
+  for (const [file, hook] of [
+    ['src/features/adopter/api/adopter.mutations.ts', 'useCreateReview'],
+    ['src/features/community/api/communityReaction.mutations.ts', 'useToggleCommunityPostLike'],
+    ['src/features/profile/api/profile.mutations.ts', 'useFollowUser'],
+    ['src/features/notification/api/notification.mutations.ts', 'useMarkAsRead'],
+  ])
+    assert.equal(marked(file, hook), false, hook)
+  client.clear()
 })

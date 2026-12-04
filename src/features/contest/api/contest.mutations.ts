@@ -8,6 +8,7 @@ import { submitContestEntry } from './contest.api'
 export const useSubmitContestEntry = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (data: SubmitContestEntryRequest) => submitContestEntry(data),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: contestQueries.all() })

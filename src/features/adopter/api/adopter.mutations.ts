@@ -34,6 +34,7 @@ import type {
 export const useUpdateAdopterProfile = () => {
   const qc = useQueryClient()
   return useMutation({
+    meta: { activity: true },
     mutationFn: (data: AdopterProfileUpdateRequest) => updateAdopterProfile(data),
     onSuccess: async () => {
       // 닉네임/프로필 이미지는 커뮤니티 게시글·댓글에 작성자 snapshot 으로 복제돼 있어,
