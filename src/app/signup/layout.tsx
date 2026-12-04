@@ -2,8 +2,9 @@ import { createPageMetadata } from '@/shared/lib/metadata'
 
 import { PageFrame } from '@/shared/ui'
 import { SignupLogoLink } from './_ui/SignupLogoLink'
+import { PAGE_TITLE } from '@/shared/config'
 
-export const metadata = createPageMetadata({ title: '회원가입', noIndex: true })
+export const metadata = createPageMetadata({ title: PAGE_TITLE.signup, noIndex: true })
 
 const SignupLayout = ({ children }: { children: React.ReactNode }) => {
   return (

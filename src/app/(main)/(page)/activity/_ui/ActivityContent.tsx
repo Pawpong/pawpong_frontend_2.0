@@ -14,6 +14,7 @@ import {
   type ActivityTab,
   type ActivityUserRole,
 } from '../_lib/activityTab'
+import { PAGE_TITLE } from '@/shared/config'
 
 const ActivityContent = ({
   userRole,
@@ -32,7 +33,7 @@ const ActivityContent = ({
 
   return (
     <div>
-      <NavigationBar title="신청·후기" backHref={MY_HOME_MANAGE_HREF} />
+      <NavigationBar title={PAGE_TITLE.activity} backHref={MY_HOME_MANAGE_HREF} />
       <TabBar
         items={TABS_BY_ROLE[userRole]}
         value={initialTab}

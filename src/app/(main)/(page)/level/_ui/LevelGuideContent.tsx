@@ -14,7 +14,7 @@ import { useAuthStatus } from '@/shared/lib/useAuthStatus'
 import { SupportInquiryModal } from '@/features/inquiry'
 import { AsyncState, Badge, Button, DetailLink, NavigationBar } from '@/shared/ui'
 import { FeatureIntro } from '@/shared/ui/FeatureIntro'
-import { TEXT } from '@/shared/config'
+import { TEXT, PAGE_TITLE } from '@/shared/config'
 
 const BREEDER_KINDS = ['listing', 'listing_detail', 'consult_review', 'adoption_review']
 const PER_EVENT_LIMIT: Record<string, string> = {
@@ -128,7 +128,7 @@ export function LevelGuideContent() {
 
   return (
     <div>
-      <NavigationBar title="활동 단계" backHref="/my-activity" />
+      <NavigationBar title={PAGE_TITLE.level} backHref="/my-activity" />
       <div>
         <div className="mx-auto max-w-4xl space-y-8 tab:space-y-10">
           <FeatureIntro eyebrow="포퐁 활동 단계" title="함께한 활동이 단계가 돼요">

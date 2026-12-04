@@ -14,7 +14,7 @@ import {
   Tabs,
   TabsContent,
 } from '@/shared/ui'
-import { TEXT } from '@/shared/config'
+import { TEXT, PAGE_TITLE } from '@/shared/config'
 import { mapAdoptionCard } from '@/shared/lib/mapAdoptionCard'
 import { dedupeBy } from '@/shared/lib/dedupeBy'
 import { useGnbHeight } from '@/shared/lib/useGnbHeight'
@@ -103,7 +103,7 @@ const ExploreContent = () => {
       className="w-full"
     >
       {/* 화면 대표 제목(h1) — 보이는 제목 없이 탭이 바로 시작해 보이지 않는 제목으로 둔다 */}
-      <h1 className="sr-only">반려동물 탐색</h1>
+      <h1 className="sr-only">{PAGE_TITLE.explore}</h1>
       <TabBarList
         items={EXPLORE_TABS}
         ariaLabel="탐색 유형"

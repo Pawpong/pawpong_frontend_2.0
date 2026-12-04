@@ -1,5 +1,6 @@
 'use client'
 
+import { PAGE_TITLE } from '@/shared/config'
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react'
 import Link from 'next/link'
 import { Button, buttonVariants } from '@/shared/ui/Button'
@@ -327,7 +328,7 @@ function Checklist({ owner }: { owner: string }) {
 export function OutingChecklist() {
   const owner = useToolOwner()
   return (
-    <ToolPage title="외출 체크리스트" description="챙기는 건 가볍게, 함께하는 시간은 더 즐겁게.">
+    <ToolPage title={PAGE_TITLE.outing} description="챙기는 건 가볍게, 함께하는 시간은 더 즐겁게.">
       {owner === null ? (
         <p role="status">체크리스트를열고 있어요.</p>
       ) : (

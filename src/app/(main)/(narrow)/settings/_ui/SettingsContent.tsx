@@ -27,6 +27,7 @@ import {
   ProfileAvatar,
   type MenuLink,
 } from '@/shared/ui'
+import { PAGE_TITLE } from '@/shared/config'
 
 interface SettingsContentProps {
   userRole: 'adopter' | 'breeder'
@@ -113,7 +114,7 @@ const SettingsContent = ({ userRole }: SettingsContentProps) => {
 
   return (
     <div>
-      <NavigationBar title="설정" backHref={MY_HOME_MANAGE_HREF} />
+      <NavigationBar title={PAGE_TITLE.settings} backHref={MY_HOME_MANAGE_HREF} />
 
       {/* 흰 바탕 목록 — 묶음 사이는 여백만 둔다 */}
       <div className="frame-bleed-edge flex flex-col gap-3 tab:mx-0 tab:gap-4">

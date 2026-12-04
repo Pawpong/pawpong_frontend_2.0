@@ -6,8 +6,9 @@ import { cn } from '@/shared/lib/cn'
 import { cafe24Proup } from '@/shared/lib/fonts'
 import { normalizeReturnUrl, withReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 import { LogoButton } from '@/widgets/gnb'
+import { PAGE_TITLE } from '@/shared/config'
 
-export const metadata = createPageMetadata({ title: '심사용 계정 로그인', noIndex: true })
+export const metadata = createPageMetadata({ title: PAGE_TITLE.loginReview, noIndex: true })
 
 export default async function ReviewLoginPage({
   searchParams,
@@ -27,7 +28,7 @@ export default async function ReviewLoginPage({
       <main className="mx-auto flex w-full max-w-[31.25rem] flex-1 flex-col px-4 py-8 tab:py-12">
         <div className="mb-8 rounded-xl border border-secondary-200 bg-secondary-50 px-5 py-6 text-center">
           <h1 className={cn(cafe24Proup.className, 'text-xl leading-relaxed text-neutral-850')}>
-            심사용 계정 로그인
+            {PAGE_TITLE.loginReview}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-neutral-700">
             앱 심사를 위해 전달받은 계정으로 로그인해 주세요.

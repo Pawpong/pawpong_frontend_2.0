@@ -34,6 +34,7 @@ import {
   NavigationBar,
 } from '@/shared/ui'
 import { SkeletonBlock } from '@/shared/ui/Skeleton'
+import { PAGE_TITLE } from '@/shared/config'
 
 type ReadFilter = 'all' | 'unread' | 'read'
 
@@ -137,7 +138,7 @@ const NotificationsContent = () => {
 
   return (
     <div>
-      <NavigationBar title="알림센터" backHref="/home" />
+      <NavigationBar title={PAGE_TITLE.notifications} backHref="/home" />
 
       <div>
         <div className="mx-auto w-full tab:max-w-[59.25rem]">

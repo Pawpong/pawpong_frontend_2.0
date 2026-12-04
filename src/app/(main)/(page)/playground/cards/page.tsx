@@ -10,9 +10,10 @@ import {
   playCardHref,
   playCardUrl,
 } from '@/features/playground-tools/model/playCardLinks'
+import { PAGE_TITLE } from '@/shared/config'
 
 export const metadata = createPageMetadata({
-  title: '반려동물 놀이 카드 모음',
+  title: PAGE_TITLE.playgroundCards,
   description:
     '산책 아이디어, 우리 아이 취향, 멍냥BTI까지. 반려동물과 함께 즐길 놀이 카드를 고르고 같은 카드를 친구와 나눠보세요.',
   path: '/playground/cards',

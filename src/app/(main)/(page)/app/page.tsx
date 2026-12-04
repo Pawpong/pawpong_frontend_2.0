@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { PawPrintIcon, PixelArrowRightIcon, MessageIcon, PixelPencilIcon } from '@/shared/assets'
-import { MOBILE_APP } from '@/shared/config'
+import { MOBILE_APP, PAGE_TITLE } from '@/shared/config'
 import { createPageMetadata } from '@/shared/lib/metadata'
 import { createMobileAppStructuredData } from '@/shared/lib/mobileApp'
 import { NavigationBar, buttonVariants } from '@/shared/ui'
@@ -49,7 +49,7 @@ const FEATURES = [
 export default function AppDownloadPage() {
   return (
     <div>
-      <NavigationBar title="포퐁 앱" backHref="/" />
+      <NavigationBar title={PAGE_TITLE.app} backHref="/" />
       <div>
         <div className="mx-auto max-w-4xl space-y-8 tab:space-y-10">
           <FeatureIntro eyebrow="내 손안의 포퐁" title="좋은 만남을, 앱에서도">

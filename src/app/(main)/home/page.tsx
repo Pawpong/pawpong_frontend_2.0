@@ -3,8 +3,9 @@ import { createPageMetadata } from '@/shared/lib/metadata'
 import { Suspense } from 'react'
 import { requireAuth } from '@/features/auth/server'
 import { MyHomeContent } from './_ui/MyHomeContent'
+import { PAGE_TITLE } from '@/shared/config'
 
-export const metadata = createPageMetadata({ title: '마이홈', noIndex: true })
+export const metadata = createPageMetadata({ title: PAGE_TITLE.myHome, noIndex: true })
 
 interface MyHomePageProps {
   searchParams: Promise<{ tab?: string | string[] }>

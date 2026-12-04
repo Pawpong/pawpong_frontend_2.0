@@ -67,6 +67,7 @@ const loadTabConfig = () => {
   const NavIconSvg = () => null
   const assets = { ...iconData, NavIconSvg }
   const mainNav = loadTypescript('src/shared/config/mainNav.tsx', {
+    './pageTitles': loadTypescript('src/shared/config/pageTitles.ts'),
     '@/shared/lib/cn': { cn: (...values) => values.filter(Boolean).join(' ') },
     '@/shared/ui': { ProfileAvatar: () => null },
     '@/shared/assets': assets,

@@ -1,8 +1,12 @@
 import { createPageMetadata } from '@/shared/lib/metadata'
 
 import { ContestEntryContent } from './_ui/ContestEntryContent'
+import { PAGE_TITLE } from '@/shared/config'
 
-export const metadata = createPageMetadata({ title: '명예의 전당 참여', noIndex: true })
+export const metadata = createPageMetadata({
+  title: PAGE_TITLE.hallOfFameParticipate,
+  noIndex: true,
+})
 
 const ContestEntryPage = () => {
   return <ContestEntryContent />

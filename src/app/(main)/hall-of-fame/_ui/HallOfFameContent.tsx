@@ -9,6 +9,7 @@ import { flattenPages } from '@/shared/lib/infiniteList'
 import { communityQueries, formatHallOfFamePeriod } from '@/entities/community'
 import { contestQueries } from '@/entities/contest'
 import { HallOfFamePodium, PodiumCard, toRankSlots } from '@/widgets/hall-of-fame'
+import { PAGE_TITLE } from '@/shared/config'
 
 const HISTORY_PAGE_SIZE = 10
 
@@ -81,7 +82,7 @@ const HallOfFameContent = () => {
     <div className="flex w-full flex-col bg-base-white">
       {/* 아래 회차 목록이 화면 끝까지 가는 띠라 이 화면은 페이지 틀을 직접 조립한다 */}
       <PageShell>
-        <NavigationBar title="명예의 전당" titleAs="h1" backHref="/" />
+        <NavigationBar title={PAGE_TITLE.hallOfFame} titleAs="h1" backHref="/" />
       </PageShell>
 
       <section className="w-full">
