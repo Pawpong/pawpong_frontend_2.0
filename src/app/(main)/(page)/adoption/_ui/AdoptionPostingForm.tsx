@@ -89,7 +89,7 @@ const AdoptionPostingForm = ({
       <div className="mx-auto max-w-264">
         <header className="mb-8">
           <p className="mb-2 text-sm font-semibold text-primary-600">{eyebrow}</p>
-          <h1 className="font-cafe24 text-2xl font-bold tab:text-3xl">{title}</h1>
+          <h2 className="font-cafe24 text-2xl font-bold tab:text-3xl">{title}</h2>
           <p className="mt-3 text-sm leading-relaxed text-neutral-700">{description}</p>
         </header>
         <div className="grid items-start gap-8 lap:grid-cols-[minmax(0,1fr)_15rem]">

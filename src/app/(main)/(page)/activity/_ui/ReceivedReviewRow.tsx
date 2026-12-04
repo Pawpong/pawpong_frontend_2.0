@@ -45,7 +45,7 @@ export const ReceivedReviewRow = ({
       {detail && (
         <header className="border-b border-neutral-150 pb-6">
           <p className={TEXT.meta}>상담과 입양 후 남겨 주신 이야기</p>
-          <h1 className={`${TEXT.display} mt-2`}>받은 후기</h1>
+          <h2 className={`${TEXT.display} mt-2`}>받은 후기</h2>
         </header>
       )}
       {review.petName && (

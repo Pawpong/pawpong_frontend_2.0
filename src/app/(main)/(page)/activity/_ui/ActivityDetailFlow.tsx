@@ -66,7 +66,7 @@ export const ApplicationProgress = ({
   return (
     <header className="border-b border-neutral-150 pb-8">
       <ApplicationStatusBadge status={status} />
-      <h1 className={`${TEXT.display} mt-4`}>{copy.title}</h1>
+      <h2 className={`${TEXT.display} mt-4`}>{copy.title}</h2>
       <p className={`${TEXT.sub} mt-3`}>{received ? copy.received : copy.sent}</p>
       {!CLOSED_STATUSES.includes(status) && (
         <ol aria-label="신청 진행 단계" className="mt-6 grid grid-cols-3 gap-2">

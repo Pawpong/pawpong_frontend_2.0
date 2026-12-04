@@ -148,6 +148,8 @@ const FollowersModal = ({
             {/* 전체 화면이라 페이지 상단 바와 같은 높이를 준다 — 기본 높이는 화면 맨 위에 붙어 보인다 */}
             <NavigationBar
               title={title}
+              // 창 안의 바 — 창 제목은 DialogBareTitle 이 맡는다
+              titleAs="span"
               onBack={() => onOpenChange(false)}
               height="top"
               className="shrink-0 px-4 tab:px-6 lap:hidden"

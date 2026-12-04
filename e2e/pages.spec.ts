@@ -36,6 +36,9 @@ for (const path of PAGES) {
     await expect(page.locator('body')).not.toBeEmpty()
     // hydration 과 첫 데이터 요청이 끝날 시간
     await page.waitForTimeout(2000)
+    // 화면의 대표 제목(h1)은 정확히 하나 — 상단 바 제목이 기본 h1 이라 본문 큰 제목까지 h1 이면 둘이 된다.
+    // 폭에 따라 숨긴 제목(display:none)은 세지 않고, 화면 낭독기용 sr-only 제목은 센다
+    await expect(page.locator('h1').filter({ visible: true })).toHaveCount(1)
     // 다음 화면으로 가기 전에 확인한다 — 이동으로 끊긴 요청의 오류가 섞이지 않게
     expect(errors).toEqual([])
   })

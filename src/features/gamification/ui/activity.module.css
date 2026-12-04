@@ -14,7 +14,7 @@
     radial-gradient(circle at 90% 10%, #f9d789 0, transparent 35%),
     linear-gradient(120deg, var(--cream), var(--mint));
 }
-.hero h1 {
+.hero h2 {
   font-size: clamp(24px, 5vw, 36px);
   margin: 12px 0;
   font-weight: 800;

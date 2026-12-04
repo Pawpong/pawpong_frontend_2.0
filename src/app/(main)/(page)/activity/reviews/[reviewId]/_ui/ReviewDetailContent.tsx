@@ -100,9 +100,9 @@ const ReviewDetailContent = ({ reviewId, backHref }: { reviewId: string; backHre
             <article className="min-w-0">
               <header className="border-b border-neutral-150 pb-6">
                 <p className={TEXT.meta}>내가 남긴 이야기</p>
-                <h1 className={`${TEXT.display} mt-2`}>
+                <h2 className={`${TEXT.display} mt-2`}>
                   {data.reviewType === 'adoption' ? '입양 후기' : '상담 후기'}
-                </h1>
+                </h2>
               </header>
 
               <div className="py-8 tab:py-10">

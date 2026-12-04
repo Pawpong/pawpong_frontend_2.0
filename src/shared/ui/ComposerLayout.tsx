@@ -37,9 +37,9 @@ export function ComposerLayout({
           >
             <TicketStrip label={introTicket.label} icon={introTicket.icon} />
             <div className="px-5 py-5 tab:px-8 tab:py-6">
-              <h1 className="font-cafe24 text-xl leading-[1.5] break-keep tab:text-2xl">
+              <h2 className="font-cafe24 text-xl leading-[1.5] break-keep tab:text-2xl">
                 {introTitle}
-              </h1>
+              </h2>
               <p className="mt-2 text-sm leading-relaxed break-keep text-neutral-700 tab:text-base">
                 {description}
               </p>
@@ -54,7 +54,7 @@ export function ComposerLayout({
                   {category}
                 </p>
               )}
-              <h1 className="font-cafe24 text-xl leading-[1.5] tab:text-2xl">{introTitle}</h1>
+              <h2 className="font-cafe24 text-xl leading-[1.5] tab:text-2xl">{introTitle}</h2>
               <p className="mt-3 text-sm leading-relaxed text-neutral-700 tab:text-base">
                 {description}
               </p>

@@ -78,7 +78,7 @@ export function PlaygroundContent() {
   return (
     <div className="space-y-10 tab:space-y-12">
       <header>
-        <h1 className="font-cafe24 text-2xl text-neutral-850 tab:text-3xl">포퐁 놀이터</h1>
+        <h2 className="font-cafe24 text-2xl text-neutral-850 tab:text-3xl">포퐁 놀이터</h2>
         <p className="mt-2 text-body-md text-neutral-700 tab:text-body-lg">
           우리 아이와 함께할 작은 즐거움을 골라보세요.
         </p>
