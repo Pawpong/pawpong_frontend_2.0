@@ -158,12 +158,7 @@ const HallOfFameContent = () => {
                 <PastPeriod key={hallOfFame.periodKey} hallOfFame={hallOfFame} />
               ))}
             </div>
-            <InfiniteScrollTrigger
-              onIntersect={() => void history.fetchNextPage()}
-              hasNextPage={history.hasNextPage}
-              isFetchingNextPage={history.isFetchingNextPage}
-              isError={history.isFetchNextPageError}
-            />
+            <InfiniteScrollTrigger query={history} />
           </ListState>
         </PageShell>
       </section>

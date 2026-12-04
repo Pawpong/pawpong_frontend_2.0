@@ -40,17 +40,8 @@ const MyPetPostingList = ({
   // 같은 칩을 다시 누르면 해제 -> 전체
   const [status, setStatus] = useState<PetStatus | null>(null)
 
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isPending,
-    isError,
-    refetch,
-    isFetchNextPageError,
-    isFetching: isRetrying,
-  } = useInfiniteQuery(petPostingQueries.myList(status ?? undefined, pageSize, sort))
+  const query = useInfiniteQuery(petPostingQueries.myList(status ?? undefined, pageSize, sort))
+  const { data, isPending, isError, refetch, isFetching: isRetrying } = query
 
   // 무한스크롤 페이지 병합 시 petId 중복 제거 (React key 중복 방어)
   const postings = dedupeBy(flattenPages(data), (posting) => posting.petId)
@@ -106,12 +97,7 @@ const MyPetPostingList = ({
       </ListState>
 
       {/* 다음 페이지 실패 안내·다시 시도는 공통 트리거가 맡는다 */}
-      <InfiniteScrollTrigger
-        onIntersect={() => void fetchNextPage()}
-        hasNextPage={Boolean(hasNextPage)}
-        isFetchingNextPage={isFetchingNextPage}
-        isError={isFetchNextPageError}
-      />
+      <InfiniteScrollTrigger query={query} />
     </section>
   )
 }

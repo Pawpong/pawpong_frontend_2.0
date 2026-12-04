@@ -112,17 +112,7 @@ const CommunityContent = ({
     (postId: string) => router.push(`/community/post/${postId}/edit`),
     [router],
   )
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    isPending,
-    isError,
-    refetch,
-    isFetching: isRetrying,
-  } = useInfiniteQuery({
+  const postsQuery = useInfiniteQuery({
     ...communityQueries.posts(
       sort,
       petType || undefined,
@@ -135,6 +125,7 @@ const CommunityContent = ({
     enabled: !hasDiscovery || (!experience.isPending && !experience.isError),
     throwOnError: false,
   })
+  const { data, isPending, isError, refetch, isFetching: isRetrying } = postsQuery
   const posts = flattenPages(data)
   const firstPhotoPostId = getFirstPhotoPostId(posts)
   const writeEntry = communityWriteEntry(experienceEnabled ? discovery : {})
@@ -378,12 +369,7 @@ const CommunityContent = ({
                 ))}
               </div>
             </ListState>
-            <InfiniteScrollTrigger
-              onIntersect={fetchNextPage}
-              hasNextPage={hasNextPage ?? false}
-              isFetchingNextPage={isFetchingNextPage}
-              isError={isFetchNextPageError}
-            />
+            <InfiniteScrollTrigger query={postsQuery} />
           </section>
         </div>
 

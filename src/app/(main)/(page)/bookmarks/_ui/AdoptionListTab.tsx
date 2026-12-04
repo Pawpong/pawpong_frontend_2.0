@@ -12,15 +12,8 @@ import { AdoptedListingCard } from './AdoptedListingCard'
 import { flattenPages } from '@/shared/lib/infiniteList'
 
 const AdoptionListTab = () => {
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    isPending,
-    isError,
-  } = useInfiniteQuery(adoptionQueries.myAdopted())
+  const query = useInfiniteQuery(adoptionQueries.myAdopted())
+  const { data, isPending, isError } = query
 
   // 입양일 기준 그룹 — 서버가 최신순으로 주므로 삽입 순서를 그대로 유지한다
   const groupedByDate = useMemo(() => {
@@ -59,12 +52,7 @@ const AdoptionListTab = () => {
           ))}
         </ListState>
 
-        <InfiniteScrollTrigger
-          onIntersect={fetchNextPage}
-          hasNextPage={!!hasNextPage}
-          isFetchingNextPage={isFetchingNextPage}
-          isError={isFetchNextPageError}
-        />
+        <InfiniteScrollTrigger query={query} />
       </div>
     </div>
   )

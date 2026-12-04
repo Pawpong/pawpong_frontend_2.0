@@ -41,17 +41,8 @@ const NoticeRow = ({ notice }: { notice: Notice }) => (
 
 /** 공지사항 목록 (Figma 전체 메뉴 3555:416834). GET /api/v2/notice */
 const NoticesContent = () => {
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    isPending,
-    isError,
-    refetch,
-    isFetching: isRetrying,
-  } = useInfiniteQuery(noticeQueries.list())
+  const query = useInfiniteQuery(noticeQueries.list())
+  const { data, isPending, isError, refetch, isFetching: isRetrying } = query
   const notices = useMemo(() => dedupeBy(flattenPages(data), (notice) => notice.noticeId), [data])
 
   return (
@@ -79,12 +70,7 @@ const NoticesContent = () => {
             </div>
           </ListState>
 
-          <InfiniteScrollTrigger
-            onIntersect={fetchNextPage}
-            hasNextPage={!!hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-            isError={isFetchNextPageError}
-          />
+          <InfiniteScrollTrigger query={query} />
         </div>
       </div>
     </div>

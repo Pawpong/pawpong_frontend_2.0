@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react'
 import { TEXT } from '@/shared/config'
-import { RetryButton, AlertMessage, InfiniteScrollTrigger, ListState } from '@/shared/ui'
+import {
+  RetryButton,
+  AlertMessage,
+  InfiniteScrollTrigger,
+  ListState,
+  type InfiniteScrollQuery,
+} from '@/shared/ui'
 import { ListRowsSkeleton } from '@/shared/ui/Skeleton'
 
 interface ActivityListLayoutProps {
@@ -12,11 +18,10 @@ interface ActivityListLayoutProps {
   emptyText: string
   /** 빈 목록에서 다음 행동으로 잇는 버튼 */
   emptyAction?: ReactNode
-  hasNextPage: boolean
-  isFetchingNextPage: boolean
+  /** 목록 useInfiniteQuery 결과 — 다음 페이지 자동 로드에 쓴다 */
+  query: InfiniteScrollQuery
   onRetry: () => void
   isRetrying: boolean
-  onLoadMore: () => void
   children: ReactNode
 }
 
@@ -29,11 +34,9 @@ export const ActivityListLayout = ({
   isEmpty,
   emptyText,
   emptyAction,
-  hasNextPage,
-  isFetchingNextPage,
+  query,
   onRetry,
   isRetrying,
-  onLoadMore,
   children,
 }: ActivityListLayoutProps) => (
   <div>
@@ -62,13 +65,8 @@ export const ActivityListLayout = ({
           <RetryButton onRetry={onRetry} isRetrying={isRetrying} />
         </div>
       )}
-      <InfiniteScrollTrigger
-        onIntersect={onLoadMore}
-        hasNextPage={!isError && hasNextPage}
-        isFetchingNextPage={isFetchingNextPage}
-        // 실패 안내·다시 시도는 위의 갱신 실패 줄이 맡아, 실패하면 트리거를 아예 끈다
-        isError={isError}
-      />
+      {/* 실패 안내·다시 시도는 위의 갱신 실패 줄이 맡아, 실패하면 자동 로드를 끈다 */}
+      <InfiniteScrollTrigger query={query} enabled={!isError} />
     </section>
   </div>
 )

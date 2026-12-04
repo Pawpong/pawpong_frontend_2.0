@@ -62,17 +62,8 @@ interface BreederExploreContentProps {
 // 상단 카테고리·필터는 ExploreContent 에서 공통 렌더.
 // 목록 레이아웃은 입양 탐색과 동일 — 공용 그리드 / 무한스크롤.
 const BreederExploreContent = ({ query, emptyText, emptyAction }: BreederExploreContentProps) => {
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    isPending,
-    isError,
-    refetch,
-    isFetching: isRetrying,
-  } = useInfiniteQuery(breederExploreQuery(query))
+  const listQuery = useInfiniteQuery(breederExploreQuery(query))
+  const { data, isPending, isError, refetch, isFetching: isRetrying } = listQuery
 
   // 서버 페이지 경계에서 항목이 겹쳐도 React key가 중복되지 않도록 방어 (입양 탭과 동일)
   const breeders = useMemo(
@@ -108,12 +99,7 @@ const BreederExploreContent = ({ query, emptyText, emptyAction }: BreederExplore
           />
         </ListState>
       </section>
-      <InfiniteScrollTrigger
-        onIntersect={fetchNextPage}
-        hasNextPage={hasNextPage ?? false}
-        isFetchingNextPage={isFetchingNextPage}
-        isError={isFetchNextPageError}
-      />
+      <InfiniteScrollTrigger query={listQuery} />
     </div>
   )
 }

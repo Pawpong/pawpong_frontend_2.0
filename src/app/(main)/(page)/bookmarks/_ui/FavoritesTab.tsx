@@ -28,15 +28,8 @@ const STATUS_FILTERS: Array<{ value: PetStatus | 'all'; label: string }> = [
 const FavoritesTab = () => {
   const [filter, setFilter] = useState<PetStatus | 'all'>('all')
 
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    isPending,
-    isError,
-  } = useInfiniteQuery(adoptionQueries.myFavorites(filter === 'all' ? undefined : filter))
+  const query = useInfiniteQuery(adoptionQueries.myFavorites(filter === 'all' ? undefined : filter))
+  const { data, isPending, isError } = query
 
   // 페이지 경계에서 서버가 항목을 겹쳐 주더라도 React key가 중복되지 않도록 방어 (탐색과 동일)
   const listings = useMemo(
@@ -81,12 +74,7 @@ const FavoritesTab = () => {
         <AdoptionCardGrid listings={listings} />
       </ListState>
 
-      <InfiniteScrollTrigger
-        onIntersect={fetchNextPage}
-        hasNextPage={!!hasNextPage}
-        isFetchingNextPage={isFetchingNextPage}
-        isError={isFetchNextPageError}
-      />
+      <InfiniteScrollTrigger query={query} />
     </div>
   )
 }
