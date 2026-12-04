@@ -4,8 +4,9 @@ import { Suspense } from 'react'
 import { requireAuth } from '@/features/auth/server'
 import { ChatPageContent } from './_ui/ChatPageContent'
 import { ChatPushNotice } from './_ui/ChatPushNotice'
+import { PAGE_TITLE } from '@/shared/config'
 
-export const metadata = createPageMetadata({ title: '채팅', noIndex: true })
+export const metadata = createPageMetadata({ title: PAGE_TITLE.chat, noIndex: true })
 
 interface ChatPageProps {
   searchParams: Promise<{ roomId?: string | string[] }>

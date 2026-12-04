@@ -14,16 +14,7 @@ interface CommentListProps {
 
 /** 1단계 스레드 목록 + 무한스크롤. 입력창은 CommentComposerBar가 따로 담당한다. */
 const CommentList = ({ thread }: CommentListProps) => {
-  const {
-    actions,
-    threads,
-    isPending,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    handleReply,
-  } = thread
+  const { actions, threads, isPending, isError, fetchNextPage, handleReply } = thread
 
   // 작성자 레벨은 댓글 응답에 함께 실려 온다 (따로 요청하지 않음)
   const levelFor = (comment: CommunityComment) => toActivityLevel(comment.authorLevel)
@@ -123,11 +114,8 @@ const CommentList = ({ thread }: CommentListProps) => {
           </Button>
         </div>
       )}
-      <InfiniteScrollTrigger
-        onIntersect={fetchNextPage}
-        hasNextPage={!isError && !isPending && (hasNextPage ?? false)}
-        isFetchingNextPage={isFetchingNextPage}
-      />
+      {/* 실패 안내·다시 불러오기는 위의 댓글 전용 안내가 맡아, 실패하면 자동 로드를 끈다 */}
+      <InfiniteScrollTrigger query={thread.query} enabled={!isError} />
     </>
   )
 }

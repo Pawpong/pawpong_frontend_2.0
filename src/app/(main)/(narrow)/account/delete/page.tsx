@@ -2,9 +2,10 @@ import { createPageMetadata } from '@/shared/lib/metadata'
 
 import { NavigationBar } from '@/shared/ui/NavigationBar'
 import { AccountDeletionContent } from './_ui/AccountDeletionContent'
+import { PAGE_TITLE } from '@/shared/config'
 
 export const metadata = createPageMetadata({
-  title: '계정 영구삭제',
+  title: PAGE_TITLE.accountDelete,
   description: '포퐁 계정과 연결된 서비스 데이터의 영구삭제 절차를 안내합니다.',
   path: '/account/delete',
 })
@@ -12,7 +13,7 @@ export const metadata = createPageMetadata({
 export default function AccountDeletionPage() {
   return (
     <div>
-      <NavigationBar title="계정 영구삭제" backHref="/" />
+      <NavigationBar title={PAGE_TITLE.accountDelete} backHref="/" />
       <section>
         <h1 className="mb-2 font-cafe24 text-xl text-neutral-850">포퐁 계정 영구삭제</h1>
         <p className="mb-6 text-sm leading-relaxed text-neutral-700">

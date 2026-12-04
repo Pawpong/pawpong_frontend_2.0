@@ -3,6 +3,7 @@
 import { RetryButton, Button, CtaModal, NavigationBar } from '@/shared/ui'
 import { AdoptionPostingForm } from '../../../_ui/AdoptionPostingForm'
 import { useAdoptionEditForm } from '../_lib/useAdoptionEditForm'
+import { PAGE_TITLE } from '@/shared/config'
 
 interface AdoptionEditContentProps {
   petId: string
@@ -39,7 +40,7 @@ const AdoptionEditContent = ({ petId }: AdoptionEditContentProps) => {
     return (
       <div data-page-tint="point">
         <NavigationBar
-          title="분양글 수정"
+          title={PAGE_TITLE.adoptionEdit}
           icon="close"
           onBack={handleCloseClick}
           className="bg-transparent"

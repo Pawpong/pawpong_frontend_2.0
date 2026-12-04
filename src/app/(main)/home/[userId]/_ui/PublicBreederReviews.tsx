@@ -87,11 +87,7 @@ const PublicBreederReviews = ({ breederId }: PublicBreederReviewsProps) => {
           </section>
         </ListState>
 
-        <InfiniteScrollTrigger
-          onIntersect={query.fetchNextPage}
-          hasNextPage={!!query.hasNextPage}
-          isFetchingNextPage={query.isFetchingNextPage}
-        />
+        <InfiniteScrollTrigger query={query} />
       </div>
     </PageShell>
   )

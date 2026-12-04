@@ -14,7 +14,7 @@ import {
   Tabs,
   TabsContent,
 } from '@/shared/ui'
-import { TEXT } from '@/shared/config'
+import { TEXT, PAGE_TITLE } from '@/shared/config'
 import { mapAdoptionCard } from '@/shared/lib/mapAdoptionCard'
 import { dedupeBy } from '@/shared/lib/dedupeBy'
 import { useGnbHeight } from '@/shared/lib/useGnbHeight'
@@ -55,17 +55,11 @@ const ExploreContent = () => {
   const [filterOpen, setFilterOpen] = useState(false)
 
   // 입양 탐색 실데이터 — 카테고리는 petType, 필터는 sort/status 로 v2 API 조회 (서버 필터링)
-  const {
-    data: listData,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isPending,
-    isError,
-  } = useInfiniteQuery({
+  const listQuery = useInfiniteQuery({
     ...adoptionExploreQuery(query),
     enabled: query.type === 'adoption',
   })
+  const { data: listData, isPending, isError, refetch, isFetching: isRetrying } = listQuery
 
   // 무한스크롤 페이지 병합 시 listingId 중복 제거 — 서버 페이지네이션이 경계에서 항목을
   // 겹쳐 주더라도 React key 중복(카드 중복/누락)이 발생하지 않도록 방어한다.
@@ -108,6 +102,8 @@ const ExploreContent = () => {
       onValueChange={(value) => handleTypeChange(value as ExploreType)}
       className="w-full"
     >
+      {/* 화면 대표 제목(h1) — 보이는 제목 없이 탭이 바로 시작해 보이지 않는 제목으로 둔다 */}
+      <h1 className="sr-only">{PAGE_TITLE.explore}</h1>
       <TabBarList
         items={EXPLORE_TABS}
         ariaLabel="탐색 유형"
@@ -197,15 +193,13 @@ const ExploreContent = () => {
                       narrowed ? '조건에 맞는 분양글이 없어요.' : '등록된 분양글이 없어요.'
                     }
                     emptyAction={emptyAction}
+                    onRetry={() => void refetch()}
+                    isRetrying={isRetrying}
                   >
                     <AdoptionCardGrid listings={listings} className={EXPLORE_GRID} />
                   </ListState>
                 </section>
-                <InfiniteScrollTrigger
-                  onIntersect={fetchNextPage}
-                  hasNextPage={hasNextPage ?? false}
-                  isFetchingNextPage={isFetchingNextPage}
-                />
+                <InfiniteScrollTrigger query={listQuery} />
               </div>
             )}
           </div>

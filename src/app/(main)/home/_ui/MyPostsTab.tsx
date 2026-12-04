@@ -114,11 +114,7 @@ const ActivityPosts = ({
       isError={query.isError}
       onRetry={() => void query.refetch()}
       isRetrying={query.isFetching && !query.isFetchingNextPage}
-      pagination={{
-        onLoadMore: () => void query.fetchNextPage(),
-        hasNextPage: !!query.hasNextPage,
-        isFetchingNextPage: query.isFetchingNextPage,
-      }}
+      pagination={query}
       header={renderHeader(query.data ? getTotalItems(query.data) : undefined)}
       emptyAction={EMPTY_ACTION[filter]}
       {...STATE_TEXT[filter]}

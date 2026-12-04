@@ -12,7 +12,7 @@ import { useUpdateBreederProfile } from '@/features/breeder'
 import { useUpdateMyProfile } from '@/features/profile'
 import { useUploadSingleFile } from '@/features/upload'
 import { normalizeApiError, uploadSingleFile } from '@/shared/api'
-import { TEXT } from '@/shared/config'
+import { TEXT, PAGE_TITLE } from '@/shared/config'
 import type { ProfileUpdateRequestDto } from '@/shared/types'
 import { useToast } from '@/shared/lib/useToast'
 import { useExitGuard } from '@/shared/lib/useExitGuard'
@@ -304,7 +304,7 @@ const ProfileEditContent = () => {
   if (!seedReady) {
     return (
       <div className="flex w-full flex-col">
-        <NavigationBar title="프로필 편집" backHref="/home" />
+        <NavigationBar title={PAGE_TITLE.profileEdit} backHref="/home" />
         <AsyncState
           status={profileError ? 'error' : 'loading'}
           message={
@@ -335,7 +335,7 @@ const ProfileEditContent = () => {
 
   return (
     <div className="flex w-full flex-col">
-      <NavigationBar title="프로필 편집" onBack={handleClose} />
+      <NavigationBar title={PAGE_TITLE.profileEdit} onBack={handleClose} />
 
       {/* 페이지 틀의 아래 여백에 더해 하단 고정 바(약 80px)만큼 비켜 둔다 */}
       <div className="flex flex-col gap-10 pb-20 tab:gap-12">

@@ -34,6 +34,7 @@ import {
   NavigationBar,
 } from '@/shared/ui'
 import { SkeletonBlock } from '@/shared/ui/Skeleton'
+import { PAGE_TITLE } from '@/shared/config'
 
 type ReadFilter = 'all' | 'unread' | 'read'
 
@@ -73,6 +74,11 @@ const NotificationsContent = () => {
   const [category, setCategory] = useState<NotificationCategory | undefined>()
   const [readFilter, setReadFilter] = useState<ReadFilter>('all')
   const isRead = readFilter === 'all' ? undefined : readFilter === 'read'
+  const query = useInfiniteQuery({
+    ...notificationQueries.list({ category, isRead }),
+    refetchOnMount: 'always',
+    throwOnError: false,
+  })
   const {
     data,
     isPending,
@@ -80,13 +86,10 @@ const NotificationsContent = () => {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     refetch,
     isFetching: isRetrying,
-  } = useInfiniteQuery({
-    ...notificationQueries.list({ category, isRead }),
-    refetchOnMount: 'always',
-    throwOnError: false,
-  })
+  } = query
   const { mutate: markAllAsRead, isPending: isMarkingAll } = useMarkAllAsRead()
   const { mutate: deleteNotification, isPending: isDeleting } = useDeleteNotification()
   const { mutate: deleteAllNotifications, isPending: isDeletingAll } = useDeleteAllNotifications()
@@ -135,7 +138,7 @@ const NotificationsContent = () => {
 
   return (
     <div>
-      <NavigationBar title="알림센터" backHref="/home" />
+      <NavigationBar title={PAGE_TITLE.notifications} backHref="/home" />
 
       <div>
         <div className="mx-auto w-full tab:max-w-[59.25rem]">
@@ -284,12 +287,9 @@ const NotificationsContent = () => {
                   />
                 ))}
               </div>
-              <InfiniteScrollTrigger
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
-                onIntersect={() => void fetchNextPage()}
-              />
-              {hasNextPage && (
+              <InfiniteScrollTrigger query={query} />
+              {/* 다음 페이지가 실패하면 트리거의 다시 시도 하나만 남긴다 */}
+              {hasNextPage && !isFetchNextPageError && (
                 <div className="flex justify-center border-t border-neutral-150 py-3">
                   <Button
                     intent="link"

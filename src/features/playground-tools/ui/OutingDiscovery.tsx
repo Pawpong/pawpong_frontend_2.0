@@ -1,5 +1,6 @@
 'use client'
 
+import { PAGE_TITLE } from '@/shared/config'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { trackAction } from '@/shared/lib/analyticsEvents'
@@ -175,7 +176,7 @@ export function OutingDiscovery() {
   const owner = useToolOwner()
   return (
     <ToolPage
-      title="산책 미션 뽑기"
+      title={PAGE_TITLE.walkCard}
       description="어디로 갈지보다, 어떤 하루를 보낼지. 우리만의 작은 모험을 골라요."
     >
       {owner === null ? (

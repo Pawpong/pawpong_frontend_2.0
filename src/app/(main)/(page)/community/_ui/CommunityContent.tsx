@@ -51,6 +51,7 @@ import {
   discoveryTitle,
 } from './CommunityDiscovery'
 import { CommunityFeedItem } from './CommunityFeedItem'
+import { PAGE_TITLE } from '@/shared/config'
 
 // '전체'는 카테고리의 '전체'와 같은 격자 아이콘을 써서 뜻을 맞춘다
 const PET_OPTIONS = [
@@ -111,16 +112,7 @@ const CommunityContent = ({
     (postId: string) => router.push(`/community/post/${postId}/edit`),
     [router],
   )
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isPending,
-    isError,
-    refetch,
-    isFetching: isRetrying,
-  } = useInfiniteQuery({
+  const postsQuery = useInfiniteQuery({
     ...communityQueries.posts(
       sort,
       petType || undefined,
@@ -133,6 +125,7 @@ const CommunityContent = ({
     enabled: !hasDiscovery || (!experience.isPending && !experience.isError),
     throwOnError: false,
   })
+  const { data, isPending, isError, refetch, isFetching: isRetrying } = postsQuery
   const posts = flattenPages(data)
   const firstPhotoPostId = getFirstPhotoPostId(posts)
   const writeEntry = communityWriteEntry(experienceEnabled ? discovery : {})
@@ -155,8 +148,11 @@ const CommunityContent = ({
   return (
     <>
       {/* PC 는 사이드바가 화면 이름·글쓰기를 맡아 머리를 두지 않는다 */}
+      {/* 화면 대표 제목(h1) — 모바일·태블릿은 머리의 제목, PC 는 머리가 없어 보이지 않는 제목으로 둔다 */}
+      <h1 className="sr-only hidden lap:block">{PAGE_TITLE.community}</h1>
       <RootHeader
-        title="커뮤니티"
+        title={PAGE_TITLE.community}
+        titleAs="h1"
         className="lap:hidden"
         right={
           <IconButton tone="brand" edge="both" aria-label="커뮤니티 글쓰기" onClick={writePost}>
@@ -373,11 +369,7 @@ const CommunityContent = ({
                 ))}
               </div>
             </ListState>
-            <InfiniteScrollTrigger
-              onIntersect={fetchNextPage}
-              hasNextPage={hasNextPage ?? false}
-              isFetchingNextPage={isFetchingNextPage}
-            />
+            <InfiniteScrollTrigger query={postsQuery} />
           </section>
         </div>
 

@@ -23,6 +23,8 @@ interface NavigationBarProps {
   /** 타이틀 타이포 — page 는 브랜드 서체로 RootHeader 만 쓴다. 미세 조정은 titleClassName 으로 */
   titleVariant?: VariantProps<typeof navigationTitle>['variant']
   titleClassName?: string
+  /** 이 제목이 화면의 대표 제목이면 h1 — 보이는 모양은 같고 태그만 바뀐다. 화면에 다른 h1 이 있으면 쓰지 않는다 */
+  titleAs?: 'h1'
   /**
    * default: 내용 높이 + 위아래 여백 (서브 화면)
    * top: 로고 바를 대신해 맨 위에 붙는 52px 한 줄 (채팅 목록·공개 홈 모바일)
@@ -62,6 +64,7 @@ const NavigationBar = ({
   right,
   titleVariant,
   titleClassName,
+  titleAs,
   height = 'default',
   gap = 'default',
   className,
@@ -117,6 +120,7 @@ const NavigationBar = ({
         {/* 웹 루트 화면은 뒤로가기가 없어 오른쪽 아이콘(24px) 폭만큼 왼쪽을 채워 제목을 가운데로 */}
         {appRoot && right && <div className="size-6 in-data-app:hidden" />}
         <TextLabel
+          as={titleAs}
           className={cn(
             navigationTitle({ variant: titleVariant }),
             appRoot && 'in-data-app:text-left',

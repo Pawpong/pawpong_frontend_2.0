@@ -16,7 +16,7 @@ import { Button } from './Button'
 import { FollowButton } from './FollowButton'
 import { IconButton } from './IconButton'
 import { NavigationBar } from './NavigationBar'
-import { InfiniteScrollTrigger } from './InfiniteScrollTrigger'
+import { InfiniteScrollTrigger, type InfiniteScrollQuery } from './InfiniteScrollTrigger'
 import { ListState } from './ListState'
 import { SkeletonBlock } from './Skeleton'
 import { Tabs, TabsList, TabsTrigger } from './Tabs'
@@ -43,9 +43,8 @@ interface FollowList {
   isError: boolean
   onRetry: () => void
   isRetrying: boolean
-  hasMore: boolean
-  isLoadingMore: boolean
-  onLoadMore: () => void
+  /** 이 탭 목록의 useInfiniteQuery 결과 — 다음 페이지 자동 로드에 쓴다 */
+  nextPages: InfiniteScrollQuery
 }
 
 interface FollowersModalProps {
@@ -72,8 +71,9 @@ const EMPTY_TEXT: Record<FollowTab, string> = {
 type ConfirmMode = 'remove' | 'unfollow'
 
 const CONFIRM: Record<ConfirmMode, { question: string; actionLabel: string }> = {
-  remove: { question: ' 을 삭제 하시겠어요?', actionLabel: '삭제' },
-  unfollow: { question: '의 팔로우를 취소하시겠어요?', actionLabel: '팔로우 취소' },
+  // 이름 뒤에 바로 붙는 문구 — "히영님을 팔로워에서 삭제할까요?"
+  remove: { question: '을 팔로워에서 삭제할까요?', actionLabel: '삭제' },
+  unfollow: { question: '의 팔로우를 취소할까요?', actionLabel: '팔로우 취소' },
 }
 
 // 목록 한 줄과 같은 틀의 빈 칸 — 불러오는 동안 화면이 출렁이지 않게
@@ -218,11 +218,7 @@ const FollowersModal = ({
                     </li>
                   ))}
                 </ul>
-                <InfiniteScrollTrigger
-                  onIntersect={list.onLoadMore}
-                  hasNextPage={list.hasMore}
-                  isFetchingNextPage={list.isLoadingMore}
-                />
+                <InfiniteScrollTrigger query={list.nextPages} />
               </ListState>
             </div>
           </DialogBareContent>

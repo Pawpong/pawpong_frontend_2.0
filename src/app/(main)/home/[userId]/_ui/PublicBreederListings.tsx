@@ -98,11 +98,8 @@ const PublicBreederListings = ({ breederId, gridClassName }: PublicBreederListin
             )}
           />
         </ListState>
-        <InfiniteScrollTrigger
-          onIntersect={() => void next?.fetchNextPage()}
-          hasNextPage={next?.hasNextPage ?? false}
-          isFetchingNextPage={query.isFetchingNextPage || adoptedQuery.isFetchingNextPage}
-        />
+        {/* 다음 페이지는 늘 고른 쿼리 하나에서만 부른다 */}
+        {next && <InfiniteScrollTrigger query={next} />}
       </div>
     </PageShell>
   )

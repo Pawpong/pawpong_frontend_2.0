@@ -58,9 +58,7 @@ const toFollowList = (query: FollowListQuery, count: number): FollowList => ({
   isError: query.isError,
   onRetry: () => void query.refetch(),
   isRetrying: query.isRefetching,
-  hasMore: query.hasNextPage,
-  isLoadingMore: query.isFetchingNextPage,
-  onLoadMore: () => void query.fetchNextPage(),
+  nextPages: query,
 })
 
 /**
@@ -219,6 +217,7 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
   const profileUserId = breederProfile?.breederId ?? (profile as AdopterPublicProfile).userId
   const isFollowing = breederProfile?.isFollowing ?? (profile as AdopterPublicProfile).isFollowing
   const isVisitor = mode === 'other' || mode === 'breeder'
+  const NameTag = isVisitor ? 'h1' : 'p'
 
   // 목록은 모달을 열 때만 받는다 (홈 진입 시 선요청 없음). 남의 홈도 그 사람의 목록을 그대로 보여준다
   const followersQuery = useInfiniteQuery(profileQueries.followers(profileUserId, followOpen))
@@ -285,9 +284,10 @@ const ProfileCard = ({ profile, mode = 'mine', layout = 'strip' }: ProfileCardPr
               ) : (
                 <MyLevelBadge level={toActivityLevel(profile.level)} />
               )}
-              <p className="min-w-0 truncate text-lg leading-[1.5] font-semibold text-neutral-850 pc:text-xl">
+              {/* 공개 홈은 이 이름이 화면의 대표 제목(h1) — 모양은 그대로 */}
+              <NameTag className="min-w-0 truncate text-lg leading-[1.5] font-semibold text-neutral-850 pc:text-xl">
                 {profile.nickname}
-              </p>
+              </NameTag>
             </div>
             {/* 메타 한 줄 — 지역 · 팔로워 N · 팔로잉 N (좁으면 다음 줄로 넘긴다) */}
             <div className="flex min-w-0 flex-wrap items-center gap-x-1">

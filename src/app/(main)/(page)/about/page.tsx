@@ -4,10 +4,10 @@ import { PawPrintIcon, MessageIcon, PixelPencilIcon } from '@/shared/assets'
 import { NavigationBar } from '@/shared/ui'
 import { FeatureIntro } from '@/shared/ui/FeatureIntro'
 import { TicketLink } from '@/shared/ui/Ticket'
-import { TEXT } from '@/shared/config'
+import { TEXT, PAGE_TITLE } from '@/shared/config'
 
 export const metadata = createPageMetadata({
-  title: '서비스 소개',
+  title: PAGE_TITLE.about,
   description: '반려동물과 가족의 좋은 만남을 연결하는 포퐁을 소개합니다.',
   path: '/about',
 })
@@ -53,7 +53,7 @@ const STARTS = [
 /** 현재 제공하는 서비스와 실제 진입점을 안내한다. */
 const AboutPage = () => (
   <div>
-    <NavigationBar title="서비스 소개" backHref="/" />
+    <NavigationBar title={PAGE_TITLE.about} backHref="/" />
     <div>
       <div className="mx-auto max-w-4xl space-y-8 tab:space-y-10">
         <FeatureIntro eyebrow="포퐁을 소개해요" title="새로운 가족과의 만남, 포퐁">

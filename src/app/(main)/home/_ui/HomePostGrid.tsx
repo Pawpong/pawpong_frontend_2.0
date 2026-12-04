@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type MouseEvent, type ReactNode } from 'react'
-import { InfiniteScrollTrigger, ListState } from '@/shared/ui'
+import { InfiniteScrollTrigger, ListState, type InfiniteScrollQuery } from '@/shared/ui'
 import { GridSkeleton } from '@/shared/ui/Skeleton'
 import { BREAKPOINTS } from '@/shared/lib/useBreakpoint'
 import { CommunityProfileFeedCard, getFirstPhotoPostId } from '@/entities/community'
@@ -19,11 +19,8 @@ interface HomePostGridProps {
   emptyText?: string
   /** 빈 목록에서 다음 행동으로 잇는 버튼 */
   emptyAction?: ReactNode
-  pagination?: {
-    onLoadMore: () => void
-    hasNextPage: boolean
-    isFetchingNextPage: boolean
-  }
+  /** 무한 스크롤 목록이면 그 useInfiniteQuery 결과 */
+  pagination?: InfiniteScrollQuery
   /** 목록 위 머리 (마이홈 칩 줄·입양자 홈 '피드 n건') */
   header?: ReactNode
 }
@@ -92,13 +89,7 @@ const HomePostGrid = ({
           ))}
         </div>
       </ListState>
-      {pagination && (
-        <InfiniteScrollTrigger
-          onIntersect={pagination.onLoadMore}
-          hasNextPage={pagination.hasNextPage}
-          isFetchingNextPage={pagination.isFetchingNextPage}
-        />
-      )}
+      {pagination && <InfiniteScrollTrigger query={pagination} />}
 
       <HomePostDetailModal
         postId={selectedPostId}

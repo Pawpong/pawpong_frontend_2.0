@@ -28,16 +28,8 @@ const toBreederCardModel = (breeder: FavoriteBreederCard): FavoriteBreeder => ({
 })
 
 const FavoriteBreedersContent = () => {
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isPending,
-    isError,
-    refetch,
-    isFetching: isRetrying,
-  } = useInfiniteQuery(profileQueries.favoriteBreeders())
+  const query = useInfiniteQuery(profileQueries.favoriteBreeders())
+  const { data, isPending, isError, refetch, isFetching: isRetrying } = query
 
   const breeders = (data?.pages ?? []).flatMap((page) => page.items)
 
@@ -70,11 +62,7 @@ const FavoriteBreedersContent = () => {
           )}
         />
       </ListState>
-      <InfiniteScrollTrigger
-        onIntersect={fetchNextPage}
-        hasNextPage={hasNextPage}
-        isFetchingNextPage={isFetchingNextPage}
-      />
+      <InfiniteScrollTrigger query={query} />
     </div>
   )
 }

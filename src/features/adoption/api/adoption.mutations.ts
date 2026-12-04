@@ -48,6 +48,15 @@ const patchAdoptionCache = (
     isFavoritablePet(value) && value.petId === petId ? patch(value) : value,
   )
 
+const findAdoptionPet = (data: unknown, petId: string) => {
+  const found: FavoritablePet[] = []
+  patchAdoptionCache(data, petId, (pet) => {
+    found.push(pet)
+    return pet
+  })
+  return found.at(0)
+}
+
 type FavoritePages = InfiniteData<PaginationResponse<AdoptionPetCard>, number>
 
 interface FavoriteCacheTarget {
@@ -84,6 +93,39 @@ const removeFromFavoritePages = (data: FavoritePages | undefined, petId: string)
         totalItems: Math.max(0, page.pagination.totalItems - 1),
       },
     })),
+  }
+}
+
+/**
+ * 해제 실패 시 빠졌던 항목 하나만 원래 자리(원래 앞에 있던 항목 뒤)에 되돌리고 총 개수도 1 되돌린다.
+ * 그 사이 다른 항목이 빠졌거나 정리돼도 그 변경은 유지한다.
+ */
+const restoreToFavoritePages = (
+  data: FavoritePages | undefined,
+  previous: FavoritePages,
+  petId: string,
+) => {
+  if (!data || containsFavorite(data, petId)) return data
+
+  const pageIndex = previous.pages.findIndex((page) =>
+    page.items.some((item) => item.petId === petId),
+  )
+  const previousItems = previous.pages[pageIndex]?.items ?? []
+  const itemIndex = previousItems.findIndex((item) => item.petId === petId)
+  const item = previousItems[itemIndex]
+  if (!item || !data.pages[pageIndex]) return data
+
+  const before = new Set(previousItems.slice(0, itemIndex).map((pet) => pet.petId))
+
+  return {
+    ...data,
+    pages: data.pages.map((page, index) => {
+      const pagination = { ...page.pagination, totalItems: page.pagination.totalItems + 1 }
+      if (index !== pageIndex) return { ...page, pagination }
+
+      const insertAt = page.items.findLastIndex((pet) => before.has(pet.petId)) + 1
+      return { ...page, items: page.items.toSpliced(insertAt, 0, item), pagination }
+    }),
   }
 }
 
@@ -162,6 +204,7 @@ const useToggleFavoriteMutation = () => {
         predicate: (query) => query.state.data !== undefined,
       })
       const snapshot = qc.getQueriesData(scope)
+      const favoriteSnapshot = nextFavorited ? [] : qc.getQueriesData<FavoritePages>(favoritesScope)
       const favoriteTargets = qc
         .getQueriesData<FavoritePages>({ ...favoritesScope, type: 'active' })
         .flatMap<FavoriteCacheTarget>(([queryKey, data]) => {
@@ -196,10 +239,28 @@ const useToggleFavoriteMutation = () => {
           removeFromFavoritePages(data, petId),
         )
       }
-      return { snapshot, favoriteTargets }
+      return { snapshot, favoriteSnapshot, favoriteTargets }
     },
-    onError: (_error, _variables, context) => {
-      context?.snapshot.forEach(([queryKey, data]) => qc.setQueryData(queryKey, data))
+    // 오래된 스냅샷 전체로 덮으면 그 사이 성공한 다른 펫의 관심까지 지워진다. 이 펫의 변경분만 되돌린다.
+    onError: (_error, { petId }, context) => {
+      context?.favoriteSnapshot.forEach(([queryKey, previous]) => {
+        if (previous) {
+          qc.setQueryData<FavoritePages>(queryKey, (data) =>
+            restoreToFavoritePages(data, previous, petId),
+          )
+        }
+      })
+      context?.snapshot.forEach(([queryKey, previous]) => {
+        const original = findAdoptionPet(previous, petId)
+        if (!original) return
+        qc.setQueryData(queryKey, (data: unknown) =>
+          patchAdoptionCache(data, petId, (pet) => ({
+            ...pet,
+            isFavorited: original.isFavorited,
+            favoriteCount: original.favoriteCount,
+          })),
+        )
+      })
     },
     // 서버가 확정 카운트를 돌려주므로 낙관적 ±1을 실제 값으로 교정
     onSuccess: async (result: AdoptionFavoriteResponse, { nextFavorited }, context) => {

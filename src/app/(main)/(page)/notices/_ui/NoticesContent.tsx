@@ -10,6 +10,7 @@ import { formatDate } from '@/shared/lib/formatDate'
 import { Badge, InfiniteScrollTrigger, ListState, NavigationBar } from '@/shared/ui'
 import { ListRowsSkeleton } from '@/shared/ui/Skeleton'
 import type { Notice } from '@/shared/types'
+import { PAGE_TITLE } from '@/shared/config'
 
 // 공지 행 — FAQ 목록(FaqItem)과 완전히 같은 규격.
 // 카드/보더/그림자 없이 neutral-300 구분선만 있는 플러시 리스트, 클릭하면(상세 이동 대신)
@@ -40,21 +41,13 @@ const NoticeRow = ({ notice }: { notice: Notice }) => (
 
 /** 공지사항 목록 (Figma 전체 메뉴 3555:416834). GET /api/v2/notice */
 const NoticesContent = () => {
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isPending,
-    isError,
-    refetch,
-    isFetching: isRetrying,
-  } = useInfiniteQuery(noticeQueries.list())
+  const query = useInfiniteQuery(noticeQueries.list())
+  const { data, isPending, isError, refetch, isFetching: isRetrying } = query
   const notices = useMemo(() => dedupeBy(flattenPages(data), (notice) => notice.noticeId), [data])
 
   return (
     <div>
-      <NavigationBar title="공지사항" backHref="/" />
+      <NavigationBar title={PAGE_TITLE.notices} titleAs="h1" backHref="/" />
 
       <div>
         {/* FAQ 목록과 같은 1134px 열 (pc:max-w-[70.875rem]) */}
@@ -77,11 +70,7 @@ const NoticesContent = () => {
             </div>
           </ListState>
 
-          <InfiniteScrollTrigger
-            onIntersect={fetchNextPage}
-            hasNextPage={!!hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-          />
+          <InfiniteScrollTrigger query={query} />
         </div>
       </div>
     </div>

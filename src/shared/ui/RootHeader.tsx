@@ -2,7 +2,10 @@ import type { ComponentProps } from 'react'
 import { NavigationBar } from './NavigationBar'
 
 // 탭 첫 화면은 뒤로가기를 두지 않는다 — onBack·backHref 를 받지 않아 타입으로 막는다
-type RootHeaderProps = Pick<ComponentProps<typeof NavigationBar>, 'title' | 'right' | 'className'>
+type RootHeaderProps = Pick<
+  ComponentProps<typeof NavigationBar>,
+  'title' | 'right' | 'className' | 'titleAs'
+>
 
 /**
  * 하단 탭 루트 화면 머리 — 브랜드 서체 제목 + 오른쪽 24px 아이콘 버튼(edge="both").

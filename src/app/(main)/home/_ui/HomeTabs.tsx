@@ -15,10 +15,9 @@ import { cn } from '@/shared/lib/cn'
 import { useGnbHeight } from '@/shared/lib/useGnbHeight'
 import { HomeColumns } from './HomeColumns'
 
-/** 공통 탭 항목에 모바일용 짧은 이름·모바일 전용 여부를 더한다 */
+/** 공통 탭 항목에 모바일 전용 여부를 더한다 */
 type HomeTabConfig = TabBarItem & {
   label: string
-  mobileLabel?: string
   /** 모바일 가로 탭에만 — 태블릿 이상 왼쪽 메뉴에서는 뺀다 (관리 탭: 왼쪽 메뉴가 같은 링크를 나열) */
   mobileOnly?: boolean
 }
@@ -43,23 +42,6 @@ interface HomeTabsProps {
   /** 세로 메뉴 아래 구분선 뒤에 붙는 이동 링크 (저장목록·설정 등) */
   sideLinks?: HomeSideLink[]
 }
-
-const toBarItems = (tabs: HomeTabConfig[]) =>
-  tabs.map((tab) => ({
-    value: tab.value,
-    label: (
-      <span className="flex items-center justify-center gap-2.5">
-        {tab.mobileLabel ? (
-          <>
-            <span className="tab:hidden">{tab.mobileLabel}</span>
-            <span className="hidden tab:inline">{tab.label}</span>
-          </>
-        ) : (
-          tab.label
-        )}
-      </span>
-    ),
-  }))
 
 const SIDE_ITEM =
   'flex h-11 items-center rounded-lg px-3 text-sm leading-[1.5] font-medium transition-colors'
@@ -120,7 +102,7 @@ const HomeTabs = ({
   const stickyOffset = stickyTop ?? gnbH
   // 두 분기가 같은 값을 두 벌 쓰던 것을 하나로
   const barProps = {
-    items: toBarItems(tabs),
+    items: tabs,
     size: 'compact' as const,
     barStyle: { top: Math.max(stickyOffset - 1, 0) },
     ariaLabel: '홈 콘텐츠',

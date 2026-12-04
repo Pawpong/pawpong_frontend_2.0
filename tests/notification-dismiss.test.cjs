@@ -299,6 +299,7 @@ test('center deletion reports failure in the confirmation dialog and succeeds on
   const { NotificationsContent } = load(
     'src/app/(main)/(page)/notifications/_ui/NotificationsContent.tsx',
     {
+      '@/shared/config': load('src/shared/config/pageTitles.ts', {}),
       'react/jsx-runtime': jsxRuntime,
       react: {
         useState(initial) {

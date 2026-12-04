@@ -3,9 +3,10 @@ import { createPageMetadata } from '@/shared/lib/metadata'
 import { Suspense } from 'react'
 import { ExploreContent } from './_ui/ExploreContent'
 import { ManagedFeatureHighlights } from '../_ui/ManagedFeatureHighlights'
+import { PAGE_TITLE } from '@/shared/config'
 
 export const metadata = createPageMetadata({
-  title: '반려동물 탐색',
+  title: PAGE_TITLE.explore,
   description: '강아지·고양이·파충류와 브리더를 만나고 새로운 가족을 찾아보세요.',
   path: '/explore',
 })

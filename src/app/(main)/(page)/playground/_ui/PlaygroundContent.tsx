@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { PlaygroundBilling } from '@/features/in-app-purchase'
 import { petConfigOptions } from '@/entities/playground-pet'
-import { PLAYGROUND_BILLING_ENABLED } from '@/shared/config'
+import { PLAYGROUND_BILLING_ENABLED, PAGE_TITLE } from '@/shared/config'
 import { PlaygroundFeatureRail, type PlaygroundFeature } from './PlaygroundFeatureRail'
 
 export const PLAY_FEATURES: PlaygroundFeature[] = [
@@ -16,31 +16,31 @@ export const PLAY_FEATURES: PlaygroundFeature[] = [
   {
     key: 'memory',
     href: '/playground/memory-card',
-    title: '포토카드 만들기',
+    title: PAGE_TITLE.memoryCard,
     description: '사진과 이야기로 꾸미는 우리만의 카드.',
   },
   {
     key: 'pet',
     href: '/playground/pet',
-    title: '내 반려동물 키우기',
+    title: PAGE_TITLE.playgroundPet,
     description: '나만의 도트 반려동물과 함께하는 일상.',
   },
   {
     key: 'walk',
     href: '/playground/walk-card',
-    title: '산책 미션 뽑기',
+    title: PAGE_TITLE.walkCard,
     description: '오늘의 기분에 맞는 놀이 카드 한 장.',
   },
   {
     key: 'taste',
     href: '/playground/taste',
-    title: '4문항 취향 테스트',
+    title: PAGE_TITLE.taste,
     description: '네 가지 질문으로 알아보는 작은 취향.',
   },
   {
     key: 'bti',
     href: '/playground/bti',
-    title: '멍냥BTI 성향 테스트',
+    title: PAGE_TITLE.bti,
     description: '열두 가지 질문, 열여섯 가지 성향.',
   },
 ]
@@ -54,7 +54,7 @@ export const CARE_FEATURES: PlaygroundFeature[] = [
   {
     key: 'outing',
     href: '/playground/outing',
-    title: '외출 체크리스트',
+    title: PAGE_TITLE.outing,
     description: '우리 아이와의 외출, 빠뜨리는 것 없이.',
   },
   {

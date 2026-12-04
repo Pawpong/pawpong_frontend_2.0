@@ -26,6 +26,7 @@ function editor(isReady) {
     'src/app/(main)/(page)/community/_ui/CommunityPostEditor.tsx',
     {
       ...empty,
+      '@/shared/config': load('src/shared/config/pageTitles.ts'),
       react: { ...React, useEffect: () => {} },
       'next/navigation': { useRouter: () => ({ replace: () => {} }) },
       '@tanstack/react-query': { useQuery: () => ({ isPending: true }) },
