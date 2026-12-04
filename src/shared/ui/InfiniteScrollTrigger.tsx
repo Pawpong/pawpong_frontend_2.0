@@ -6,7 +6,9 @@ import { RetryButton } from './RetryButton'
 /** useInfiniteQuery 결과에서 트리거가 읽는 값 — 쿼리 결과를 그대로 넘긴다 */
 interface InfiniteScrollQuery {
   /** 끝나면 그 시점의 쿼리 상태로 resolve 된다 (실패해도 reject 하지 않는다) */
-  fetchNextPage: () => Promise<{ hasNextPage: boolean; isFetchNextPageError: boolean }>
+  fetchNextPage: (options?: {
+    cancelRefetch?: boolean
+  }) => Promise<{ hasNextPage: boolean; isFetchNextPageError: boolean }>
   hasNextPage: boolean
   isFetchingNextPage: boolean
   isFetchNextPageError: boolean
@@ -46,7 +48,9 @@ const InfiniteScrollTrigger = ({
         // 이 effect 도 다시 돌지 않으므로, 끝나면 다시 관찰해 목록 끝이 아직 보이는지 다시 받는다.
         // 다시 관찰할지는 렌더를 기다리지 않고 응답 결과로 정한다 — 실패 직후 한 번 더 부르지 않게.
         observer.unobserve(el)
-        void fetchNextPage().then((result) => {
+        // 목록 전체를 다시 받는 중이면(줄 삭제 뒤 쪽 경계 맞추기 등) 끝나길 기다린다 — 끊고 예전 쪽 번호로
+        // 다음 쪽을 받으면 당겨진 줄을 건너뛴다. 끝난 뒤 결과로 다시 관찰해 새 쪽 번호로 이어 받는다.
+        void fetchNextPage({ cancelRefetch: false }).then((result) => {
           if (!disposed && result.hasNextPage && !result.isFetchNextPageError) observer.observe(el)
         })
       },
