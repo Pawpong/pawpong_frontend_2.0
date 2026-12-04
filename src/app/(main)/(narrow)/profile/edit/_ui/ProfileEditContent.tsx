@@ -349,7 +349,7 @@ const ProfileEditContent = () => {
             onRemove={handlePhotoRemove}
           />
           <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-            <h1 className={`truncate ${TEXT.title}`}>{savedName || '활동명을 입력해주세요'}</h1>
+            <h2 className={`truncate ${TEXT.title}`}>{savedName || '활동명을 입력해주세요'}</h2>
             <p className={TEXT.meta}>
               {isBreeder ? '브리더' : '입양자'}
               {loginProvider && ` · ${AUTH_PROVIDER_LABEL[loginProvider]} 로그인`}

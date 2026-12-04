@@ -107,7 +107,7 @@ const ApplicationFormContent = () => {
       <div className="flex flex-col gap-8 pb-20 tab:gap-10">
         <header>
           <p className={cn(TEXT.meta, 'mb-2')}>입양 신청서 설정</p>
-          <h1 className={TEXT.display}>입양자에게 궁금한 점을 물어보세요</h1>
+          <h2 className={TEXT.display}>입양자에게 궁금한 점을 물어보세요</h2>
           <p className={cn(TEXT.prose, 'mt-4')}>
             기본 질문에 더해, 브리더님이 꼭 확인하고 싶은 내용을 추가할 수 있어요.
           </p>

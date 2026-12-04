@@ -12,7 +12,7 @@ export const metadata = createPageMetadata({
 
 const FaqPage = () => (
   <>
-    <NavigationBar title={PAGE_TITLE.faq} titleAs="h1" backHref="/" />
+    <NavigationBar title={PAGE_TITLE.faq} backHref="/" />
     <FaqContent />
   </>
 )

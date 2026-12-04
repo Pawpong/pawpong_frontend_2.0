@@ -5,7 +5,7 @@ import { PAGE_TITLE } from '@/shared/config'
 /** 공지 상세 화면 틀. 본문과 불러오는 중 화면이 같이 써서 둘의 배치가 어긋나지 않는다 */
 export const NoticeDetailFrame = ({ children }: { children: ReactNode }) => (
   <div>
-    <NavigationBar title={PAGE_TITLE.notices} backHref="/notices" />
+    <NavigationBar title={PAGE_TITLE.notices} titleAs="span" backHref="/notices" />
 
     <div>
       <div className="mx-auto flex w-full max-w-168 flex-col gap-5 pc:max-w-[59.25rem]">

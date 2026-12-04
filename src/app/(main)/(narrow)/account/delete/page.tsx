@@ -15,7 +15,7 @@ export default function AccountDeletionPage() {
     <div>
       <NavigationBar title={PAGE_TITLE.accountDelete} backHref="/" />
       <section>
-        <h1 className="mb-2 font-cafe24 text-xl text-neutral-850">포퐁 계정 영구삭제</h1>
+        <h2 className="mb-2 font-cafe24 text-xl text-neutral-850">포퐁 계정 영구삭제</h2>
         <p className="mb-6 text-sm leading-relaxed text-neutral-700">
           계정과 연결된 서비스 데이터를 영구삭제할 수 있어요.
         </p>

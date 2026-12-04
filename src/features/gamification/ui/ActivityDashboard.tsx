@@ -75,7 +75,7 @@ export function ActivityDashboard({ session }: { session: ActivitySession }) {
     <div className={styles.page}>
       <section className={styles.hero}>
         <p className="text-xs font-bold tracking-wider">PAWPONG / 나의 발걸음</p>
-        <h1 className={cafe24Proup.className}>작은 이야기가, 나만의 배지로</h1>
+        <h2 className={cafe24Proup.className}>작은 이야기가, 나만의 배지로</h2>
         <p>
           우리 아이와 함께한 활동을 모아요. 경험을 나누고 업적을 채우면 도트 배지가 생겨요. 대표
           배지는 커뮤니티에서 나를 소개해요.

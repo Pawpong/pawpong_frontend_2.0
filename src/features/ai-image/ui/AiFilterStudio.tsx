@@ -211,14 +211,14 @@ export function AiFilterStudio({
               <PawPrintIcon aria-hidden className="size-4 rotate-30 text-secondary-500" />
               {gameCharacter ? '캐릭터 만들기' : '포퐁 AI 필터'}
             </p>
-            <h1
+            <h2
               className={cn(
                 cafe24Proup.className,
                 'mt-2 font-cafe24 text-2xl leading-snug font-bold text-neutral-850 tab:text-3xl',
               )}
             >
               {gameCharacter ? '우리 아이를 게임 속 친구로' : 'AI 프로필 · 도트 사진'}
-            </h1>
+            </h2>
             <p className="mt-2 text-sm leading-relaxed text-neutral-700">
               {gameCharacter
                 ? '우리 아이 사진이나 이미 만든 AI 사진으로 캐릭터를 만들어요. 털색·무늬·귀 모양을 살려 몸과 발·꼬리까지 그려요. 완성된 캐릭터를 직접 연결하면 이름과 성장 기록은 그대로예요.'

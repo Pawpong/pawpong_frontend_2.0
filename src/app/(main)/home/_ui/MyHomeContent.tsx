@@ -61,12 +61,16 @@ const MyHomeContent = () => {
   const profileCardProps = myProfile ? toMyProfileCardProps(myProfile) : null
   // 앱 하단 탭 '마이' 루트 머리 — 앱은 로고 바를 숨기고 이 머리를 쓴다(웹은 로고 바가 맡아 숨긴다).
   // 오른쪽 연필·공유는 프로필 카드의 '프로필 편집 · 내 홈 공유' 버튼 줄을 앱에서 대신한다
+  // 화면 대표 제목(h1) — 앱은 이 머리의 제목, 웹은 머리를 숨겨 보이지 않는 제목으로 둔다
   const appHeader = (
-    <RootHeader
-      title={PAGE_TITLE.myHome}
-      className="page-shell hidden in-data-app:flex"
-      right={profileCardProps && <MyHomeHeaderActions profile={profileCardProps.profile} />}
-    />
+    <>
+      <h1 className="sr-only in-data-app:hidden">{PAGE_TITLE.myHome}</h1>
+      <RootHeader
+        title={PAGE_TITLE.myHome}
+        className="page-shell hidden in-data-app:flex"
+        right={profileCardProps && <MyHomeHeaderActions profile={profileCardProps.profile} />}
+      />
+    </>
   )
 
   if (!profileCardProps) {

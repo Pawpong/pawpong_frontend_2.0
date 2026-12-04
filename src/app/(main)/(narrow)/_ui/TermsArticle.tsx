@@ -39,7 +39,7 @@ const TermsArticle = ({ title, intro, sections }: TermsArticleProps) => (
     <NavigationBar title={title} backHref="/" />
     <div>
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-semibold text-neutral-850 tab:text-2xl">{title}</h1>
+        <h2 className="text-xl font-semibold text-neutral-850 tab:text-2xl">{title}</h2>
         <p className={BODY_CLASS}>{intro}</p>
         <div className="flex flex-col gap-5">
           {sections.map((section) => (
