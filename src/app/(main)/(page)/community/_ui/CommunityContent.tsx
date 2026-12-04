@@ -152,7 +152,6 @@ const CommunityContent = ({
       <h1 className="sr-only hidden lap:block">{PAGE_TITLE.community}</h1>
       <RootHeader
         title={PAGE_TITLE.community}
-        titleAs="h1"
         className="lap:hidden"
         right={
           <IconButton tone="brand" edge="both" aria-label="커뮤니티 글쓰기" onClick={writePost}>

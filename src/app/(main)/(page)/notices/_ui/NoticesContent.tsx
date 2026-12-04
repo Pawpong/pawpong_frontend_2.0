@@ -47,7 +47,7 @@ const NoticesContent = () => {
 
   return (
     <div>
-      <NavigationBar title={PAGE_TITLE.notices} titleAs="h1" backHref="/" />
+      <NavigationBar title={PAGE_TITLE.notices} backHref="/" />
 
       <div>
         {/* FAQ 목록과 같은 1134px 열 (pc:max-w-[70.875rem]) */}

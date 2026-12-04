@@ -198,7 +198,7 @@ const VerificationContent = () => {
             )}
             {statusContent.label}
           </span>
-          <h1 className={TEXT.display}>{statusContent.title}</h1>
+          <h2 className={TEXT.display}>{statusContent.title}</h2>
           <p className={TEXT.prose}>{statusContent.description}</p>
         </header>
 

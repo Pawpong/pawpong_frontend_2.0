@@ -17,9 +17,9 @@ export function FeatureIntro({
         <PawPrintIcon aria-hidden className="size-4 rotate-30 text-secondary-500" />
         {eyebrow}
       </p>
-      <h1 className="mt-2 font-cafe24 text-2xl leading-snug break-keep text-neutral-850 tab:text-3xl">
+      <h2 className="mt-2 font-cafe24 text-2xl leading-snug break-keep text-neutral-850 tab:text-3xl">
         {title}
-      </h1>
+      </h2>
       <p className="mt-2 text-sm leading-relaxed break-keep text-neutral-700">{children}</p>
     </header>
   )

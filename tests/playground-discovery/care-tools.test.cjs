@@ -63,9 +63,10 @@ test('작성 틀은 티켓을 주면 티켓 머리를, 없으면 기본 머리�
       createElement('form'),
     ),
   )
+  // 작성 틀은 상단 바(h1)가 있는 화면 안에 놓여 틀의 제목은 h2 다 (#752)
   assert.match(
     html,
-    /<header data-accent="green" class="ticket mb-6 tab:mb-8"><span class="strip">WALK NOTE<\/span><div[^>]*><h1[^>]*>산책 기록 남기기<\/h1>/,
+    /<header data-accent="green" class="ticket mb-6 tab:mb-8"><span class="strip">WALK NOTE<\/span><div[^>]*><h2[^>]*>산책 기록 남기기<\/h2>/,
   )
   const plain = renderToStaticMarkup(
     createElement(
