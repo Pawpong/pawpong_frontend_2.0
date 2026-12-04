@@ -123,8 +123,8 @@ const useCommentThread = (postId: string, enabled = true) => {
     isFetchNextPageError: query.isFetchNextPageError,
     refetch: query.refetch,
     fetchNextPage: query.fetchNextPage,
-    hasNextPage: query.hasNextPage,
-    isFetchingNextPage: query.isFetchingNextPage,
+    /** 댓글 목록 useInfiniteQuery 결과 — 무한 스크롤 트리거에 그대로 넘긴다 */
+    query,
     createComment,
     isSubmitting,
     replyTarget,

@@ -47,12 +47,7 @@ const PublicHomePosts = ({ userId, heading = false }: PublicHomePostsProps) => {
         onRetry={() => void query.refetch()}
         isRetrying={query.isFetching}
         emptyText="아직 올린 글이 없어요."
-        pagination={{
-          onLoadMore: () => void query.fetchNextPage(),
-          hasNextPage: query.hasNextPage ?? false,
-          isFetchingNextPage: query.isFetchingNextPage,
-          isError: query.isFetchNextPageError,
-        }}
+        pagination={query}
       />
     </PageShell>
   )

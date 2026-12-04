@@ -73,6 +73,11 @@ const NotificationsContent = () => {
   const [category, setCategory] = useState<NotificationCategory | undefined>()
   const [readFilter, setReadFilter] = useState<ReadFilter>('all')
   const isRead = readFilter === 'all' ? undefined : readFilter === 'read'
+  const query = useInfiniteQuery({
+    ...notificationQueries.list({ category, isRead }),
+    refetchOnMount: 'always',
+    throwOnError: false,
+  })
   const {
     data,
     isPending,
@@ -83,11 +88,7 @@ const NotificationsContent = () => {
     isFetchNextPageError,
     refetch,
     isFetching: isRetrying,
-  } = useInfiniteQuery({
-    ...notificationQueries.list({ category, isRead }),
-    refetchOnMount: 'always',
-    throwOnError: false,
-  })
+  } = query
   const { mutate: markAllAsRead, isPending: isMarkingAll } = useMarkAllAsRead()
   const { mutate: deleteNotification, isPending: isDeleting } = useDeleteNotification()
   const { mutate: deleteAllNotifications, isPending: isDeletingAll } = useDeleteAllNotifications()
@@ -285,13 +286,9 @@ const NotificationsContent = () => {
                   />
                 ))}
               </div>
-              <InfiniteScrollTrigger
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
-                isError={isFetchNextPageError}
-                onIntersect={() => void fetchNextPage()}
-              />
-              {hasNextPage && (
+              <InfiniteScrollTrigger query={query} />
+              {/* 다음 페이지가 실패하면 트리거의 다시 시도 하나만 남긴다 */}
+              {hasNextPage && !isFetchNextPageError && (
                 <div className="flex justify-center border-t border-neutral-150 py-3">
                   <Button
                     intent="link"

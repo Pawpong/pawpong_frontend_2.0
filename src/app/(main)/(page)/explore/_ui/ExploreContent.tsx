@@ -55,20 +55,11 @@ const ExploreContent = () => {
   const [filterOpen, setFilterOpen] = useState(false)
 
   // 입양 탐색 실데이터 — 카테고리는 petType, 필터는 sort/status 로 v2 API 조회 (서버 필터링)
-  const {
-    data: listData,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    isPending,
-    isError,
-    refetch,
-    isFetching: isRetrying,
-  } = useInfiniteQuery({
+  const listQuery = useInfiniteQuery({
     ...adoptionExploreQuery(query),
     enabled: query.type === 'adoption',
   })
+  const { data: listData, isPending, isError, refetch, isFetching: isRetrying } = listQuery
 
   // 무한스크롤 페이지 병합 시 listingId 중복 제거 — 서버 페이지네이션이 경계에서 항목을
   // 겹쳐 주더라도 React key 중복(카드 중복/누락)이 발생하지 않도록 방어한다.
@@ -206,12 +197,7 @@ const ExploreContent = () => {
                     <AdoptionCardGrid listings={listings} className={EXPLORE_GRID} />
                   </ListState>
                 </section>
-                <InfiniteScrollTrigger
-                  onIntersect={fetchNextPage}
-                  hasNextPage={hasNextPage ?? false}
-                  isFetchingNextPage={isFetchingNextPage}
-                  isError={isFetchNextPageError}
-                />
+                <InfiniteScrollTrigger query={listQuery} />
               </div>
             )}
           </div>

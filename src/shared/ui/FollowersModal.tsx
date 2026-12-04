@@ -16,7 +16,7 @@ import { Button } from './Button'
 import { FollowButton } from './FollowButton'
 import { IconButton } from './IconButton'
 import { NavigationBar } from './NavigationBar'
-import { InfiniteScrollTrigger } from './InfiniteScrollTrigger'
+import { InfiniteScrollTrigger, type InfiniteScrollQuery } from './InfiniteScrollTrigger'
 import { ListState } from './ListState'
 import { SkeletonBlock } from './Skeleton'
 import { Tabs, TabsList, TabsTrigger } from './Tabs'
@@ -43,11 +43,8 @@ interface FollowList {
   isError: boolean
   onRetry: () => void
   isRetrying: boolean
-  hasMore: boolean
-  isLoadingMore: boolean
-  /** 다음 페이지 요청 실패 — 자동 요청을 멈추고 다시 시도로 바꾼다 */
-  isLoadMoreError: boolean
-  onLoadMore: () => void
+  /** 이 탭 목록의 useInfiniteQuery 결과 — 다음 페이지 자동 로드에 쓴다 */
+  nextPages: InfiniteScrollQuery
 }
 
 interface FollowersModalProps {
@@ -220,12 +217,7 @@ const FollowersModal = ({
                     </li>
                   ))}
                 </ul>
-                <InfiniteScrollTrigger
-                  onIntersect={list.onLoadMore}
-                  hasNextPage={list.hasMore}
-                  isFetchingNextPage={list.isLoadingMore}
-                  isError={list.isLoadMoreError}
-                />
+                <InfiniteScrollTrigger query={list.nextPages} />
               </ListState>
             </div>
           </DialogBareContent>

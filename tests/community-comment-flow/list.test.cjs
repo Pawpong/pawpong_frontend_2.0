@@ -34,7 +34,7 @@ test('첫 댓글 목록 오류에서 같은 화면의 조회 재시도를 연결
   )
   tree.find((x) => x.type === 'list-state').props.onRetry()
   assert.equal(reads, 1)
-  assert.equal(tree.find((x) => x.type === 'trigger').props.hasNextPage, false)
+  assert.equal(tree.find((x) => x.type === 'trigger').props.enabled, false)
 })
 
 test('다음 페이지 오류는 기존 댓글을 유지하고 실패한 페이지만 재시도한다', () => {
@@ -54,7 +54,7 @@ test('다음 페이지 오류는 기존 댓글을 유지하고 실패한 페이�
     }),
   )
   assert.equal(tree.filter((x) => x.type === 'comment').length, 1)
-  assert.equal(tree.find((x) => x.type === 'trigger').props.hasNextPage, false)
+  assert.equal(tree.find((x) => x.type === 'trigger').props.enabled, false)
   tree.find((x) => x.type === 'button').props.onClick()
   assert.equal(nextReads, 1)
   assert.equal(allReads, 0)
