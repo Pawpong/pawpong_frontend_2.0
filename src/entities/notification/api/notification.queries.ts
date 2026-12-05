@@ -6,9 +6,14 @@ import { getAuthReadSession } from '@/shared/lib/authReadSession'
 export const notificationQueries = {
   all: () => ['notification'] as const,
 
+  listsAll: () => [...notificationQueries.all(), 'list'] as const,
+
+  /** 읽음 필터 하나의 목록들 (undefined 는 전체) — 분류·쪽 크기와 무관 */
+  listKey: (isRead?: boolean) => [...notificationQueries.listsAll(), isRead] as const,
+
   list: (filter: NotificationListFilter = {}, limit = 20) =>
     createInfiniteQuery<NotificationResponseDto>({
-      queryKey: [...notificationQueries.all(), 'list', filter.isRead, filter.category, limit],
+      queryKey: [...notificationQueries.listKey(filter.isRead), filter.category, limit],
       queryFn: (page) => getNotifications(page, limit, filter),
       staleTime: STALE_TIME.REALTIME,
     }),

@@ -9,7 +9,7 @@ const followListQuery = (
   pageSize: number,
 ) =>
   createInfiniteQuery({
-    queryKey: [...profileQueries.all(), segment, userId, pageSize],
+    queryKey: [...profileQueries.followListKey(segment, userId), pageSize],
     queryFn: (page) => getFollowList(userId, segment, page, pageSize),
     enabled: enabled && !!userId,
     staleTime: STALE_TIME.DEFAULT,
@@ -17,6 +17,10 @@ const followListQuery = (
 
 export const profileQueries = {
   all: () => ['profile'] as const,
+
+  /** 한 사람의 팔로워·팔로잉 목록 (쪽 크기와 무관) — 관계가 바뀐 사람의 목록만 다시 받을 때 쓴다 */
+  followListKey: (segment: FollowSegment, userId: string) =>
+    [...profileQueries.all(), segment, userId] as const,
 
   me: () =>
     createQuery({

@@ -16,6 +16,7 @@ export const useSubmitCommunityPostForm = (postId?: string) => {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const mutation = useMutation({
+    meta: { activity: true },
     mutationFn: ({ input, signal }: { input: CommunityPostFormInput; signal: AbortSignal }) =>
       submitCommunityPostForm(input, postId, signal),
     retry: false,

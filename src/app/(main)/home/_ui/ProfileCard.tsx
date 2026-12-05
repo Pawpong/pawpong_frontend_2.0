@@ -28,7 +28,12 @@ import { normalizeApiError } from '@/shared/api'
 import { formatBreederLocation } from '@/shared/lib/formatBreederLocation'
 import { profileQueries } from '@/entities/profile'
 import { useLoginGuard } from '@/shared/lib/useLoginGuard'
-import { useFollowUser, useUnfollowUser, useRemoveFollower } from '@/features/profile'
+import {
+  useFollowUser,
+  useIsFollowPending,
+  useUnfollowUser,
+  useRemoveFollower,
+} from '@/features/profile'
 import { useCreateOrGetChatRoom } from '@/features/send-message'
 import type {
   AdopterPublicProfile,
@@ -170,7 +175,7 @@ interface VisitorActionsProps {
 const FollowActionButton = ({ targetId, isFollowing }: VisitorActionsProps) => {
   const follow = useFollowUser()
   const unfollow = useUnfollowUser()
-  const isPending = follow.isPending || unfollow.isPending
+  const isPending = useIsFollowPending(targetId)
   const { guard, isPromptOpen, setPromptOpen } = useLoginGuard()
   const error = follow.error ?? unfollow.error
 
