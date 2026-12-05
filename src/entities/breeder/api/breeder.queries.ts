@@ -22,6 +22,7 @@ import {
   getBreederApplicationForm,
   getReceivedApplications,
   getReceivedApplicationDetail,
+  getMyReceivedReview,
   getMyReceivedReviews,
 } from './breeder.api'
 
@@ -109,9 +110,18 @@ export const breederQueries = {
       enabled: !!applicationId,
     }),
 
+  myReviewsAll: () => [...breederQueries.all(), 'my-reviews'] as const,
+
   myReviews: (params: MyReviewsParams = {}, limit = 10) =>
     createInfiniteQuery<BreederMyReviewItem>({
-      queryKey: [...breederQueries.all(), 'my-reviews', params, limit],
+      queryKey: [...breederQueries.myReviewsAll(), params, limit],
       queryFn: (page) => getMyReceivedReviews({ ...params, page, limit }),
+    }),
+
+  myReview: (reviewId: string) =>
+    createQuery({
+      queryKey: [...breederQueries.all(), 'my-review', reviewId],
+      queryFn: () => getMyReceivedReview(reviewId),
+      enabled: !!reviewId,
     }),
 }

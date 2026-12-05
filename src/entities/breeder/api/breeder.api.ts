@@ -135,3 +135,11 @@ export const getMyReceivedReviews = (params: MyReviewsParams = {}) =>
       { params },
     )
     .then(unwrap)
+
+/** 내게 달린 후기 하나 (브리더 관리) — 목록 항목과 같은 모양. 남의 후기·없는 후기는 404 */
+export const getMyReceivedReview = (reviewId: string) =>
+  apiClient
+    .get<ApiResponseFull<BreederMyReviewItem>>(
+      `${API_VERSION}/breeder-management/my-reviews/${reviewId}`,
+    )
+    .then(unwrap)
