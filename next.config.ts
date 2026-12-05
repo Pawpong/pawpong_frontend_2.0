@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
       // 분양글·게시글 임시저장 목록을 /drafts 한 화면으로 합쳤다
       { source: '/adoption/drafts', destination: '/drafts', permanent: false },
       { source: '/community/drafts', destination: '/drafts', permanent: false },
+      // 예전 마이홈·인증 서류 주소 — 앱 안 링크는 없지만 옛 북마크·외부 링크가 남아 있다
+      { source: '/my', destination: '/home', permanent: false },
+      { source: '/verify', destination: '/profile/verification', permanent: false },
     ]
   },
   // 앱 딥링크 검증 파일.
