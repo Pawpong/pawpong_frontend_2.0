@@ -15,7 +15,5 @@ export const homeLoadErrorProps = (
   returnUrl: `/home/${userId}`,
 })
 
-/** 본문 대신 그릴 때의 높이 — 상단 바(3.5rem)를 뺀 화면 */
-export const HOME_LOAD_ERROR_CLASS = 'min-h-[calc(100dvh-3.5rem)]'
 /** 보이던 홈 위에 작게 */
 export const HOME_LOAD_ERROR_INLINE_CLASS = 'page-shell mt-4 flex flex-wrap items-center gap-3'

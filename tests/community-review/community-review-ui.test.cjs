@@ -166,6 +166,7 @@ test('보류 상세는 두 레이아웃 모두 댓글 작성과 반응 및 공�
       DeleteConfirmModal: () => null,
       LoginPromptModal: () => null,
       LoadErrorState: () => null,
+      LoadErrorBanner: () => null,
     },
     '@/shared/lib/normalizeReturnUrl': { withReturnUrl: (href) => href },
     '@/entities/community': {

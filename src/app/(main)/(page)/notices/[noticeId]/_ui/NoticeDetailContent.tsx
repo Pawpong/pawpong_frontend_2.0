@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { noticeQueries } from '@/entities/notice'
 import { readLoadResult } from '@/shared/api'
 import { formatDate } from '@/shared/lib/formatDate'
-import { Badge, LoadErrorState } from '@/shared/ui'
+import { Badge, LoadErrorBanner, LoadErrorState } from '@/shared/ui'
 import { NoticeDetailFrame, NoticeDetailLoading } from './NoticeDetailFrame'
 
 /** 공지사항 상세. GET /api/v2/notice/{noticeId} */
@@ -33,7 +33,12 @@ const NoticeDetailContent = ({ noticeId }: { noticeId: string }) => {
 
   return (
     <NoticeDetailFrame>
-      {view && <LoadErrorState view={view} layout={data ? 'inline' : 'block'} {...errorProps} />}
+      {view &&
+        (data ? (
+          <LoadErrorBanner view={view} {...errorProps} />
+        ) : (
+          <LoadErrorState view={view} {...errorProps} />
+        ))}
 
       {data && (
         <section className="rounded-xl border border-neutral-150 bg-white p-4 shadow-[0_7px_7px_rgba(55,55,55,0.06)] tab:p-6">

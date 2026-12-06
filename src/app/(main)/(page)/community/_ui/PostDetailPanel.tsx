@@ -8,6 +8,7 @@ import type { CommunityPostDetail } from '@/shared/types'
 import {
   DeleteConfirmModal,
   ImageCarousel,
+  LoadErrorBanner,
   LoadErrorState,
   LoginPromptModal,
   ProfileAvatar,
@@ -158,31 +159,31 @@ const PostDetailPanel = ({
     return (
       <div
         className={cn(
-          isPage ? 'flex min-h-64 w-full flex-col' : 'flex h-full min-h-0 w-full flex-col',
+          isPage ? 'flex w-full flex-col' : 'flex h-full min-h-0 w-full flex-col',
           className,
         )}
       >
         <div className="flex shrink-0 items-center justify-end px-4 py-2">{trailingAction}</div>
-        <LoadErrorState
-          {...errorProps}
-          goneMessage={
-            followersOnly
-              ? '팔로워에게만 공개된 게시글이에요.'
-              : '삭제되었거나 볼 수 없는 게시글이에요.'
-          }
-          exit={exit}
-          className="min-h-0 flex-1"
-        />
+        {/* 팝업은 닫기 줄 아래 남은 공간의 가운데 — 페이지는 안내 칸이 정한 자리 그대로 */}
+        <div className={isPage ? undefined : 'flex min-h-0 flex-1 flex-col justify-center'}>
+          <LoadErrorState
+            {...errorProps}
+            goneMessage={
+              followersOnly
+                ? '팔로워에게만 공개된 게시글이에요.'
+                : '삭제되었거나 볼 수 없는 게시글이에요.'
+            }
+            exit={exit}
+          />
+        </div>
       </div>
     )
   }
 
   // 일시 실패(5xx·네트워크·429)는 보이던 글을 그대로 두고 위에 작게 알린다
   const staleNotice = view && (
-    <LoadErrorState
+    <LoadErrorBanner
       {...errorProps}
-      goneMessage=""
-      layout="inline"
       className={
         isPage
           ? 'mb-4 flex flex-wrap items-center gap-3'

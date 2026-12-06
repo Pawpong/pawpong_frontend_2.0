@@ -23,15 +23,16 @@ interface LoadErrorStateProps {
   isRetrying?: boolean
   /** auth — 로그인 뒤 돌아올 주소 (팝업은 지금 주소가 아니라 콘텐츠 상세 주소) */
   returnUrl?: string
-  /**
-   * block: 본문 대신 그린다(처음부터 못 받았거나, 없어졌거나, 볼 수 없게 된 경우).
-   * inline: 이미 보이던 본문 위에 작게 — 일시 실패라 본문은 그대로 둔다.
-   */
-  layout?: 'block' | 'inline'
-  className?: string
 }
 
 const BUSY_MESSAGE = '요청이 많아요. 잠시 후 다시 시도해 주세요.'
+
+/**
+ * 높이·위치는 여기서만 정한다 — 화면마다 높이를 넘기던 때는 같은 안내가 폰에서 275~529px 로 흩어졌다.
+ * 화면 절반 높이 칸의 가운데. flex-1 처럼 감싸는 틀에 따라 달라지는 값은 쓰지 않는다
+ * (홈·분양은 틀이 세로로 늘어나 flex-1 이 화면 전체를 채웠다). 팝업 가운데 정렬은 팝업이 감싸서 한다.
+ */
+const STATE_AREA = 'min-h-[50dvh]'
 
 const ExitLink = ({ exit }: { exit?: LoadErrorExit }) =>
   exit &&
@@ -42,8 +43,8 @@ const ExitLink = ({ exit }: { exit?: LoadErrorExit }) =>
   ))
 
 /**
- * 상세 화면 조회 실패 안내 — 판정(readLoadResult)·문구·나가는 길을 받아 그리기만 한다.
- * 무엇을 '없음'으로 볼지는 상세 쿼리(toUnavailable)가, 본문을 내릴지는 readLoadResult 가 정한다.
+ * 상세 화면이 본문 대신 그리는 조회 실패 안내 — 판정(readLoadResult)·문구·나가는 길을 받아 그리기만 한다.
+ * 무엇을 '없음'으로 볼지는 상세 쿼리(toUnavailable)가 정한다. 보이던 본문 위에 작게 알릴 때는 LoadErrorBanner.
  */
 const LoadErrorState = ({
   view,
@@ -53,27 +54,14 @@ const LoadErrorState = ({
   onRetry,
   isRetrying,
   returnUrl = '/',
-  layout = 'block',
-  className,
 }: LoadErrorStateProps) => {
-  if (layout === 'inline')
-    return (
-      <div className={className ?? 'mb-4 flex flex-wrap items-center gap-3'}>
-        <AlertMessage
-          status="error"
-          message={view === 'busy' ? BUSY_MESSAGE : '최신 정보를 불러오지 못했어요.'}
-        />
-        <RetryButton onRetry={onRetry} isRetrying={isRetrying} />
-      </div>
-    )
-
   if (view === 'gone')
     return (
       <AsyncState
         status="empty"
         message={goneMessage}
         action={<ExitLink exit={exit} />}
-        className={className}
+        className={STATE_AREA}
       />
     )
   if (view === 'forbidden')
@@ -82,7 +70,7 @@ const LoadErrorState = ({
         status="empty"
         message="볼 수 있는 권한이 없어요."
         action={<ExitLink exit={exit} />}
-        className={className}
+        className={STATE_AREA}
       />
     )
   if (view === 'auth')
@@ -97,7 +85,7 @@ const LoadErrorState = ({
             className="min-h-11"
           />
         }
-        className={className}
+        className={STATE_AREA}
       />
     )
   return (
@@ -106,10 +94,29 @@ const LoadErrorState = ({
       message={view === 'busy' ? BUSY_MESSAGE : failedMessage}
       onRetry={onRetry}
       isRetrying={isRetrying}
-      className={className}
+      className={STATE_AREA}
     />
   )
 }
 
-export { LoadErrorState }
+interface LoadErrorBannerProps {
+  view: LoadErrorView
+  onRetry: () => void
+  isRetrying?: boolean
+  /** 본문 위 자리 맞춤(여백·좌우 틀)만 — 높이는 받지 않는다 */
+  className?: string
+}
+
+/** 일시 실패(5xx·네트워크·429) — 보이던 본문은 그대로 두고 위에 한 줄로 알린다 */
+const LoadErrorBanner = ({ view, onRetry, isRetrying, className }: LoadErrorBannerProps) => (
+  <div className={className ?? 'mb-4 flex flex-wrap items-center gap-3'}>
+    <AlertMessage
+      status="error"
+      message={view === 'busy' ? BUSY_MESSAGE : '최신 정보를 불러오지 못했어요.'}
+    />
+    <RetryButton onRetry={onRetry} isRetrying={isRetrying} />
+  </div>
+)
+
+export { LoadErrorState, LoadErrorBanner }
 export type { LoadErrorStateProps, LoadErrorExit }

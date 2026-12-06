@@ -1,14 +1,10 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { LoadErrorState } from '@/shared/ui'
+import { LoadErrorBanner, LoadErrorState } from '@/shared/ui'
 import { HomeSkeleton } from '../../_ui/HomeSkeleton'
 import { readLoadResult, transientQueryRecoveryOptions } from '@/shared/api'
-import {
-  HOME_LOAD_ERROR_CLASS,
-  HOME_LOAD_ERROR_INLINE_CLASS,
-  homeLoadErrorProps,
-} from '../_lib/homeLoadError'
+import { HOME_LOAD_ERROR_INLINE_CLASS, homeLoadErrorProps } from '../_lib/homeLoadError'
 import { useGnbHeight } from '@/shared/lib/useGnbHeight'
 import { adopterQueries } from '@/entities/adopter'
 import { HomeColumns } from '../../_ui/HomeColumns'
@@ -39,14 +35,12 @@ const UserHomeContent = ({ userId }: UserHomeContentProps) => {
   )
   if (!profile) {
     if (!view) return <HomeSkeleton />
-    return <LoadErrorState {...errorProps} className={HOME_LOAD_ERROR_CLASS} />
+    return <LoadErrorState {...errorProps} />
   }
 
   return (
     <div className="flex w-full flex-col">
-      {view && (
-        <LoadErrorState {...errorProps} layout="inline" className={HOME_LOAD_ERROR_INLINE_CLASS} />
-      )}
+      {view && <LoadErrorBanner {...errorProps} className={HOME_LOAD_ERROR_INLINE_CLASS} />}
       <PublicHomeProfileSection kind="adopter" profile={profile} />
 
       {/* 손으로 복제하던 2단 골격 → HomeColumns 공유 (pc: 프리픽스라 tab 구간이 빠져 있었다) */}

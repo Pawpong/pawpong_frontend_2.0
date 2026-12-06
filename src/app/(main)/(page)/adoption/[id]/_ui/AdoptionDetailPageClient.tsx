@@ -3,7 +3,7 @@
 import { useParams } from 'next/navigation'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { readLoadResult } from '@/shared/api'
-import { LoadErrorState } from '@/shared/ui'
+import { LoadErrorBanner, LoadErrorState } from '@/shared/ui'
 import { adoptionQueries } from '@/entities/adoption'
 import { AdoptionDetailContent } from './AdoptionDetailContent'
 import { AdoptionDetailSkeleton } from './AdoptionDetailSkeleton'
@@ -41,18 +41,11 @@ const AdoptionDetailPageClient = () => {
     returnUrl: `/adoption/${petId}`,
   }
 
-  if (!pet) {
-    return (
-      <LoadErrorState
-        {...errorProps}
-        className="min-h-[calc(100dvh-3rem)] tab:min-h-[calc(100dvh-3.5rem)]"
-      />
-    )
-  }
+  if (!pet) return <LoadErrorState {...errorProps} />
 
   return (
     <>
-      {view && <LoadErrorState {...errorProps} layout="inline" />}
+      {view && <LoadErrorBanner {...errorProps} />}
       <AdoptionDetailContent detail={mapAdoptionDetail(pet, otherPets?.pages[0]?.items)} />
     </>
   )
