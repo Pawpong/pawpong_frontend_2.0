@@ -50,6 +50,7 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
     watch,
     isValid,
     isPending,
+    isBusy,
     showGuard,
     confirmExit,
     cancelExit,
@@ -202,10 +203,11 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
           secondary={{
             label: isSavingDraft ? DRAFT_SAVING_LABEL : DRAFT_SAVE_LABEL,
             onClick: saveDraft,
+            disabled: isBusy,
           }}
           primary={{
             type: 'submit',
-            disabled: !isValid || isPending,
+            disabled: !isValid || isBusy,
             label: isPending ? (
               '제출 중…'
             ) : (
@@ -248,7 +250,7 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
         direction="row"
         actions={[
           { label: '그만두기', intent: 'secondary', onClick: giveUpFromConsult },
-          { label: '상담하기', intent: 'primary', onClick: confirmConsult },
+          { label: '상담하기', intent: 'primary', onClick: confirmConsult, disabled: isBusy },
         ]}
       />
     </div>

@@ -73,32 +73,7 @@ const ctaBar = (props) => {
   )
 }
 
-const applyPage = (userRole) => {
-  const page = loadTypescript('src/app/(main)/(page)/adoption/[id]/apply/page.tsx', {
-    'next/navigation': { useParams: () => ({ id: 'pet-1' }) },
-    '@tanstack/react-query': { useQuery: () => ({ isPending: false, data: { id: 'pet-1' } }) },
-    '@/shared/ui': {
-      AsyncState: ({ status, message, action }) =>
-        createElement('div', { 'data-state': status }, message, action),
-      DetailLink: ({ href, label }) => createElement('a', { href }, label),
-    },
-    '@/entities/adoption': { adoptionQueries: { detail: () => ({}) } },
-    '@/shared/api': { isUnavailable: () => false },
-    '@/features/auth': { useAuthStatus: () => ({ userRole }) },
-    '@/shared/lib/useAuthStatus': { useAuthStatus: () => ({ userRole }) },
-    '@/shared/lib/useLoginGuard': { useAuthStatus: () => ({ userRole }) },
-    '../_lib/mapAdoptionDetail': { mapAdoptionDetail: (data) => data },
-    './_ui/ApplicationForm': { ApplicationForm: () => createElement('form') },
-  })
-  return renderToStaticMarkup(createElement(page.default))
-}
-
-test('브리더가 신청 주소로 바로 들어오면 신청서 대신 이유와 분양글로 돌아갈 링크를 보여준다', () => {
-  assert.match(applyPage('adopter'), /<form>/)
-  const breeder = applyPage('breeder')
-  assert.doesNotMatch(breeder, /<form>/)
-  assert.match(breeder, /입양 신청은 입양자만 할 수 있어요\.<a href="\/adoption\/pet-1">/)
-})
+// 신청 주소로 바로 들어온 브리더 차단은 tests/component/adoption-apply.test.tsx 에서 확인한다
 
 test('브리더에게는 신청 버튼만 이유와 함께 비활성으로 바꾸고 문의하기는 남긴다', () => {
   assert.match(ctaBar({}), /href="\/adoption\/pet-1\/apply"/)

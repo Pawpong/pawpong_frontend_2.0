@@ -55,6 +55,18 @@ export const adoptionQueries = {
       staleTime: STALE_TIME.DEFAULT,
     }),
 
+  // 신청 화면이 들어올 때 한 번만 받는 상세 — 캐시를 남기지 않아(gcTime 0) 들어올 때마다 서버의 최신 응답으로 판단한다.
+  // 상세 캐시를 같이 쓰면 예전 응답이나 캐시를 고친 값으로 신청서를 열 수 있다
+  applyCheck: (petId: string) => ({
+    queryKey: [...adoptionQueries.all(), 'apply-check', petId] as const,
+    queryFn: () => getAdoptionDetail(petId).catch(toUnavailable([400, 404])),
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  }),
+
   myFavoritesAll: () => [...adoptionQueries.all(), 'myFavorites'] as const,
 
   myFavorites: (status?: PetStatus, pageSize = 15) =>
