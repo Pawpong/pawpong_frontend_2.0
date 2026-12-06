@@ -9,7 +9,7 @@ import { breederQueries } from '@/entities/breeder'
 import type { BreederPublicProfile } from '@/shared/types'
 
 // 공개 홈은 입양자로 먼저 찾고, '입양자 아님'(400·404)이면 브리더로 찾는다 (#766).
-// 다른 오류(403·429·5xx)는 브리더로 오판하지 않고, 둘 다 없을 때만 '찾을 수 없는 홈'이다.
+// 다른 오류(401·429·5xx)는 브리더로 오판하지 않고, 둘 다 없을 때만 '찾을 수 없는 홈'이다.
 // 보던 홈이 없어졌으면 캐시에 프로필이 남아 있어도 내린다.
 
 const BREEDER: BreederPublicProfile = {
@@ -107,19 +107,11 @@ test('브리더 조회가 500 이면 없는 홈이 아니라 다시 시도', asy
   await expect.element(page.getByRole('button', { name: '다시 시도' })).toBeVisible()
 })
 
-test('입양자 조회 403 은 브리더로 넘어가지 않고 권한 안내', async () => {
-  replies = { adopter: { status: 403 }, breeder: { data: BREEDER } }
-  await renderHome()
-
-  await expect.element(page.getByText('볼 수 있는 권한이 없어요.')).toBeVisible()
-  expect(breederRequested()).toBe(false)
-})
-
-test('입양자 조회 429 는 브리더로 넘어가지 않고 잠시 후 다시 시도', async () => {
+test('입양자 조회 429 는 브리더로 넘어가지 않고 다시 시도', async () => {
   replies = { adopter: { status: 429 }, breeder: { data: BREEDER } }
   await renderHome()
 
-  await expect.element(page.getByText('요청이 많아요. 잠시 후 다시 시도해 주세요.')).toBeVisible()
+  await expect.element(page.getByText('프로필을 불러오지 못했어요.')).toBeVisible()
   await expect.element(page.getByRole('button', { name: '다시 시도' })).toBeVisible()
   expect(breederRequested()).toBe(false)
 })
@@ -159,7 +151,7 @@ test('없어진 입양자 홈을 닫았다 다시 열어도 브리더로 넘기�
   expect(breederRequested()).toBe(false)
 })
 
-test('이미 열린 브리더 홈이 다시 받을 때 403 이면 입양자로 넘기지 않고 권한 안내', async () => {
+test('이미 열린 브리더 홈이 다시 받을 때 403 이면 입양자로 넘기지 않고 찾을 수 없는 홈', async () => {
   replies = { adopter: { status: 429 }, breeder: { status: 403 } }
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   // 한 번 열려 캐시에 남은 브리더 프로필
@@ -170,7 +162,7 @@ test('이미 열린 브리더 홈이 다시 받을 때 403 이면 입양자로 �
     </QueryClientProvider>,
   )
 
-  await expect.element(page.getByText('볼 수 있는 권한이 없어요.')).toBeVisible()
+  await expect.element(page.getByText('찾을 수 없는 홈이에요.')).toBeVisible()
   expect(requested.some((url) => url.includes('/profile/users/'))).toBe(false)
 })
 

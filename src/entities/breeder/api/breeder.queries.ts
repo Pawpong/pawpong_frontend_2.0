@@ -33,8 +33,7 @@ export const breederQueries = {
     createQuery({
       queryKey: [...breederQueries.all(), 'public-profile', breederId],
       // 없는 브리더는 400 (404 도 함께 허용)
-      queryFn: () =>
-        getBreederPublicProfile(breederId).catch(toUnavailable(['badRequest', 'notFound'])),
+      queryFn: () => getBreederPublicProfile(breederId).catch(toUnavailable([400, 404])),
       enabled: !!breederId,
       staleTime: STALE_TIME.VERY_LONG,
     }),

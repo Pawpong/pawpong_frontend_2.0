@@ -35,7 +35,7 @@ const NoticeDetailContent = ({ noticeId }: { noticeId: string }) => {
     <NoticeDetailFrame>
       {view &&
         (data ? (
-          <LoadErrorBanner view={view} {...errorProps} />
+          <LoadErrorBanner {...errorProps} />
         ) : (
           <LoadErrorState view={view} {...errorProps} />
         ))}
