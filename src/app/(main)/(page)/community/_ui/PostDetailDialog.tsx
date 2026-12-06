@@ -30,7 +30,11 @@ const PostDetailDialog = ({
           : 'max-w-6xl'
       }
     >
-      <PostDetailPanel postId={postId} layout={isLapUp ? 'side-by-side' : 'stacked'} />
+      <PostDetailPanel
+        postId={postId}
+        layout={isLapUp ? 'side-by-side' : 'stacked'}
+        onClose={() => onOpenChange(false)}
+      />
     </MediaDialog>
   )
 }

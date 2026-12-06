@@ -22,6 +22,8 @@ export {
   STALE_TIME,
 } from './queryFactory'
 export { getTransientErrorRefetchInterval, transientQueryRecoveryOptions } from './queryRecovery'
+export { classifyLoadError, loadErrorView, hidesLoadedContent } from './loadError'
+export type { LoadErrorKind, LoadErrorView } from './loadError'
 export {
   deleteFile,
   uploadAvailablePetPhoto,

@@ -71,6 +71,7 @@ const usePostDetail = (postId: string, publicPost?: CommunityPostDetail) => {
     post,
     isPending,
     isError,
+    error: postQuery.error,
     refetch: postQuery.refetch,
     isFetching: postQuery.isFetching,
     isOwner,

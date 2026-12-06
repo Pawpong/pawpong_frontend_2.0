@@ -7,8 +7,9 @@ import { profileQueries } from '@/entities/profile'
 import { adopterQueries } from '@/entities/adopter'
 import { breederQueries } from '@/entities/breeder'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
-import { isApiError, transientQueryRecoveryOptions } from '@/shared/api'
-import { AsyncState } from '@/shared/ui'
+import { classifyLoadError, loadErrorView, transientQueryRecoveryOptions } from '@/shared/api'
+import { LoadErrorState } from '@/shared/ui'
+import { HOME_LOAD_ERROR_CLASS, homeLoadErrorProps } from '../_lib/homeLoadError'
 import { UserHomeContent } from './UserHomeContent'
 import { BreederHomeContent } from './BreederHomeContent'
 import { HomeSkeleton } from '../../_ui/HomeSkeleton'
@@ -47,10 +48,10 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   })
   const { data: adopterProfile, error: adopterError, isError: isAdopterError } = adopterProfileQuery
 
-  // 현재 API는 브리더 ID를 입양자 공개 프로필에 조회하면 400을 반환한다. 향후 404로
-  // 정상화되는 경우도 함께 허용하되, 네트워크/5xx 오류를 브리더로 오판하지 않는다.
-  const isNotAdopter =
-    isApiError(adopterError) && (adopterError.status === 400 || adopterError.status === 404)
+  // 처음 역할을 찾는 단계에서만 쓰는 신호 — 입양자 조회가 '입양자 아님'(브리더 ID 면 400, 없는 ID 면 404)이면
+  // 브리더 조회로 넘어간다. 401·403·429·5xx·네트워크는 브리더로 오판하지 않고 그 안내를 보인다.
+  const adopterErrorKind = isAdopterError ? classifyLoadError(adopterError) : null
+  const isNotAdopter = adopterErrorKind === 'notFound' || adopterErrorKind === 'badRequest'
 
   useEffect(() => {
     if (isMine) router.replace('/home')
@@ -66,26 +67,30 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   // transientQueryRecoveryOptions 로 재조회가 성공하면 /home 으로 리다이렉트된다.
   // (신고 버튼은 쿠키의 userRole 로 이미 막혀 있어 이 경로와 무관하다)
 
+  // 이미 입양자로 확인된 홈은 그 프로필의 응답으로만 결정한다 — 다시 받다 404 가 와도(캐시에 프로필이 남음)
+  // 브리더로 넘기지 않고 UserHomeContent 가 '찾을 수 없는 홈'을 보인다
+  if (adopterProfile) {
+    return <UserHomeContent userId={userId} />
+  }
+
   // 서버가 브리더 프로필을 받아 왔거나, 입양자 조회가 '입양자 아님'으로 끝났으면 브리더다
-  const isBreeder = !!knownBreeder || (isAdopterError && isNotAdopter)
+  const isBreeder = !!knownBreeder || isNotAdopter
   if (isBreeder) {
     return <BreederHomeContent userId={userId} />
   }
 
   if (isAdopterError) {
     return (
-      <AsyncState
-        status="error"
-        message="프로필을 불러오지 못했어요."
-        onRetry={() => void adopterProfileQuery.refetch()}
-        isRetrying={adopterProfileQuery.isFetching}
-        className="min-h-[calc(100dvh-3.5rem)]"
+      <LoadErrorState
+        {...homeLoadErrorProps(
+          userId,
+          loadErrorView(adopterError, []),
+          () => void adopterProfileQuery.refetch(),
+          adopterProfileQuery.isFetching,
+        )}
+        className={HOME_LOAD_ERROR_CLASS}
       />
     )
-  }
-
-  if (adopterProfile) {
-    return <UserHomeContent userId={userId} />
   }
 
   return <HomeSkeleton />
