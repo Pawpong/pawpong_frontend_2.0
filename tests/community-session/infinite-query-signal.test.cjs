@@ -8,6 +8,7 @@ test('무한 목록의 페이지와 취소 신호를 함께 전달하고 다음 
       infiniteQueryOptions: (value) => value,
       queryOptions: (value) => value,
     },
+    './loadError': { isUnavailable: () => false },
   })
   const requests = []
   const options = createInfiniteQuery({

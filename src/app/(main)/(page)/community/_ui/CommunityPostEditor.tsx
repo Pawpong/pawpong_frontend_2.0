@@ -83,6 +83,7 @@ import {
 } from '@/widgets/post-form'
 import type { CommunityPetType, CommunityPostDetail, CommunityPostStatus } from '@/shared/types'
 import { PAGE_TITLE } from '@/shared/config'
+import { isUnavailable } from '@/shared/api'
 
 interface CommunityPostEditorProps {
   /** 전달하면 수정 모드 — 기존 게시글로 폼을 채운다 */
@@ -593,7 +594,7 @@ const CommunityPostEditor = ({
     refetchOnMount: 'always',
     throwOnError: false,
   })
-  const post = postQuery.data
+  const post = isUnavailable(postQuery.data) ? undefined : postQuery.data
   // 수정 모드에서만 내 프로필 조회 — 비로그인이면 api client 인터셉터가 /login 으로 보낸다
   const meQuery = useQuery({
     ...profileQueries.me(),

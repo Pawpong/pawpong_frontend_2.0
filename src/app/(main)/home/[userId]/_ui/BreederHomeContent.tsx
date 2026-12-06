@@ -2,9 +2,14 @@
 
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AsyncState } from '@/shared/ui'
+import { LoadErrorState } from '@/shared/ui'
 import { HomeSkeleton } from '../../_ui/HomeSkeleton'
-import { transientQueryRecoveryOptions } from '@/shared/api'
+import { readLoadResult, transientQueryRecoveryOptions } from '@/shared/api'
+import {
+  HOME_LOAD_ERROR_CLASS,
+  HOME_LOAD_ERROR_INLINE_CLASS,
+  homeLoadErrorProps,
+} from '../_lib/homeLoadError'
 import { breederQueries } from '@/entities/breeder'
 import { HomeTabs, TabsContent } from '../../_ui/HomeTabs'
 import { BREEDER_HOME_TABS, CARD_GRID } from '../../_lib/constants'
@@ -27,18 +32,18 @@ const BreederHomeContent = ({ userId }: BreederHomeContentProps) => {
     refetchOnMount: 'always',
     throwOnError: false,
   })
-  const profile = profileQuery.data
+  const { content: profile, view } = readLoadResult(profileQuery.data, profileQuery.error)
+  // 브리더 홈 — 입양자 조회가 '입양자 아님'으로 끝났거나 서버가 브리더로 찾아 온 경우에만 온다.
+  // 브리더 조회까지 없음(400)이면 그때 '찾을 수 없는 홈'이다. 5xx·네트워크는 다시 시도
+  const errorProps = homeLoadErrorProps(
+    userId,
+    view ?? 'failed',
+    () => void profileQuery.refetch(),
+    profileQuery.isFetching,
+  )
   if (!profile) {
-    if (!profileQuery.isError) return <HomeSkeleton />
-    return (
-      <AsyncState
-        status="error"
-        message="프로필을 불러오지 못했어요."
-        onRetry={() => void profileQuery.refetch()}
-        isRetrying={profileQuery.isFetching}
-        className="min-h-[calc(100dvh-3.5rem)]"
-      />
-    )
+    if (!view) return <HomeSkeleton />
+    return <LoadErrorState {...errorProps} className={HOME_LOAD_ERROR_CLASS} />
   }
 
   const introProps = {
@@ -49,6 +54,9 @@ const BreederHomeContent = ({ userId }: BreederHomeContentProps) => {
 
   return (
     <div className="flex w-full flex-col">
+      {view && (
+        <LoadErrorState {...errorProps} layout="inline" className={HOME_LOAD_ERROR_INLINE_CLASS} />
+      )}
       <PublicHomeProfileSection kind="breeder" profile={profile} />
 
       <HomeTabs

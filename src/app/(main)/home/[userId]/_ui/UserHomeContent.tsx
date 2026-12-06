@@ -1,9 +1,14 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { AsyncState } from '@/shared/ui'
+import { LoadErrorState } from '@/shared/ui'
 import { HomeSkeleton } from '../../_ui/HomeSkeleton'
-import { transientQueryRecoveryOptions } from '@/shared/api'
+import { readLoadResult, transientQueryRecoveryOptions } from '@/shared/api'
+import {
+  HOME_LOAD_ERROR_CLASS,
+  HOME_LOAD_ERROR_INLINE_CLASS,
+  homeLoadErrorProps,
+} from '../_lib/homeLoadError'
 import { useGnbHeight } from '@/shared/lib/useGnbHeight'
 import { adopterQueries } from '@/entities/adopter'
 import { HomeColumns } from '../../_ui/HomeColumns'
@@ -23,22 +28,25 @@ const UserHomeContent = ({ userId }: UserHomeContentProps) => {
     refetchOnMount: false,
     throwOnError: false,
   })
-  const profile = profileQuery.data
+  const { content: profile, view } = readLoadResult(profileQuery.data, profileQuery.error)
+  // 입양자로 확인된 홈 — 이 프로필의 응답으로만 결정한다(브리더로 넘기지 않는다).
+  // 없어졌으면(404) 보이던 홈을 내리고, 일시 실패면 보이던 홈 위에 작게 알린다
+  const errorProps = homeLoadErrorProps(
+    userId,
+    view ?? 'failed',
+    () => void profileQuery.refetch(),
+    profileQuery.isFetching,
+  )
   if (!profile) {
-    if (!profileQuery.isError) return <HomeSkeleton />
-    return (
-      <AsyncState
-        status="error"
-        message="프로필을 불러오지 못했어요."
-        onRetry={() => void profileQuery.refetch()}
-        isRetrying={profileQuery.isFetching}
-        className="min-h-[calc(100dvh-3.5rem)]"
-      />
-    )
+    if (!view) return <HomeSkeleton />
+    return <LoadErrorState {...errorProps} className={HOME_LOAD_ERROR_CLASS} />
   }
 
   return (
     <div className="flex w-full flex-col">
+      {view && (
+        <LoadErrorState {...errorProps} layout="inline" className={HOME_LOAD_ERROR_INLINE_CLASS} />
+      )}
       <PublicHomeProfileSection kind="adopter" profile={profile} />
 
       {/* 손으로 복제하던 2단 골격 → HomeColumns 공유 (pc: 프리픽스라 tab 구간이 빠져 있었다) */}

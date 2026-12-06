@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { AsyncState, DetailLink } from '@/shared/ui'
 import { adoptionQueries } from '@/entities/adoption'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
+import { isUnavailable } from '@/shared/api'
 import { mapAdoptionDetail } from '../_lib/mapAdoptionDetail'
 import { ApplicationForm } from './_ui/ApplicationForm'
 
@@ -18,7 +19,7 @@ const AdoptionApplyPage = () => {
     refetchOnMount: 'always',
     throwOnError: false,
   })
-  const { data } = detailQuery
+  const data = isUnavailable(detailQuery.data) ? undefined : detailQuery.data
   const { userRole } = useAuthStatus()
 
   // 입양 신청은 입양자 전용이다(서버 403). 상세의 신청 버튼은 브리더에게 내려가 있지만,

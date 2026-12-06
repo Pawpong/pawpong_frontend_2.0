@@ -81,6 +81,7 @@ test('재심사 화면 이탈 후 늦은 응답은 상세 캐시와 목록을 �
       useMutation: (options) => options,
     },
     '@/entities/community': { communityQueries: { detailKey: () => [] } },
+    '@/shared/api': unavailableApi,
     '@/shared/lib/useAccessToken': { useAccessToken: () => 'synthetic-token' },
     '../api/communityReview.api': { requestCommunityPostReview: () => wait.promise },
     '../api/community.cache': { invalidateCommunityPostData: async () => updates.push('list') },
@@ -92,6 +93,31 @@ test('재심사 화면 이탈 후 늦은 응답은 상세 캐시와 목록을 �
   wait.resolve(post())
   await assert.rejects(pending)
   assert.deepEqual(updates, [])
+})
+
+const unavailableApi = { isUnavailable: (data) => data?.kind === 'unavailable' }
+
+// 심사 응답이 늦게 와도, 그 사이 상세 조회가 볼 수 없다고 확인한 값을 덮지 않는다 (#766)
+test('늦게 온 심사 결과는 상세 캐시의 볼 수 없음 값을 덮지 않음', async () => {
+  const { session } = sessionFixture()
+  let update
+  const mutation = load('src/features/community/lib/useCommunityReviewRequest.ts', {
+    react: { useRef: (value) => ({ current: value }), useEffect: () => {} },
+    '@tanstack/react-query': {
+      useQueryClient: () => ({ setQueryData: (_key, updater) => (update = updater) }),
+      useMutation: (options) => options,
+    },
+    '@/entities/community': { communityQueries: { detailKey: () => [] } },
+    '@/shared/api': unavailableApi,
+    '@/shared/lib/useAccessToken': { useAccessToken: () => 'synthetic-token' },
+    '../api/communityReview.api': { requestCommunityPostReview: async () => post() },
+    '../api/community.cache': { invalidateCommunityPostData: async () => {} },
+    './communityWriteSession': session,
+  }).useCommunityReviewRequest('synthetic-post')
+  await mutation.mutationFn(true)
+  const forbidden = { kind: 'unavailable', view: 'forbidden' }
+  assert.equal(update(forbidden), forbidden)
+  assert.equal(update(undefined).postId, 'synthetic-post')
 })
 
 test('완료 결과로 패널이 교체되어도 성공을 취소로 오인하지 않음', async () => {
@@ -113,6 +139,7 @@ test('완료 결과로 패널이 교체되어도 성공을 취소로 오인하�
       useMutation: (options) => options,
     },
     '@/entities/community': { communityQueries: { detailKey: () => [] } },
+    '@/shared/api': unavailableApi,
     '@/shared/lib/useAccessToken': { useAccessToken: () => 'synthetic-token' },
     '../api/communityReview.api': { requestCommunityPostReview: async () => post() },
     '../api/community.cache': { invalidateCommunityPostData: async () => updates.push('list') },
