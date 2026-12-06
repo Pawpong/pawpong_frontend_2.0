@@ -1,4 +1,10 @@
-import { createQuery, createInfiniteQuery, STALE_TIME, toUnavailable } from '@/shared/api'
+import {
+  createQuery,
+  createInfiniteQuery,
+  STALE_TIME,
+  toUnavailable,
+  type AuthReadSession,
+} from '@/shared/api'
 import type { CommunityPetType, PetStatus, AdoptionSortType } from '@/shared/types'
 import {
   getAdoptionList,
@@ -54,6 +60,19 @@ export const adoptionQueries = {
       enabled: !!petId,
       staleTime: STALE_TIME.DEFAULT,
     }),
+
+  // 신청 화면이 들어올 때 한 번만 받는 상세 — 캐시를 남기지 않아(gcTime 0) 들어올 때마다 서버의 최신 응답으로 판단한다.
+  // 상세 캐시를 같이 쓰면 예전 응답이나 캐시를 고친 값으로 신청서를 열 수 있다.
+  // 내 신청 정보(myApplicationId)가 실려 계정마다 나눈다 — 다른 탭에서 계정을 바꿔도 앞 계정의 응답을 쓰지 않는다
+  applyCheck: (petId: string, session: AuthReadSession | null) => ({
+    queryKey: [...adoptionQueries.all(), 'apply-check', petId, session?.scope ?? 'guest'] as const,
+    queryFn: () => getAdoptionDetail(petId).catch(toUnavailable([400, 404])),
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  }),
 
   myFavoritesAll: () => [...adoptionQueries.all(), 'myFavorites'] as const,
 

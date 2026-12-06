@@ -11,6 +11,7 @@ import {
   NavigationBar,
 } from '@/shared/ui'
 import type { AdoptionDetailDto } from '@/shared/types'
+import type { AuthReadSession } from '@/shared/api'
 import { useApplicationForm } from '../_lib/useApplicationForm'
 import {
   ADOPTION_PLAN_FIELD,
@@ -39,9 +40,11 @@ import {
 
 interface ApplicationFormProps {
   detail: AdoptionDetailDto
+  /** 신청서를 연 계정 — 저장·제출 직전에 아직 같은 계정인지 확인한다 */
+  session: AuthReadSession | null
 }
 
-const ApplicationForm = ({ detail }: ApplicationFormProps) => {
+const ApplicationForm = ({ detail, session }: ApplicationFormProps) => {
   const router = useRouter()
   const {
     register,
@@ -50,6 +53,7 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
     watch,
     isValid,
     isPending,
+    isBusy,
     showGuard,
     confirmExit,
     cancelExit,
@@ -73,7 +77,7 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
     retryProfile,
     toast,
     isFetching: isRetrying,
-  } = useApplicationForm(detail)
+  } = useApplicationForm(detail, session)
 
   const stickyHeader = (
     <div data-page-top className="sticky top-(--header-h) z-sticky frame-bleed bg-white tab:top-14">
@@ -202,10 +206,11 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
           secondary={{
             label: isSavingDraft ? DRAFT_SAVING_LABEL : DRAFT_SAVE_LABEL,
             onClick: saveDraft,
+            disabled: isBusy,
           }}
           primary={{
             type: 'submit',
-            disabled: !isValid || isPending,
+            disabled: !isValid || isBusy,
             label: isPending ? (
               '제출 중…'
             ) : (
@@ -248,7 +253,7 @@ const ApplicationForm = ({ detail }: ApplicationFormProps) => {
         direction="row"
         actions={[
           { label: '그만두기', intent: 'secondary', onClick: giveUpFromConsult },
-          { label: '상담하기', intent: 'primary', onClick: confirmConsult },
+          { label: '상담하기', intent: 'primary', onClick: confirmConsult, disabled: isBusy },
         ]}
       />
     </div>

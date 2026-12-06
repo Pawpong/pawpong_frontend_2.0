@@ -69,3 +69,5 @@ export const DRAFT_RESTORED_MESSAGE =
 export const CONSULT_CONFIRM_TITLE = '브리더와 더 자세한 입양 상담이\n이루어집니다.'
 
 export const SUBMIT_ERROR_FALLBACK = '입양 신청에 실패했습니다.'
+
+export const SESSION_CHANGED_MESSAGE = '로그인 정보가 바뀌었어요. 현재 계정에서 다시 확인해 주세요.'
