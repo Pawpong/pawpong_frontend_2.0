@@ -14,7 +14,7 @@ import {
   transientQueryRecoveryOptions,
 } from '@/shared/api'
 import { LoadErrorState } from '@/shared/ui'
-import { HOME_LOAD_ERROR_CLASS, homeLoadErrorProps } from '../_lib/homeLoadError'
+import { homeLoadErrorProps } from '../_lib/homeLoadError'
 import { UserHomeContent } from './UserHomeContent'
 import { BreederHomeContent } from './BreederHomeContent'
 import { HomeSkeleton } from '../../_ui/HomeSkeleton'
@@ -113,7 +113,6 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
           () => void adopterProfileQuery.refetch(),
           adopterProfileQuery.isFetching,
         )}
-        className={HOME_LOAD_ERROR_CLASS}
       />
     )
   }

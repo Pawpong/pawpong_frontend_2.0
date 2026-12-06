@@ -2,14 +2,10 @@
 
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { LoadErrorState } from '@/shared/ui'
+import { LoadErrorBanner, LoadErrorState } from '@/shared/ui'
 import { HomeSkeleton } from '../../_ui/HomeSkeleton'
 import { readLoadResult, transientQueryRecoveryOptions } from '@/shared/api'
-import {
-  HOME_LOAD_ERROR_CLASS,
-  HOME_LOAD_ERROR_INLINE_CLASS,
-  homeLoadErrorProps,
-} from '../_lib/homeLoadError'
+import { HOME_LOAD_ERROR_INLINE_CLASS, homeLoadErrorProps } from '../_lib/homeLoadError'
 import { breederQueries } from '@/entities/breeder'
 import { HomeTabs, TabsContent } from '../../_ui/HomeTabs'
 import { BREEDER_HOME_TABS, CARD_GRID } from '../../_lib/constants'
@@ -43,7 +39,7 @@ const BreederHomeContent = ({ userId }: BreederHomeContentProps) => {
   )
   if (!profile) {
     if (!view) return <HomeSkeleton />
-    return <LoadErrorState {...errorProps} className={HOME_LOAD_ERROR_CLASS} />
+    return <LoadErrorState {...errorProps} />
   }
 
   const introProps = {
@@ -54,9 +50,7 @@ const BreederHomeContent = ({ userId }: BreederHomeContentProps) => {
 
   return (
     <div className="flex w-full flex-col">
-      {view && (
-        <LoadErrorState {...errorProps} layout="inline" className={HOME_LOAD_ERROR_INLINE_CLASS} />
-      )}
+      {view && <LoadErrorBanner {...errorProps} className={HOME_LOAD_ERROR_INLINE_CLASS} />}
       <PublicHomeProfileSection kind="breeder" profile={profile} />
 
       <HomeTabs
