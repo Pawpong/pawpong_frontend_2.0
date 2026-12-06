@@ -7,14 +7,15 @@ import { adopterQueries } from '@/entities/adopter'
 import { adoptionQueries } from '@/entities/adoption'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
 import { useAuthReadSession } from '@/shared/lib/useAuthReadSession'
-import { readLoadResult, type AuthReadSession } from '@/shared/api'
+import { readLoadResult, type AuthReadSession, type LoadErrorView } from '@/shared/api'
 import type { AdoptionDetailDto } from '@/shared/types'
 import { mapAdoptionDetail } from '../../_lib/mapAdoptionDetail'
+import { blockOf, type ApplyBlock } from '../_lib/applyBlock'
 import { ApplicationForm } from './ApplicationForm'
 
 const STATE_AREA = 'min-h-[50dvh]'
 
-const Blocked = ({ message, href, label }: { message: string; href: string; label: string }) => (
+const Blocked = ({ message, href, label }: ApplyBlock) => (
   <AsyncState
     status="empty"
     message={message}
@@ -23,19 +24,28 @@ const Blocked = ({ message, href, label }: { message: string; href: string; labe
   />
 )
 
-/** 신청할 수 없는 사유 — 상세 화면의 신청 버튼과 같은 순서·문구 (이미 신청 → 분양 완료·예약 중) */
-const blockOf = (detail: AdoptionDetailDto) => {
-  if (detail.myApplicationId)
-    return {
-      message: '이미 신청한 개체예요.',
-      href: `/activity/applications/${detail.myApplicationId}`,
-      label: '내 신청서 보기',
-    }
-  const back = { href: `/adoption/${detail.listingId}`, label: '분양글로 돌아가기' }
-  if (detail.status === 'adopted') return { message: '분양이 완료된 개체예요.', ...back }
-  if (detail.status === 'reserved') return { message: '예약 중인 개체예요.', ...back }
-  return null
-}
+/** 분양글을 받지 못했을 때 — 지워짐은 둘러보기로, 로그인 필요·일시 실패는 공통 안내 */
+const PetLoadError = ({
+  petId,
+  view,
+  onRetry,
+  isRetrying,
+}: {
+  petId: string
+  view: LoadErrorView
+  onRetry: () => void
+  isRetrying: boolean
+}) => (
+  <LoadErrorState
+    view={view}
+    goneMessage="삭제되었거나 찾을 수 없는 분양글이에요."
+    exit={{ label: '분양 둘러보기', href: '/explore?type=adoption' }}
+    failedMessage="분양글을 불러오지 못했어요."
+    onRetry={onRetry}
+    isRetrying={isRetrying}
+    returnUrl={`/adoption/${petId}/apply`}
+  />
+)
 
 /**
  * 신청서를 열어도 되는지 들어올 때 한 번 판단한다 — 상세 화면은 버튼을 끄지만 신청 주소로 바로 들어오면
@@ -101,14 +111,11 @@ const ApplyGateForSession = ({
   const { content: pet, view } = readLoadResult(check.data, check.error)
   if (!pet && view)
     return (
-      <LoadErrorState
+      <PetLoadError
+        petId={petId}
         view={view}
-        goneMessage="삭제되었거나 찾을 수 없는 분양글이에요."
-        exit={{ label: '분양 둘러보기', href: '/explore?type=adoption' }}
-        failedMessage="분양글을 불러오지 못했어요."
         onRetry={() => void check.refetch()}
         isRetrying={check.isFetching}
-        returnUrl={`/adoption/${petId}/apply`}
       />
     )
   if (!pet)
