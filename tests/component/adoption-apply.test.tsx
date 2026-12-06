@@ -1,11 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { ApplyGate } from '@/app/(main)/(page)/adoption/[id]/apply/_ui/ApplyGate'
+import { adopterQueries } from '@/entities/adopter'
 import { adoptionQueries } from '@/entities/adoption'
 import { ApiError, apiClient } from '@/shared/api'
-import type { AdoptionPetDetail } from '@/shared/types'
+import type { AdopterProfileDto, AdoptionPetDetail } from '@/shared/types'
 
 // 신청 주소로 바로 들어와도(뒤로 가기·공유 링크·열어 둔 채 분양이 끝남) 서버의 최신 응답으로 신청 가능 여부를
 // 먼저 판단하고, 제출·임시저장은 한 번에 하나만 나간다 (#773)
@@ -45,11 +46,34 @@ const PET: AdoptionPetDetail = {
   },
 }
 
+const PROFILE: AdopterProfileDto = {
+  adopterId: 'a'.repeat(24),
+  emailAddress: 'a@example.com',
+  nickname: '입양자',
+  accountStatus: 'active',
+  authProvider: 'kakao',
+  marketingAgreed: false,
+  counselDefaultProfile: {},
+  createdAt: '2026-11-01T00:00:00.000Z',
+  updatedAt: '2026-11-01T00:00:00.000Z',
+}
+
 let detail: AdoptionPetDetail | ApiError
 let posts: string[] = []
 let puts: string[] = []
 /** 제출·임시저장 응답을 테스트가 원하는 때에 끝낸다 */
 let settle: { submit?: () => void; draft?: () => void } = {}
+/** 프로필 응답을 붙잡아 둔다 — 풀기 전까지 프로필 조회가 끝나지 않는다 */
+let profileHold: Promise<void> | null = null
+
+/** 이 계정으로 로그인한 쿠키 — 계정마다 토큰의 sub 가 다르다 */
+const loginAs = (sub: string) => {
+  const part = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '')
+  const exp = Math.floor(Date.now() / 1000) + 3600
+  const token = `${part({ alg: 'none' })}.${part({ sub, role: 'adopter', exp })}.x`
+  document.cookie = `accessToken=${token}; path=/`
+  document.cookie = 'userRole=adopter; path=/'
+}
 
 const ok = (data: unknown) => ({ data: { success: true, data } })
 const later = (key: 'submit' | 'draft', data: unknown) =>
@@ -61,9 +85,13 @@ beforeEach(() => {
   posts = []
   puts = []
   settle = {}
-  document.cookie = 'userRole=adopter; path=/'
+  profileHold = null
+  loginAs('a'.repeat(24))
   vi.spyOn(apiClient, 'get').mockImplementation(async (url) => {
-    if (url.endsWith('/adopter/profile')) return ok({ counselDefaultProfile: {} })
+    if (url.endsWith('/adopter/profile')) {
+      await profileHold
+      return ok(PROFILE)
+    }
     if (url.endsWith('/adoption/p1')) {
       if (detail instanceof ApiError) throw detail
       return ok(detail)
@@ -83,7 +111,9 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  onlineManager.setOnline(true)
   document.cookie = 'userRole=; path=/; max-age=0'
+  document.cookie = 'accessToken=; path=/; max-age=0'
 })
 
 const renderGate = (client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) =>
@@ -193,4 +223,44 @@ test('임시저장 중에는 제출이, 제출 중에는 임시저장이 나가�
   const hiddenDraft = page.getByRole('button', { name: /임시저장/, includeHidden: true })
   ;(hiddenDraft.element() as HTMLButtonElement).click()
   await settled(puts, 1)
+})
+
+test('다른 탭에서 계정이 바뀌면 앞 계정의 신청서를 새 계정으로 저장하지 않고 처음부터 다시 연다', async () => {
+  detail = PET
+  await renderGate()
+  const plan = page.getByPlaceholder('생활패턴, 주거환경, 입양 시기 등을 입력해주세요')
+  await plan.fill('앞 계정이 쓴 입양 계획')
+
+  // 다른 탭에서 계정을 바꿨고 이 탭은 아직 모른다 — 누르는 순간 확인해 보내지 않는다
+  loginAs('b'.repeat(24))
+  ;(page.getByRole('button', { name: /임시저장/ }).element() as HTMLButtonElement).click()
+  await settled(puts, 0)
+  await expect.element(page.getByText('로그인 정보가 바뀌었어요.', { exact: false })).toBeVisible()
+
+  // 바뀐 걸 알아채면 새 계정으로 처음부터 판단하고, 앞 계정이 쓴 글은 남기지 않는다
+  window.dispatchEvent(new Event('pawpong:auth-state-changed'))
+  await expect.element(plan).toHaveValue('')
+})
+
+test('끊긴 채 들어왔다 다시 연결되면 프로필 확인이 끝난 뒤에야 신청서를 연다', async () => {
+  detail = PET
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  // 예전에 받아 둔 프로필이 남아 있다 — 끊긴 동안 조회가 멈춰도 성공처럼 보인다
+  client.setQueryData(adopterQueries.profile().queryKey, PROFILE)
+  let releaseProfile = () => {}
+  profileHold = new Promise((resolve) => {
+    releaseProfile = resolve
+  })
+  onlineManager.setOnline(false)
+  await renderGate(client)
+
+  // 다시 연결 — 분양글은 바로 오지만 프로필 응답은 아직이다
+  onlineManager.setOnline(true)
+  const plan = page.getByPlaceholder('생활패턴, 주거환경, 입양 시기 등을 입력해주세요')
+  await expect.element(page.getByText('분양글을 확인하는 중이에요.')).toBeVisible()
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  await expect.element(plan).not.toBeInTheDocument()
+
+  releaseProfile()
+  await expect.element(plan).toBeVisible()
 })

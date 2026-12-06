@@ -11,14 +11,20 @@ import { applicationQueries } from '@/entities/application'
 import { breederQueries } from '@/entities/breeder'
 import { useExitGuard } from '@/shared/lib/useExitGuard'
 import { useToast } from '@/shared/lib/useToast'
-import { normalizeApiError } from '@/shared/api'
+import { isAuthReadSessionCurrent } from '@/shared/lib/authReadSession'
+import { normalizeApiError, type AuthReadSession } from '@/shared/api'
 import { GENDER_LABEL } from '@/shared/types'
 import type { AdoptionDetailDto } from '@/shared/types'
 import { applicationSchema, type ApplicationFormValues } from './schema'
 import { toCreateApplicationRequest } from './applicationRequest'
-import { DRAFT_SAVED_MESSAGE, DRAFT_SAVE_ERROR_FALLBACK, SUBMIT_ERROR_FALLBACK } from './constants'
+import {
+  DRAFT_SAVED_MESSAGE,
+  DRAFT_SAVE_ERROR_FALLBACK,
+  SESSION_CHANGED_MESSAGE,
+  SUBMIT_ERROR_FALLBACK,
+} from './constants'
 
-const useApplicationForm = (detail: AdoptionDetailDto) => {
+const useApplicationForm = (detail: AdoptionDetailDto, session: AuthReadSession | null) => {
   const router = useRouter()
   const { mutate: createApplication, isPending, isSuccess: isSubmitted } = useCreateApplication()
   // 제출·임시저장은 한 번에 하나 — 화면 갱신을 기다리지 않는 값이라 연타·번갈아 누르기도 막는다.
@@ -92,9 +98,21 @@ const useApplicationForm = (detail: AdoptionDetailDto) => {
   // 전역 MutationCache 는 5xx 를 Sentry 로 보낼 뿐이라 4xx 는 화면에서 직접 처리해야 한다.
   const toast = useToast()
 
+  // 다른 탭에서 계정이 바뀌었으면 보내지 않는다 — 신청서를 연 계정의 글을 새 계정으로 남기지 않는다.
+  // 바뀐 걸 알아채면 신청 화면(ApplyGate)이 처음부터 다시 판단하고, 여기는 그 사이를 막는다
+  const sessionChanged = () => {
+    if (session && isAuthReadSessionCurrent(session)) return false
+    toast.error(SESSION_CHANGED_MESSAGE)
+    return true
+  }
+
   const confirmConsult = () => {
     const data = pendingData.current
     if (!data || busy.current) return
+    if (sessionChanged()) {
+      setShowConsultConfirm(false)
+      return
+    }
     busy.current = 'submit'
     const customResponses = customQuestions
       .filter((q) => customAnswers[q.id]?.trim())
@@ -154,7 +172,7 @@ const useApplicationForm = (detail: AdoptionDetailDto) => {
   }, [draftQuery.isFetched, draftQuery.data, reset, getValues])
 
   const saveDraft = () => {
-    if (busy.current) return
+    if (busy.current || sessionChanged()) return
     busy.current = 'draft'
     // 동의 체크는 남기지 않는다 — 제출 때마다 다시 확인받는다
     const {
