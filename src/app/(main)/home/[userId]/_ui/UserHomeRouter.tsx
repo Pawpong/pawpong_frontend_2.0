@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { profileQueries } from '@/entities/profile'
@@ -23,6 +23,8 @@ interface UserHomeRouterProps {
   userId: string
 }
 
+type HomeRole = 'adopter' | 'breeder'
+
 const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   const router = useRouter()
   const { isLoggedIn } = useAuthStatus()
@@ -36,13 +38,19 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   const { data: myProfile, isPending: isMyProfilePending } = myProfileQuery
   const isMine = myProfile?.userId === userId
 
+  // 한 번 확인한 역할은 기억한다 — 보던 홈의 프로필이 '볼 수 없음' 값으로 바뀌어도 다른 역할을 다시 찾지 않고
+  // 그 역할 화면이 '찾을 수 없는 홈'·권한·로그인 안내를 보인다
+  const [confirmed, setConfirmed] = useState<{ userId: string; role: HomeRole } | null>(null)
+  const confirmedRole = confirmed?.userId === userId ? confirmed.role : null
+
   // 서버(ServerPrefetch)가 브리더 프로필을 받아 왔으면 브리더다 — 입양자 조회(브리더 ID 면 400)를
   // 기다리지 않고 바로 브리더 홈을 그린다. 조회는 BreederHomeContent 가 하므로 여기서는 캐시만 본다.
   const { data: cachedBreeder } = useQuery({
     ...breederQueries.publicProfile(userId),
     enabled: false,
   })
-  const knownBreeder = !!cachedBreeder && !isUnavailable(cachedBreeder)
+  const breederSeen = !!cachedBreeder && !isUnavailable(cachedBreeder)
+  const knownBreeder = breederSeen || confirmedRole === 'breeder'
 
   const adopterProfileQuery = useQuery({
     ...adopterQueries.publicProfile(userId),
@@ -62,6 +70,10 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   // 401·403·429·5xx·네트워크는 브리더로 오판하지 않고 그 안내를 보인다.
   const isNotAdopter = adopterView === 'gone' || classifyLoadError(adopterError) === 'badRequest'
 
+  const seenRole: HomeRole | null = adopterProfile ? 'adopter' : breederSeen ? 'breeder' : null
+  if (seenRole && seenRole !== confirmedRole) setConfirmed({ userId, role: seenRole })
+  const role = seenRole ?? confirmedRole
+
   useEffect(() => {
     if (isMine) router.replace('/home')
   }, [isMine, router])
@@ -76,15 +88,13 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   // transientQueryRecoveryOptions 로 재조회가 성공하면 /home 으로 리다이렉트된다.
   // (신고 버튼은 쿠키의 userRole 로 이미 막혀 있어 이 경로와 무관하다)
 
-  // 보던 입양자 홈이 다시 받다 404 면 프로필이 '없음' 값으로 바뀌어 아래 브리더 조회로 넘어간다 —
-  // 브리더도 없으면(400) '찾을 수 없는 홈'. 일시 실패(5xx)는 프로필이 남아 UserHomeContent 가 작게 알린다
-  if (adopterProfile) {
+  // 입양자로 확인된 홈은 그 프로필의 응답으로만 결정한다 — 다시 받다 404 면 UserHomeContent 가 '찾을 수 없는 홈'
+  if (role === 'adopter') {
     return <UserHomeContent userId={userId} />
   }
 
-  // 서버가 브리더 프로필을 받아 왔거나, 입양자 조회가 '입양자 아님'으로 끝났으면 브리더다
-  const isBreeder = knownBreeder || isNotAdopter
-  if (isBreeder) {
+  // 브리더로 확인됐거나, 입양자 조회가 '입양자 아님'으로 끝났으면 브리더다
+  if (role === 'breeder' || isNotAdopter) {
     return <BreederHomeContent userId={userId} />
   }
 

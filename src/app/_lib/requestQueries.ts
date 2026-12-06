@@ -29,15 +29,17 @@ const getRequestToken = cache(
   async () => (await cookies()).get('accessToken')?.value?.trim() || null,
 )
 
-const fetchAs = async <T>(query: RequestQuery<T>, token: string | null): Promise<T> => {
+// 같은 요청 안에서는 한 번 받은 결과를 그대로 쓴다(staleTime Infinity) — '볼 수 없음' 값은 브라우저에서
+// 바로 다시 확인하도록 staleTime 이 0 이라, 그대로 두면 메타데이터와 페이지가 같은 조회를 두 번 보낸다
+const fetchAs = async <T>(
+  query: RequestQuery<T>,
+  token: string | null,
+  staleTime = Infinity,
+): Promise<T> => {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     return await Promise.race([
-      // 같은 요청 안에서는 한 번 받은 결과를 그대로 쓴다 — '볼 수 없음' 값은 브라우저에서 바로 다시
-      // 확인하도록 staleTime 이 0 이라, 그대로 두면 메타데이터와 페이지가 같은 조회를 두 번 보낸다
-      requestToken.run(token, () =>
-        getRequestQueryClient().fetchQuery({ ...query, staleTime: Infinity }),
-      ),
+      requestToken.run(token, () => getRequestQueryClient().fetchQuery({ ...query, staleTime })),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error('server query timeout')), REQUEST_TIMEOUT_MS)
       }),
@@ -53,14 +55,16 @@ const runQuery = async <T>(query: RequestQuery<T>, anonymousFallback = true): Pr
   if (state?.status === 'error' && state.fetchStatus === 'idle') throw state.error
   const token = await getRequestToken()
   try {
-    return await fetchAs(query, token)
+    const data = await fetchAs(query, token)
+    // 상세 쿼리는 401 을 오류 대신 '로그인 필요' 값으로 돌려준다 (toUnavailable)
+    if (!(anonymousFallback && token && isUnavailable(data) && data.view === 'auth')) return data
   } catch (error) {
-    // 만료된 토큰이면 익명으로 한 번 더 받는다. 서버는 토큰을 갱신하지 않으므로, 그대로 두면
-    // 공개 글도 메타데이터가 '콘텐츠를 확인해 주세요' 로 나간다. 개인 값은 브라우저가 갱신 뒤 다시 받는다.
-    if (anonymousFallback && token && isApiError(error) && error.status === 401)
-      return fetchAs(query, null)
-    throw error
+    if (!(anonymousFallback && token && isApiError(error) && error.status === 401)) throw error
   }
+  // 만료된 토큰이면 익명으로 한 번 더 받는다. 서버는 토큰을 갱신하지 않으므로, 그대로 두면
+  // 공개 글도 메타데이터가 '콘텐츠를 확인해 주세요' 로 나간다. 개인 값은 브라우저가 갱신 뒤 다시 받는다.
+  // 받아 둔 '로그인 필요' 값을 지나치도록 staleTime 0 — 같이 온 요청은 진행 중인 조회를 함께 쓴다
+  return fetchAs(query, null, 0)
 }
 
 /**

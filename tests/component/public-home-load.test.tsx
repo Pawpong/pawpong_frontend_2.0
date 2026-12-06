@@ -6,12 +6,13 @@ import { UserHomeRouter } from '@/app/(main)/home/[userId]/_ui/UserHomeRouter'
 import { ApiError, apiClient, type Unavailable } from '@/shared/api'
 import { adopterQueries } from '@/entities/adopter'
 import { breederQueries } from '@/entities/breeder'
+import type { BreederPublicProfile } from '@/shared/types'
 
 // 공개 홈은 입양자로 먼저 찾고, '입양자 아님'(400·404)이면 브리더로 찾는다 (#766).
 // 다른 오류(403·429·5xx)는 브리더로 오판하지 않고, 둘 다 없을 때만 '찾을 수 없는 홈'이다.
 // 보던 홈이 없어졌으면 캐시에 프로필이 남아 있어도 내린다.
 
-const BREEDER = {
+const BREEDER: BreederPublicProfile = {
   breederId: 'u1',
   nickname: '행복브리더',
   bio: '',
@@ -123,8 +124,8 @@ test('입양자 조회 429 는 브리더로 넘어가지 않고 잠시 후 다�
   expect(breederRequested()).toBe(false)
 })
 
-test('이미 열린 입양자 홈이 다시 받을 때 404 면 보던 홈을 내리고, 브리더도 없으면 찾을 수 없는 홈', async () => {
-  replies = { adopter: { status: 404 }, breeder: { status: 400 } }
+test('이미 열린 입양자 홈이 다시 받을 때 404 면 브리더로 넘기지 않고 찾을 수 없는 홈', async () => {
+  replies = { adopter: { status: 404 }, breeder: { status: 500 } }
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   // 한 번 열려 캐시에 남은 입양자 프로필
   client.setQueryData(adopterQueries.publicProfile('u1').queryKey, ADOPTER)
@@ -136,6 +137,22 @@ test('이미 열린 입양자 홈이 다시 받을 때 404 면 보던 홈을 내
 
   await expect.element(page.getByText('찾을 수 없는 홈이에요.')).toBeVisible()
   await expect.element(page.getByText('입양자홈').first()).not.toBeInTheDocument()
+  expect(breederRequested()).toBe(false)
+})
+
+test('이미 열린 브리더 홈이 다시 받을 때 403 이면 입양자로 넘기지 않고 권한 안내', async () => {
+  replies = { adopter: { status: 429 }, breeder: { status: 403 } }
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  // 한 번 열려 캐시에 남은 브리더 프로필
+  client.setQueryData(breederQueries.publicProfile('u1').queryKey, BREEDER)
+  await render(
+    <QueryClientProvider client={client}>
+      <UserHomeRouter userId="u1" />
+    </QueryClientProvider>,
+  )
+
+  await expect.element(page.getByText('볼 수 있는 권한이 없어요.')).toBeVisible()
+  expect(requested.some((url) => url.includes('/profile/users/'))).toBe(false)
 })
 
 test('서버가 없다고 확인한 브리더 값이 캐시에 있어도 입양자 홈은 입양자로 열린다', async () => {

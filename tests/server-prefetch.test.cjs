@@ -111,6 +111,25 @@ test('만료된 토큰으로 거절되면 익명으로 한 번 더 받아 공개
   assert.deepEqual(calls, ['expired', null])
 })
 
+test("상세 쿼리가 401 을 '로그인 필요' 값으로 돌려줘도 익명으로 한 번 더 받음", async () => {
+  const calls = []
+  const post = {
+    queryKey: ['post'],
+    queryFn: async () => {
+      const who = token.getAccessToken()
+      calls.push(who)
+      return who === 'expired' ? { kind: 'unavailable', view: 'auth' } : `seen-as-${who}`
+    },
+    staleTime: () => 0,
+  }
+  const result = await asRequest('expired', async () => {
+    const [meta, state] = await Promise.all([fetchForRequest(post), dehydrateForRequest([post])])
+    return { meta, page: dataOf(state, 'post') }
+  })
+  assert.deepEqual(result, { meta: 'seen-as-null', page: 'seen-as-null' })
+  assert.deepEqual(calls, ['expired', null])
+})
+
 test('입양자로 먼저 찾고 아니면 브리더 — 찾은 쪽만 화면으로 넘어가고 조회는 한 번씩', async () => {
   const calls = []
   const profile = (kind, ok) => ({

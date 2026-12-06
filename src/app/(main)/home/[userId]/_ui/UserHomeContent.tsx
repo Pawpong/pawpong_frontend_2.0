@@ -29,8 +29,8 @@ const UserHomeContent = ({ userId }: UserHomeContentProps) => {
     throwOnError: false,
   })
   const { content: profile, view } = readLoadResult(profileQuery.data, profileQuery.error)
-  // 입양자로 확인된 홈 — 일시 실패면 보이던 홈 위에 작게 알린다.
-  // 없어졌으면(404) UserHomeRouter 가 브리더 조회로 넘기고, 그것도 없으면 '찾을 수 없는 홈'이다
+  // 입양자로 확인된 홈 — 이 프로필의 응답으로만 결정한다(브리더로 넘기지 않는다).
+  // 없어졌으면(404) 보이던 홈을 내리고, 일시 실패면 보이던 홈 위에 작게 알린다
   const errorProps = homeLoadErrorProps(
     userId,
     view ?? 'failed',

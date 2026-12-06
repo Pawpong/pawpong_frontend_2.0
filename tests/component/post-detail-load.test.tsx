@@ -157,15 +157,34 @@ test('팝업에서는 목록으로 가는 대신 기존 닫기 동작으로 닫�
   expect(onClose).toHaveBeenCalledTimes(1)
 })
 
-test('캐시가 있는 글에 401 이 끝내 오면 본문을 내리고 로그인 버튼', async () => {
+test('캐시가 있는 글에 401 이 끝내 오면 본문을 내리고 로그인 버튼 — 다음 500·캐시 패치에도 유지', async () => {
   detailReply = new ApiError('로그인이 필요합니다.', 401)
-  await renderPost('page')
+  const client = cachedClient()
+  await renderPost('page', { client })
 
   await expect.element(page.getByText('로그인이 필요해요.')).toBeVisible()
   await expect
     .element(page.getByRole('link', { name: /로그인하기/ }))
     .toHaveAttribute('href', '/login?returnUrl=%2Fcommunity%2Fpost%2Fp1')
   await expect.element(page.getByText(POST.body)).not.toBeInTheDocument()
+
+  detailReply = new ApiError('서버 오류', 500)
+  await refetchDetail(client)
+  client.setQueriesData({ queryKey: communityQueries.all() }, (data) => data)
+  await expect.element(page.getByText('로그인이 필요해요.')).toBeVisible()
+  await expect.element(page.getByText(POST.body)).not.toBeInTheDocument()
+})
+
+test('권한 안내 뒤에 401 이 오면 로그인 버튼으로 바뀐다', async () => {
+  detailReply = new ApiError('권한이 없습니다.', 403)
+  const client = cachedClient()
+  await renderPost('page', { client })
+  await expect.element(page.getByText('볼 수 있는 권한이 없어요.')).toBeVisible()
+
+  detailReply = new ApiError('로그인이 필요합니다.', 401)
+  await refetchDetail(client)
+  await expect.element(page.getByText('로그인이 필요해요.')).toBeVisible()
+  await expect.element(page.getByRole('link', { name: /로그인하기/ })).toBeVisible()
 })
 
 test('일시 실패(500)는 보이던 글을 그대로 두고 위에 작게 알린다', async () => {

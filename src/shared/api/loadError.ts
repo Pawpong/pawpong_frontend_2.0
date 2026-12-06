@@ -35,7 +35,8 @@ export type LoadErrorView = 'gone' | 'auth' | 'forbidden' | 'busy' | 'failed'
  */
 export interface Unavailable {
   kind: 'unavailable'
-  view: 'gone' | 'forbidden'
+  /** auth — 로그인이 필요함(401). 로그인하면 계정 경계가 캐시를 비우고, 다시 열면 다시 확인한다 */
+  view: 'gone' | 'forbidden' | 'auth'
   /** 글 상세 — 없는 글과 구분되는 '팔로워에게만 공개' */
   followersOnly?: boolean
 }
@@ -44,8 +45,9 @@ export const isUnavailable = (data: unknown): data is Unavailable =>
   typeof data === 'object' && data !== null && 'kind' in data && data.kind === 'unavailable'
 
 /**
- * 상세 조회의 .catch 에 건다. 이 API 가 '없음'으로 주는 응답(goneKinds)과 403 은 값으로 돌려주고,
- * 401·429·5xx·네트워크는 그대로 던진다 — 로그인하거나 다시 시도하면 풀리는 상태라 값으로 남기지 않는다.
+ * 상세 조회의 .catch 에 건다. 이 API 가 '없음'으로 주는 응답(goneKinds)과 403·401 은 값으로 돌려주고,
+ * 429·5xx·네트워크는 그대로 던진다 — 잠깐일 수 있어 보이던 본문을 그대로 둔다.
+ * 401 도 값으로 두는 이유: 오류로 두면 캐시에 예전 본문이 남아 다음 500·캐시 패치에 다시 보인다.
  * @param goneKinds 예: 글 상세는 없는 글을 400 으로 준다 → ['badRequest', 'notFound']
  */
 export const toUnavailable =
@@ -53,7 +55,7 @@ export const toUnavailable =
   (error: unknown): Unavailable => {
     const kind = classifyLoadError(error)
     if (goneKinds.includes(kind)) return { kind: 'unavailable', view: 'gone' }
-    if (kind === 'forbidden') return { kind: 'unavailable', view: 'forbidden' }
+    if (kind === 'forbidden' || kind === 'auth') return { kind: 'unavailable', view: kind }
     throw error
   }
 
