@@ -22,6 +22,8 @@ test('레이아웃 본문 안에 <main> 을 하나 더 만들지 않고 본문 �
 
   await expect.element(page.getByRole('heading', { name: '문제가 생겼어요' })).toBeVisible()
   expect(document.querySelectorAll('main')).toHaveLength(1)
+  // 위쪽 작은 꼬리표("잠시 쉬어갈게요")는 두지 않는다 — 제목 하나로 알린다
+  expect(document.body.textContent).not.toContain('잠시 쉬어갈게요')
   const box = page.getByRole('heading', { name: '문제가 생겼어요' }).element().closest('section')
     ?.parentElement as HTMLElement
   expect(box.tagName).toBe('DIV')

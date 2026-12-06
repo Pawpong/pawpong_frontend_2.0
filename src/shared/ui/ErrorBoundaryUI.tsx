@@ -31,7 +31,6 @@ export function ErrorBoundaryUI({
   return (
     <FullPageMessage
       layout={layout}
-      badge="잠시 쉬어갈게요"
       title={title}
       description={
         <p>
