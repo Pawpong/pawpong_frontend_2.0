@@ -8,7 +8,7 @@ import { adopterQueries } from '@/entities/adopter'
 import { breederQueries } from '@/entities/breeder'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
 import {
-  classifyLoadError,
+  isApiError,
   isUnavailable,
   readLoadResult,
   transientQueryRecoveryOptions,
@@ -68,9 +68,10 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
     adopterError,
   )
 
-  // 입양자 조회가 '입양자 아님'(없는 ID 면 404 → 없음 값, 브리더 ID 면 400 오류)이면 브리더 조회로 넘어간다.
-  // 401·403·429·5xx·네트워크는 브리더로 오판하지 않고 그 안내를 보인다.
-  const isNotAdopter = adopterView === 'gone' || classifyLoadError(adopterError) === 'badRequest'
+  // 입양자 조회가 '입양자 아님'(없는 ID 면 404·403 → 없음 값, 브리더 ID 면 400 오류)이면 브리더 조회로 넘어간다.
+  // 401·429·5xx·네트워크는 브리더로 오판하지 않고 그 안내를 보인다.
+  const isNotAdopter =
+    adopterView === 'gone' || (isApiError(adopterError) && adopterError.status === 400)
 
   const seenRole: HomeRole | null = adopterProfile ? 'adopter' : breederSeen ? 'breeder' : null
   const role = seenRole ?? confirmedRole

@@ -175,11 +175,11 @@ test('캐시가 있는 글에 401 이 끝내 오면 본문을 내리고 로그�
   await expect.element(page.getByText(POST.body)).not.toBeInTheDocument()
 })
 
-test('권한 안내 뒤에 401 이 오면 로그인 버튼으로 바뀐다', async () => {
+test('볼 수 없음 안내 뒤에 401 이 오면 로그인 버튼으로 바뀐다', async () => {
   detailReply = new ApiError('권한이 없습니다.', 403)
   const client = cachedClient()
   await renderPost('page', { client })
-  await expect.element(page.getByText('볼 수 있는 권한이 없어요.')).toBeVisible()
+  await expect.element(page.getByText(GONE_TEXT)).toBeVisible()
 
   detailReply = new ApiError('로그인이 필요합니다.', 401)
   await refetchDetail(client)

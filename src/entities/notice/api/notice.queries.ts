@@ -16,7 +16,7 @@ export const noticeQueries = {
     createQuery({
       queryKey: [...noticeQueries.all(), 'detail', noticeId],
       // 없는 공지는 404, 형식이 틀린 ID 는 400 — 둘 다 이 주소의 공지는 없다
-      queryFn: () => getNoticeDetail(noticeId).catch(toUnavailable(['notFound', 'badRequest'])),
+      queryFn: () => getNoticeDetail(noticeId).catch(toUnavailable([404, 400])),
       enabled: !!noticeId,
       staleTime: STALE_TIME.LONG,
     }),

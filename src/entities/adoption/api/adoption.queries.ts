@@ -50,7 +50,7 @@ export const adoptionQueries = {
     createQuery({
       queryKey: [...adoptionQueries.all(), 'detail', petId],
       // 없는 분양글·형식이 틀린 ID 는 400 (404 도 함께 허용)
-      queryFn: () => getAdoptionDetail(petId).catch(toUnavailable(['badRequest', 'notFound'])),
+      queryFn: () => getAdoptionDetail(petId).catch(toUnavailable([400, 404])),
       enabled: !!petId,
       staleTime: STALE_TIME.DEFAULT,
     }),
