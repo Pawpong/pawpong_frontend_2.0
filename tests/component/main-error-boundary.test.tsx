@@ -42,3 +42,21 @@ test('배포가 바뀌어 화면 파일을 못 받은 오류는 새로 불러오
 
   await expect.element(page.getByRole('button', { name: '페이지 새로 불러오기' })).toBeVisible()
 })
+
+test('다시 시도와 홈으로 가기는 같은 크기 — 위계는 색으로만 나눈다', async () => {
+  for (const width of [390, 1440]) {
+    await page.viewport(width, 900)
+    const screen = await renderInLayout(new Error('렌더 오류'), () => {})
+    const retry = screen
+      .getByRole('button', { name: '다시 시도' })
+      .element()
+      .getBoundingClientRect()
+    const home = screen
+      .getByRole('button', { name: '홈으로 가기' })
+      .element()
+      .getBoundingClientRect()
+    expect(retry.height, `${width}`).toBe(home.height)
+    expect(retry.width, `${width}`).toBe(home.width)
+    screen.unmount()
+  }
+})

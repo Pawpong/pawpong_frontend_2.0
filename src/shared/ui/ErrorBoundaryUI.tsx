@@ -3,7 +3,6 @@
 import * as Sentry from '@sentry/nextjs'
 import { useEffect } from 'react'
 import { needsDocumentReload, recoverPageError } from '@/shared/lib/pageErrorRecovery'
-import { RetryButton } from './RetryButton'
 import { Button } from './Button'
 import { FullPageMessage, type FullPageMessageProps } from './FullPageMessage'
 
@@ -43,19 +42,15 @@ export function ErrorBoundaryUI({
       }
       actions={
         <>
-          {reloadRequired ? (
-            <Button
-              onClick={() => recoverPageError(error, reset, () => window.location.reload())}
-              size="lg"
-              width="full"
-            >
-              페이지 새로 불러오기
-            </Button>
-          ) : (
-            <RetryButton
-              onRetry={() => recoverPageError(error, reset, () => window.location.reload())}
-            />
-          )}
+          {/* 페이지를 대신하는 화면의 대표 버튼이라 목록용 작은 RetryButton(sm) 대신 보조 버튼과 같은 크기로 둔다 —
+              위계는 색으로만 나눈다(주 = primary, 보조 = secondary) */}
+          <Button
+            onClick={() => recoverPageError(error, reset, () => window.location.reload())}
+            size="lg"
+            width="full"
+          >
+            {reloadRequired ? '페이지 새로 불러오기' : '다시 시도'}
+          </Button>
           <Button
             onClick={() => window.location.assign('/')}
             intent="secondary"
