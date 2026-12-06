@@ -4,9 +4,8 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { LoadErrorState } from '@/shared/ui'
 import { HomeSkeleton } from '../../_ui/HomeSkeleton'
-import { hidesLoadedContent, loadErrorView, transientQueryRecoveryOptions } from '@/shared/api'
+import { readLoadResult, transientQueryRecoveryOptions } from '@/shared/api'
 import {
-  BREEDER_HOME_GONE,
   HOME_LOAD_ERROR_CLASS,
   HOME_LOAD_ERROR_INLINE_CLASS,
   homeLoadErrorProps,
@@ -33,18 +32,17 @@ const BreederHomeContent = ({ userId }: BreederHomeContentProps) => {
     refetchOnMount: 'always',
     throwOnError: false,
   })
-  const profile = profileQuery.data
+  const { content: profile, view } = readLoadResult(profileQuery.data, profileQuery.error)
   // 브리더 홈 — 입양자 조회가 '입양자 아님'으로 끝났거나 서버가 브리더로 찾아 온 경우에만 온다.
   // 브리더 조회까지 없음(400)이면 그때 '찾을 수 없는 홈'이다. 5xx·네트워크는 다시 시도
-  const view = profileQuery.isError ? loadErrorView(profileQuery.error, BREEDER_HOME_GONE) : null
   const errorProps = homeLoadErrorProps(
     userId,
     view ?? 'failed',
     () => void profileQuery.refetch(),
     profileQuery.isFetching,
   )
-  if (!profile || hidesLoadedContent(view)) {
-    if (!profileQuery.isError) return <HomeSkeleton />
+  if (!profile) {
+    if (!view) return <HomeSkeleton />
     return <LoadErrorState {...errorProps} className={HOME_LOAD_ERROR_CLASS} />
   }
 

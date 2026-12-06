@@ -125,7 +125,7 @@ test('분양 상세는 불러오는 동안 실제 화면과 같은 틀의 스켈
 
 test('게시글 상세는 불러오는 동안 두 배치 모두 실제 글 모양의 스켈레톤을 보여주고 빈 글 문구는 해요체', () => {
   const panel = source('src/app/(main)/(page)/community/_ui/PostDetailPanel.tsx')
-  assert.match(panel, /if \(!post && isPending && !isError\) \{/)
+  assert.match(panel, /if \(!post && isPending\) \{/)
   assert.match(panel, /<SkeletonBlock className="h-full w-\[60%\] shrink-0 rounded-none" \/>/)
   assert.match(panel, /<SkeletonBlock className="aspect-square w-full shrink-0 rounded-none" \/>/)
   assert.match(panel, /삭제되었거나 볼 수 없는 게시글이에요\./)
@@ -159,7 +159,7 @@ test('다른 회원 홈(일반·브리더)도 프로필을 불러오는 동안 �
     'src/app/(main)/home/[userId]/_ui/UserHomeContent.tsx',
     'src/app/(main)/home/[userId]/_ui/BreederHomeContent.tsx',
   ])
-    assert.match(source(file), /if \(!profileQuery\.isError\) return <HomeSkeleton \/>/, file)
+    assert.match(source(file), /if \(!view\) return <HomeSkeleton \/>/, file)
   assert.match(
     source('src/app/(main)/home/[userId]/_ui/UserHomeRouter.tsx'),
     /return <HomeSkeleton \/>/,

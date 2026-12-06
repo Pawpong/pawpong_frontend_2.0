@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { QueryClient, dehydrate, type QueryFunction, type QueryKey } from '@tanstack/react-query'
-import { isApiError, setServerTokenReader } from '@/shared/api'
+import { isApiError, isUnavailable, setServerTokenReader, type Unavailable } from '@/shared/api'
 
 /** Query Factory 결과를 그대로 받는다. 서버에서는 키와 조회 함수만 쓴다 (staleTime 등은 브라우저 몫) */
 export interface RequestQuery<T = unknown> {
@@ -33,7 +33,11 @@ const fetchAs = async <T>(query: RequestQuery<T>, token: string | null): Promise
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     return await Promise.race([
-      requestToken.run(token, () => getRequestQueryClient().fetchQuery(query)),
+      // 같은 요청 안에서는 한 번 받은 결과를 그대로 쓴다 — '볼 수 없음' 값은 브라우저에서 바로 다시
+      // 확인하도록 staleTime 이 0 이라, 그대로 두면 메타데이터와 페이지가 같은 조회를 두 번 보낸다
+      requestToken.run(token, () =>
+        getRequestQueryClient().fetchQuery({ ...query, staleTime: Infinity }),
+      ),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error('server query timeout')), REQUEST_TIMEOUT_MS)
       }),
@@ -59,9 +63,14 @@ const runQuery = async <T>(query: RequestQuery<T>, anonymousFallback = true): Pr
   }
 }
 
-/** 이 요청 사용자의 토큰으로 받는다. 실패하면 null. 같은 요청의 화면 프리패치와 결과를 같이 쓴다 */
-export const fetchForRequest = <T>(query: RequestQuery<T>): Promise<T | null> =>
-  runQuery(query).catch(() => null)
+/**
+ * 이 요청 사용자의 토큰으로 받는다. 실패하거나 서버가 볼 수 없다고 하면(Unavailable) null.
+ * 같은 요청의 화면 프리패치와 결과를 같이 쓴다
+ */
+export const fetchForRequest = <T>(query: RequestQuery<T | Unavailable>): Promise<T | null> =>
+  runQuery(query)
+    .then((data) => (isUnavailable(data) ? null : data))
+    .catch(() => null)
 
 /**
  * 첫 화면 쿼리를 받아 브라우저 캐시로 넘길 상태를 만든다.

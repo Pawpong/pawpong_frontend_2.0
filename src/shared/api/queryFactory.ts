@@ -1,5 +1,6 @@
 import { queryOptions, infiniteQueryOptions } from '@tanstack/react-query'
 import type { PaginationResponse } from '@/shared/types'
+import { isUnavailable } from './loadError'
 
 export const STALE_TIME = {
   REALTIME: 0,
@@ -41,7 +42,9 @@ export function createQuery<TData>(config: {
     queryKey: config.queryKey,
     queryFn: config.queryFn,
     enabled: config.enabled,
-    staleTime,
+    // '볼 수 없음' 값(toUnavailable)은 받자마자 오래된 것으로 둔다 — 오류였을 때처럼 다시 열면 확인해서,
+    // 로그인·팔로우·공개 전환 뒤에도 그 안내가 staleTime 동안 남지 않게 한다
+    staleTime: (query) => (isUnavailable(query.state.data) ? 0 : staleTime),
     refetchOnMount: resolveRefetchOnMount(config.refetchOnMount),
     ...(config.throwOnError !== undefined && { throwOnError: config.throwOnError }),
   })

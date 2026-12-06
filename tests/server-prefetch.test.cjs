@@ -32,6 +32,7 @@ const { fetchForRequest, dehydrateForRequest } = load('src/app/_lib/requestQueri
   '@/shared/api': {
     setServerTokenReader: token.setServerTokenReader,
     isApiError: (error) => error?.name === 'ApiError',
+    isUnavailable: (data) => data?.kind === 'unavailable',
   },
 })
 
@@ -134,6 +135,24 @@ test('입양자로 먼저 찾고 아니면 브리더 — 찾은 쪽만 화면으
     ['breeder'],
   )
   assert.deepEqual(calls, ['adopter', 'breeder'])
+})
+
+test('서버가 볼 수 없다고 한 값(없음 값)은 null 로 읽고, 같은 요청에서는 다시 부르지 않음', async () => {
+  const calls = []
+  const gone = {
+    queryKey: ['gone'],
+    queryFn: async () => {
+      calls.push('gone')
+      return { kind: 'unavailable', view: 'gone' }
+    },
+    // 브라우저에서는 바로 다시 확인하도록 0 이다 (createQuery)
+    staleTime: () => 0,
+  }
+  await asRequest(null, async () => {
+    assert.equal(await fetchForRequest(gone), null) // 메타데이터
+    assert.equal(await fetchForRequest(gone), null) // 페이지
+  })
+  assert.deepEqual(calls, ['gone'])
 })
 
 test('로그인 전용 쿼리는 로그인 요청에서만 부름', async () => {

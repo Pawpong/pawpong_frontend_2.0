@@ -1,4 +1,4 @@
-import { createQuery, createInfiniteQuery, STALE_TIME } from '@/shared/api'
+import { createQuery, createInfiniteQuery, STALE_TIME, toUnavailable } from '@/shared/api'
 import type {
   SearchBreederParams,
   Breeder,
@@ -32,7 +32,9 @@ export const breederQueries = {
   publicProfile: (breederId: string) =>
     createQuery({
       queryKey: [...breederQueries.all(), 'public-profile', breederId],
-      queryFn: () => getBreederPublicProfile(breederId),
+      // 없는 브리더는 400 (404 도 함께 허용)
+      queryFn: () =>
+        getBreederPublicProfile(breederId).catch(toUnavailable(['badRequest', 'notFound'])),
       enabled: !!breederId,
       staleTime: STALE_TIME.VERY_LONG,
     }),

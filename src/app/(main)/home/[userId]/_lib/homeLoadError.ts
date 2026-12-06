@@ -1,8 +1,4 @@
-import type { LoadErrorKind, LoadErrorView } from '@/shared/api'
-
-/** 이미 확인된 프로필을 다시 받을 때 '없는 홈'으로 볼 응답 — 입양자 공개 프로필은 404, 브리더는 400 (운영 실측) */
-export const ADOPTER_HOME_GONE: readonly LoadErrorKind[] = ['notFound']
-export const BREEDER_HOME_GONE: readonly LoadErrorKind[] = ['badRequest', 'notFound']
+import type { LoadErrorView } from '@/shared/api'
 
 export const homeLoadErrorProps = (
   userId: string,

@@ -11,7 +11,7 @@ import { RetryButton } from './RetryButton'
 type LoadErrorExit = { label: string; href: string } | { label: string; onClick: () => void }
 
 interface LoadErrorStateProps {
-  /** 화면이 정한 안내 종류 (loadErrorView) */
+  /** 안내 종류 (readLoadResult 의 view) */
   view: LoadErrorView
   /** gone — 없어졌거나 볼 수 없는 콘텐츠 문구. 다시 시도해도 같아서 다시 시도를 두지 않는다 */
   goneMessage: ReactNode
@@ -42,8 +42,8 @@ const ExitLink = ({ exit }: { exit?: LoadErrorExit }) =>
   ))
 
 /**
- * 상세 화면 조회 실패 안내 — 판정(loadErrorView)·문구·나가는 길을 받아 그리기만 한다.
- * 무엇을 '없음'으로 볼지, 본문을 내릴지는 화면이 정한다.
+ * 상세 화면 조회 실패 안내 — 판정(readLoadResult)·문구·나가는 길을 받아 그리기만 한다.
+ * 무엇을 '없음'으로 볼지는 상세 쿼리(toUnavailable)가, 본문을 내릴지는 readLoadResult 가 정한다.
  */
 const LoadErrorState = ({
   view,

@@ -167,10 +167,8 @@ test('보류 상세는 두 레이아웃 모두 댓글 작성과 반응 및 공�
       LoginPromptModal: () => null,
       LoadErrorState: () => null,
     },
-    '@/shared/api': { loadErrorView: () => 'failed', hidesLoadedContent: () => false },
     '@/shared/lib/normalizeReturnUrl': { withReturnUrl: (href) => href },
     '@/entities/community': {
-      isFollowersOnlyPostError: () => false,
       COMMUNITY_LOGIN_PROMPT: { reaction: '합성 인증 안내' },
       isCommunityPostHeld: model.isCommunityPostHeld,
       CommunityPostActions: () => createElement('button', null, '반응 기능'),

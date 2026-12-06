@@ -3,9 +3,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { LoadErrorState } from '@/shared/ui'
 import { HomeSkeleton } from '../../_ui/HomeSkeleton'
-import { hidesLoadedContent, loadErrorView, transientQueryRecoveryOptions } from '@/shared/api'
+import { readLoadResult, transientQueryRecoveryOptions } from '@/shared/api'
 import {
-  ADOPTER_HOME_GONE,
   HOME_LOAD_ERROR_CLASS,
   HOME_LOAD_ERROR_INLINE_CLASS,
   homeLoadErrorProps,
@@ -29,18 +28,17 @@ const UserHomeContent = ({ userId }: UserHomeContentProps) => {
     refetchOnMount: false,
     throwOnError: false,
   })
-  const profile = profileQuery.data
-  // 이미 입양자로 확인된 홈 — 이 프로필의 응답으로만 결정한다(브리더로 넘기지 않는다).
-  // 없어졌으면(404) 보이던 홈을 내리고, 일시 실패면 보이던 홈 위에 작게 알린다
-  const view = profileQuery.isError ? loadErrorView(profileQuery.error, ADOPTER_HOME_GONE) : null
+  const { content: profile, view } = readLoadResult(profileQuery.data, profileQuery.error)
+  // 입양자로 확인된 홈 — 일시 실패면 보이던 홈 위에 작게 알린다.
+  // 없어졌으면(404) UserHomeRouter 가 브리더 조회로 넘기고, 그것도 없으면 '찾을 수 없는 홈'이다
   const errorProps = homeLoadErrorProps(
     userId,
     view ?? 'failed',
     () => void profileQuery.refetch(),
     profileQuery.isFetching,
   )
-  if (!profile || hidesLoadedContent(view)) {
-    if (!profileQuery.isError) return <HomeSkeleton />
+  if (!profile) {
+    if (!view) return <HomeSkeleton />
     return <LoadErrorState {...errorProps} className={HOME_LOAD_ERROR_CLASS} />
   }
 

@@ -83,6 +83,7 @@ const applyPage = (userRole) => {
       DetailLink: ({ href, label }) => createElement('a', { href }, label),
     },
     '@/entities/adoption': { adoptionQueries: { detail: () => ({}) } },
+    '@/shared/api': { isUnavailable: () => false },
     '@/features/auth': { useAuthStatus: () => ({ userRole }) },
     '@/shared/lib/useAuthStatus': { useAuthStatus: () => ({ userRole }) },
     '@/shared/lib/useLoginGuard': { useAuthStatus: () => ({ userRole }) },

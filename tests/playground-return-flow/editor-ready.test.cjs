@@ -36,6 +36,7 @@ function editor(isReady) {
       '@/shared/lib/useAuthSessionGeneration': { useAuthSessionGeneration: () => 0 },
       '@/entities/community': { communityQueries: { detail: () => ({}) } },
       '@/entities/profile': { profileQueries: { me: () => ({}) } },
+      '@/shared/api': { isUnavailable: () => false },
       '@/shared/ui': {
         Container: ({ children }) => React.createElement('main', null, children),
       },

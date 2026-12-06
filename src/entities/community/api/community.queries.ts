@@ -3,7 +3,10 @@ import {
   createQuery,
   STALE_TIME,
   getAuthReadSession,
+  isApiError,
+  toUnavailable,
   type AuthReadSession,
+  type Unavailable,
 } from '@/shared/api'
 import type { CommunitySortType, CommunityPetType, CommunityDiscoveryFilters } from '@/shared/types'
 import {
@@ -18,6 +21,11 @@ import {
   getCurrentCommunityHallOfFame,
   getCommunityHallOfFameHistory,
 } from './community.api'
+
+// 글 상세 API 는 없는 글·나만보기·임시저장·팔로워 전용을 모두 400 으로 준다 (존재를 숨기려고 구분하지 않음)
+const POST_GONE = ['badRequest', 'notFound'] as const
+// 그중 서버가 알려 주는 공개 제한 사유는 이것 하나다 (get-community-post-detail.use-case assertViewable)
+const FOLLOWERS_ONLY_POST_ERROR = '팔로워에게만 공개된 게시글입니다.'
 
 export const communityQueries = {
   all: () => ['community'] as const,
@@ -65,7 +73,11 @@ export const communityQueries = {
   detail: (postId: string) =>
     createQuery({
       queryKey: communityQueries.detailKey(postId),
-      queryFn: () => getCommunityPostDetail(postId),
+      queryFn: () =>
+        getCommunityPostDetail(postId).catch((error: unknown): Unavailable => ({
+          ...toUnavailable(POST_GONE)(error),
+          followersOnly: isApiError(error) && error.message === FOLLOWERS_ONLY_POST_ERROR,
+        })),
       enabled: !!postId,
       staleTime: STALE_TIME.DEFAULT,
     }),

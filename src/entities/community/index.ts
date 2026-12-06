@@ -30,7 +30,6 @@ export {
   CLOSED_COMMUNITY_REVIEW_CONFIG,
 } from './model/communityReview'
 export { mapCommunityPostDetail } from './api/community.api'
-export { isFollowersOnlyPostError } from './model/postAccess'
 export type { RawCommunityPostDetail } from './api/community.api'
 export { CommunityReviewLabel } from './ui/CommunityReviewLabel'
 export { setPendingCommunityCard, takePendingCommunityCard } from './model/pendingCommunityCard'

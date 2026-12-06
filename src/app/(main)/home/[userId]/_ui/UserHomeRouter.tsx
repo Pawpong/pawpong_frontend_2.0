@@ -7,7 +7,12 @@ import { profileQueries } from '@/entities/profile'
 import { adopterQueries } from '@/entities/adopter'
 import { breederQueries } from '@/entities/breeder'
 import { useAuthStatus } from '@/shared/lib/useAuthStatus'
-import { classifyLoadError, loadErrorView, transientQueryRecoveryOptions } from '@/shared/api'
+import {
+  classifyLoadError,
+  isUnavailable,
+  readLoadResult,
+  transientQueryRecoveryOptions,
+} from '@/shared/api'
 import { LoadErrorState } from '@/shared/ui'
 import { HOME_LOAD_ERROR_CLASS, homeLoadErrorProps } from '../_lib/homeLoadError'
 import { UserHomeContent } from './UserHomeContent'
@@ -33,10 +38,11 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
 
   // 서버(ServerPrefetch)가 브리더 프로필을 받아 왔으면 브리더다 — 입양자 조회(브리더 ID 면 400)를
   // 기다리지 않고 바로 브리더 홈을 그린다. 조회는 BreederHomeContent 가 하므로 여기서는 캐시만 본다.
-  const { data: knownBreeder } = useQuery({
+  const { data: cachedBreeder } = useQuery({
     ...breederQueries.publicProfile(userId),
     enabled: false,
   })
+  const knownBreeder = !!cachedBreeder && !isUnavailable(cachedBreeder)
 
   const adopterProfileQuery = useQuery({
     ...adopterQueries.publicProfile(userId),
@@ -46,12 +52,15 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
     refetchOnMount: 'always',
     throwOnError: false,
   })
-  const { data: adopterProfile, error: adopterError, isError: isAdopterError } = adopterProfileQuery
+  const { error: adopterError } = adopterProfileQuery
+  const { content: adopterProfile, view: adopterView } = readLoadResult(
+    adopterProfileQuery.data,
+    adopterError,
+  )
 
-  // 처음 역할을 찾는 단계에서만 쓰는 신호 — 입양자 조회가 '입양자 아님'(브리더 ID 면 400, 없는 ID 면 404)이면
-  // 브리더 조회로 넘어간다. 401·403·429·5xx·네트워크는 브리더로 오판하지 않고 그 안내를 보인다.
-  const adopterErrorKind = isAdopterError ? classifyLoadError(adopterError) : null
-  const isNotAdopter = adopterErrorKind === 'notFound' || adopterErrorKind === 'badRequest'
+  // 입양자 조회가 '입양자 아님'(없는 ID 면 404 → 없음 값, 브리더 ID 면 400 오류)이면 브리더 조회로 넘어간다.
+  // 401·403·429·5xx·네트워크는 브리더로 오판하지 않고 그 안내를 보인다.
+  const isNotAdopter = adopterView === 'gone' || classifyLoadError(adopterError) === 'badRequest'
 
   useEffect(() => {
     if (isMine) router.replace('/home')
@@ -67,24 +76,24 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   // transientQueryRecoveryOptions 로 재조회가 성공하면 /home 으로 리다이렉트된다.
   // (신고 버튼은 쿠키의 userRole 로 이미 막혀 있어 이 경로와 무관하다)
 
-  // 이미 입양자로 확인된 홈은 그 프로필의 응답으로만 결정한다 — 다시 받다 404 가 와도(캐시에 프로필이 남음)
-  // 브리더로 넘기지 않고 UserHomeContent 가 '찾을 수 없는 홈'을 보인다
+  // 보던 입양자 홈이 다시 받다 404 면 프로필이 '없음' 값으로 바뀌어 아래 브리더 조회로 넘어간다 —
+  // 브리더도 없으면(400) '찾을 수 없는 홈'. 일시 실패(5xx)는 프로필이 남아 UserHomeContent 가 작게 알린다
   if (adopterProfile) {
     return <UserHomeContent userId={userId} />
   }
 
   // 서버가 브리더 프로필을 받아 왔거나, 입양자 조회가 '입양자 아님'으로 끝났으면 브리더다
-  const isBreeder = !!knownBreeder || isNotAdopter
+  const isBreeder = knownBreeder || isNotAdopter
   if (isBreeder) {
     return <BreederHomeContent userId={userId} />
   }
 
-  if (isAdopterError) {
+  if (adopterView) {
     return (
       <LoadErrorState
         {...homeLoadErrorProps(
           userId,
-          loadErrorView(adopterError, []),
+          adopterView,
           () => void adopterProfileQuery.refetch(),
           adopterProfileQuery.isFetching,
         )}

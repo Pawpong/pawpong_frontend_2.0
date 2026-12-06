@@ -5,7 +5,6 @@ import { ActivityBadgeRow, ActivityLevelBadge, toActivityLevel } from '@/entitie
 
 import type { ReactNode } from 'react'
 import type { CommunityPostDetail } from '@/shared/types'
-import { hidesLoadedContent, loadErrorView, type LoadErrorKind } from '@/shared/api'
 import {
   DeleteConfirmModal,
   ImageCarousel,
@@ -21,7 +20,6 @@ import {
   COMMUNITY_LOGIN_PROMPT,
   CommunityPostActions,
   PostMoreMenu,
-  isFollowersOnlyPostError,
 } from '@/entities/community'
 import { useLoginGuard } from '@/shared/lib/useLoginGuard'
 import { cn } from '@/shared/lib/cn'
@@ -52,9 +50,6 @@ interface PostDetailPanelProps {
   className?: string
 }
 
-// 글 상세 API 는 없는 글·나만보기·임시저장·팔로워 전용을 모두 400 으로 준다 (존재를 숨기려고 구분하지 않음)
-const POST_GONE: readonly LoadErrorKind[] = ['badRequest', 'notFound']
-
 // 두 레이아웃 분기에 같은 값이 있어 상수로
 const COMPOSER_CLASS =
   'shrink-0 border-t border-neutral-150 bg-base-white px-4 pb-[env(safe-area-inset-bottom)]'
@@ -72,8 +67,8 @@ const PostDetailPanel = ({
     router,
     post,
     isPending,
-    isError,
-    error,
+    view,
+    followersOnly,
     refetch,
     isOwner,
     toggleLike,
@@ -90,15 +85,13 @@ const PostDetailPanel = ({
   const { guard, isPromptOpen, setPromptOpen } = useLoginGuard()
   // 목록과 입력창이 서로 떨어진 자리에 배치되므로 스레드 상태는 여기서 한 번만 만든다
   const { isLoggedIn } = useAuthStatus()
-  // 최신 응답으로 판단한다 — 없어졌거나 공개가 제한되면 캐시에 글이 남아 있어도 본문·댓글·반응을 모두 내린다
-  const view = isError ? loadErrorView(error, POST_GONE) : null
-  const gone = hidesLoadedContent(view)
+  // 없어졌거나 공개가 제한되면(post 가 빔) 캐시에 글이 남아 있어도 본문·댓글·반응을 모두 내린다
   const held = !!post && isCommunityPostHeld(post)
-  const interactive = !!post && !gone && post.status === 'published' && !held
+  const interactive = !!post && post.status === 'published' && !held
   const thread = useCommentThread(postId, interactive)
 
   // 캐시가 없는 직접 진입에서는 상세 응답 전까지 채울 값이 없다 — 빈 패널 대신 상태를 알린다
-  if (!post && isPending && !isError) {
+  if (!post && isPending) {
     // 실제 글과 같은 배치(좌우 모달은 사진 60%·글 40%, 세로는 정사각 사진 아래 글)로 자리를 잡는다.
     const sideBySide = layout === 'side-by-side'
     const lines = (
@@ -155,8 +148,7 @@ const PostDetailPanel = ({
     returnUrl: postUrl,
   }
 
-  if (!post || gone) {
-    const followersOnly = isFollowersOnlyPostError(error)
+  if (!post) {
     const exit: LoadErrorExit | undefined =
       followersOnly && !isLoggedIn
         ? { label: '로그인하기', href: withReturnUrl('/login', postUrl) }

@@ -3,11 +3,13 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { UserHomeRouter } from '@/app/(main)/home/[userId]/_ui/UserHomeRouter'
-import { ApiError, apiClient } from '@/shared/api'
+import { ApiError, apiClient, type Unavailable } from '@/shared/api'
 import { adopterQueries } from '@/entities/adopter'
+import { breederQueries } from '@/entities/breeder'
 
 // 공개 홈은 입양자로 먼저 찾고, '입양자 아님'(400·404)이면 브리더로 찾는다 (#766).
 // 다른 오류(403·429·5xx)는 브리더로 오판하지 않고, 둘 다 없을 때만 '찾을 수 없는 홈'이다.
+// 보던 홈이 없어졌으면 캐시에 프로필이 남아 있어도 내린다.
 
 const BREEDER = {
   breederId: 'u1',
@@ -20,6 +22,16 @@ const BREEDER = {
   businessLocation: { city: '서울특별시', district: '강남구' },
   representativePhotos: [],
   isFavorited: false,
+  isFollowing: false,
+  level: null,
+}
+const ADOPTER = {
+  userId: 'u1',
+  nickname: '입양자홈',
+  bio: '',
+  bpm: 0,
+  followerCount: 0,
+  followingCount: 0,
   isFollowing: false,
   level: null,
 }
@@ -111,20 +123,11 @@ test('입양자 조회 429 는 브리더로 넘어가지 않고 잠시 후 다�
   expect(breederRequested()).toBe(false)
 })
 
-test('이미 열린 입양자 홈이 다시 받을 때 404 면 브리더로 넘기지 않고 찾을 수 없는 홈', async () => {
-  replies = { adopter: { status: 404 }, breeder: { data: BREEDER } }
+test('이미 열린 입양자 홈이 다시 받을 때 404 면 보던 홈을 내리고, 브리더도 없으면 찾을 수 없는 홈', async () => {
+  replies = { adopter: { status: 404 }, breeder: { status: 400 } }
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   // 한 번 열려 캐시에 남은 입양자 프로필
-  client.setQueryData(adopterQueries.publicProfile('u1').queryKey, {
-    userId: 'u1',
-    nickname: '입양자홈',
-    bio: '',
-    bpm: 0,
-    followerCount: 0,
-    followingCount: 0,
-    isFollowing: false,
-    level: null,
-  })
+  client.setQueryData(adopterQueries.publicProfile('u1').queryKey, ADOPTER)
   await render(
     <QueryClientProvider client={client}>
       <UserHomeRouter userId="u1" />
@@ -133,5 +136,19 @@ test('이미 열린 입양자 홈이 다시 받을 때 404 면 브리더로 넘�
 
   await expect.element(page.getByText('찾을 수 없는 홈이에요.')).toBeVisible()
   await expect.element(page.getByText('입양자홈').first()).not.toBeInTheDocument()
-  expect(breederRequested()).toBe(false)
+})
+
+test('서버가 없다고 확인한 브리더 값이 캐시에 있어도 입양자 홈은 입양자로 열린다', async () => {
+  replies = { adopter: { data: ADOPTER }, breeder: { status: 400 } }
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const gone: Unavailable = { kind: 'unavailable', view: 'gone' }
+  client.setQueryData(breederQueries.publicProfile('u1').queryKey, gone)
+  await render(
+    <QueryClientProvider client={client}>
+      <UserHomeRouter userId="u1" />
+    </QueryClientProvider>,
+  )
+
+  await expect.element(page.getByText('입양자홈').first()).toBeVisible()
+  await expect.element(page.getByText('찾을 수 없는 홈이에요.')).not.toBeInTheDocument()
 })
