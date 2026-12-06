@@ -130,6 +130,23 @@ test("상세 쿼리가 401 을 '로그인 필요' 값으로 돌려줘도 익명�
   assert.deepEqual(calls, ['expired', null])
 })
 
+test("익명으로 다시 받아도 '로그인 필요'면 같은 요청에서 더 부르지 않음", async () => {
+  const calls = []
+  const post = {
+    queryKey: ['post'],
+    queryFn: async () => {
+      calls.push(token.getAccessToken())
+      return { kind: 'unavailable', view: 'auth' }
+    },
+    staleTime: () => 0,
+  }
+  await asRequest('expired', async () => {
+    assert.equal(await fetchForRequest(post), null) // 메타데이터
+    await dehydrateForRequest([post]) // 이어지는 화면 프리패치
+  })
+  assert.deepEqual(calls, ['expired', null])
+})
+
 test('입양자로 먼저 찾고 아니면 브리더 — 찾은 쪽만 화면으로 넘어가고 조회는 한 번씩', async () => {
   const calls = []
   const profile = (kind, ok) => ({

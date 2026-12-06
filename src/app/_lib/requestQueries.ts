@@ -51,8 +51,11 @@ const fetchAs = async <T>(
 
 const runQuery = async <T>(query: RequestQuery<T>, anonymousFallback = true): Promise<T> => {
   // 이 요청에서 이미 실패한 조회는 다시 보내지 않는다 (메타데이터에서 400 난 입양자 조회 등)
-  const state = getRequestQueryClient().getQueryState(query.queryKey)
+  const state = getRequestQueryClient().getQueryState<T>(query.queryKey)
   if (state?.status === 'error' && state.fetchStatus === 'idle') throw state.error
+  // '로그인 필요' 값으로 끝난 조회도 같다 — 익명으로 다시 받아도 401 이면 반복하지 않는다
+  const settled = state?.fetchStatus === 'idle' ? state.data : undefined
+  if (isUnavailable(settled) && settled.view === 'auth') return settled
   const token = await getRequestToken()
   try {
     const data = await fetchAs(query, token)

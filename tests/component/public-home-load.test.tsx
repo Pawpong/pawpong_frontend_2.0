@@ -140,6 +140,25 @@ test('이미 열린 입양자 홈이 다시 받을 때 404 면 브리더로 넘�
   expect(breederRequested()).toBe(false)
 })
 
+test('없어진 입양자 홈을 닫았다 다시 열어도 브리더로 넘기지 않음', async () => {
+  replies = { adopter: { status: 404 }, breeder: { status: 500 } }
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  client.setQueryData(adopterQueries.publicProfile('u1').queryKey, ADOPTER)
+  const renderRouter = () =>
+    render(
+      <QueryClientProvider client={client}>
+        <UserHomeRouter userId="u1" />
+      </QueryClientProvider>,
+    )
+  const first = await renderRouter()
+  await expect.element(page.getByText('찾을 수 없는 홈이에요.')).toBeVisible()
+  await first.unmount()
+
+  await renderRouter()
+  await expect.element(page.getByText('찾을 수 없는 홈이에요.')).toBeVisible()
+  expect(breederRequested()).toBe(false)
+})
+
 test('이미 열린 브리더 홈이 다시 받을 때 403 이면 입양자로 넘기지 않고 권한 안내', async () => {
   replies = { adopter: { status: 429 }, breeder: { status: 403 } }
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })

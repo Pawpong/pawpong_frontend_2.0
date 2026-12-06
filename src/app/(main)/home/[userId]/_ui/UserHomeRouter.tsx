@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { profileQueries } from '@/entities/profile'
 import { adopterQueries } from '@/entities/adopter'
 import { breederQueries } from '@/entities/breeder'
@@ -25,6 +25,10 @@ interface UserHomeRouterProps {
 
 type HomeRole = 'adopter' | 'breeder'
 
+// 한 번 확인한 역할 — 화면을 닫았다 다시 열어도 같은 캐시를 쓰는 동안 기억한다.
+// 보던 홈의 프로필이 '볼 수 없음' 값으로 바뀌어도 다른 역할을 다시 찾지 않고 그 역할 화면이 안내를 보인다
+const confirmedRoles = new WeakMap<QueryClient, Map<string, HomeRole>>()
+
 const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   const router = useRouter()
   const { isLoggedIn } = useAuthStatus()
@@ -38,10 +42,8 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   const { data: myProfile, isPending: isMyProfilePending } = myProfileQuery
   const isMine = myProfile?.userId === userId
 
-  // 한 번 확인한 역할은 기억한다 — 보던 홈의 프로필이 '볼 수 없음' 값으로 바뀌어도 다른 역할을 다시 찾지 않고
-  // 그 역할 화면이 '찾을 수 없는 홈'·권한·로그인 안내를 보인다
-  const [confirmed, setConfirmed] = useState<{ userId: string; role: HomeRole } | null>(null)
-  const confirmedRole = confirmed?.userId === userId ? confirmed.role : null
+  const queryClient = useQueryClient()
+  const confirmedRole = confirmedRoles.get(queryClient)?.get(userId) ?? null
 
   // 서버(ServerPrefetch)가 브리더 프로필을 받아 왔으면 브리더다 — 입양자 조회(브리더 ID 면 400)를
   // 기다리지 않고 바로 브리더 홈을 그린다. 조회는 BreederHomeContent 가 하므로 여기서는 캐시만 본다.
@@ -71,8 +73,12 @@ const UserHomeRouter = ({ userId }: UserHomeRouterProps) => {
   const isNotAdopter = adopterView === 'gone' || classifyLoadError(adopterError) === 'badRequest'
 
   const seenRole: HomeRole | null = adopterProfile ? 'adopter' : breederSeen ? 'breeder' : null
-  if (seenRole && seenRole !== confirmedRole) setConfirmed({ userId, role: seenRole })
   const role = seenRole ?? confirmedRole
+  useEffect(() => {
+    if (!seenRole) return
+    const roles = confirmedRoles.get(queryClient) ?? new Map<string, HomeRole>()
+    confirmedRoles.set(queryClient, roles.set(userId, seenRole))
+  }, [queryClient, userId, seenRole])
 
   useEffect(() => {
     if (isMine) router.replace('/home')
