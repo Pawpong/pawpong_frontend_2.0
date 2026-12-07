@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-react'
 import { ApplyGate } from '@/app/(main)/(page)/adoption/[id]/apply/_ui/ApplyGate'
 import { adopterQueries } from '@/entities/adopter'
 import { adoptionQueries } from '@/entities/adoption'
+import { applicationQueries } from '@/entities/application'
 import { ApiError, apiClient } from '@/shared/api'
 import type { AdopterProfileDto, AdoptionPetDetail } from '@/shared/types'
 
@@ -65,6 +66,29 @@ let puts: string[] = []
 let settle: { submit?: () => void; draft?: () => void } = {}
 /** 프로필 응답을 붙잡아 둔다 — 풀기 전까지 프로필 조회가 끝나지 않는다 */
 let profileHold: Promise<void> | null = null
+/** 브리더가 추가한 질문 */
+let customQuestions: { id: string; type: string; label: string; required: boolean }[] = []
+/** 서버의 임시저장본 응답 — 기본은 저장본 없음 */
+let draftReply: () => Promise<unknown> = async () => null
+/** 제출 요청 본문 */
+let postBodies: unknown[] = []
+
+const DRAFT_PLAN = '[저장본] 평일 저녁 산책'
+const DRAFT_FAMILY = '[저장본] 부모님과 함께'
+const DRAFT_ANSWER = '[저장본] 강아지를 10년 키웠어요'
+const draftOf = (form: object) => ({ petId: 'p1', form, updatedAt: '2026-12-01T00:00:00.000Z' })
+/** 저장본 응답을 붙잡아 두고, 돌려준 함수를 부르면 그때 도착한다 */
+const holdDraft = (form: object) => {
+  let release = () => {}
+  const arrived = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  draftReply = async () => {
+    await arrived
+    return draftOf(form)
+  }
+  return () => release()
+}
 
 /** 이 계정으로 로그인한 쿠키 — 계정마다 토큰의 sub 가 다르다 */
 const loginAs = (sub: string) => {
@@ -86,6 +110,9 @@ beforeEach(() => {
   puts = []
   settle = {}
   profileHold = null
+  customQuestions = []
+  draftReply = async () => null
+  postBodies = []
   loginAs('a'.repeat(24))
   vi.spyOn(apiClient, 'get').mockImplementation(async (url) => {
     if (url.endsWith('/adopter/profile')) {
@@ -96,11 +123,14 @@ beforeEach(() => {
       if (detail instanceof ApiError) throw detail
       return ok(detail)
     }
-    if (url.includes('/application-form')) return ok({ customQuestions: [], totalQuestions: 0 })
+    if (url.includes('/application-form'))
+      return ok({ customQuestions, totalQuestions: customQuestions.length })
+    if (url.includes('/application-drafts/p1')) return ok(await draftReply())
     return ok(null)
   })
-  vi.spyOn(apiClient, 'post').mockImplementation(async (url) => {
+  vi.spyOn(apiClient, 'post').mockImplementation(async (url, body) => {
     posts.push(url)
+    postBodies.push(body)
     return later('submit', { applicationId: 'a1', message: '' })
   })
   vi.spyOn(apiClient, 'put').mockImplementation(async (url) => {
@@ -263,4 +293,94 @@ test('끊긴 채 들어왔다 다시 연결되면 프로필 확인이 끝난 뒤
 
   releaseProfile()
   await expect.element(plan).toBeVisible()
+})
+
+// 임시저장본 복원 (#775) — 신청서를 연 뒤 서버에서 받은 저장본으로 한 번, 사용자가 쓴 칸은 지킨다
+
+const PLAN_INPUT = '생활패턴, 주거환경, 입양 시기 등을 입력해주세요'
+const FAMILY_INPUT = '예) 배우자 1명, 자녀 1명, 부모님 1명'
+const ANSWER_INPUT = '답변을 입력해주세요'
+const QUESTION = { id: 'q1', type: 'textarea', label: '반려동물을 키워 본 경험', required: false }
+
+test('저장본이 늦게 와도 먼저 쓴 칸·브리더 답은 그대로 두고 비어 있던 칸만 채운다', async () => {
+  detail = PET
+  customQuestions = [QUESTION]
+  const arrive = holdDraft({
+    adoptionPlan: DRAFT_PLAN,
+    familyMembers: DRAFT_FAMILY,
+    customResponses: [{ questionId: 'q1', answer: DRAFT_ANSWER }],
+  })
+  await renderGate()
+  await page.getByPlaceholder(PLAN_INPUT).fill('내가 방금 쓴 입양 계획')
+  await page.getByPlaceholder(ANSWER_INPUT).fill('내가 방금 쓴 답')
+
+  arrive()
+  await expect
+    .element(page.getByText('임시저장한 신청서를 불러왔어요', { exact: false }))
+    .toBeVisible()
+  await expect.element(page.getByPlaceholder(PLAN_INPUT)).toHaveValue('내가 방금 쓴 입양 계획')
+  await expect.element(page.getByPlaceholder(ANSWER_INPUT)).toHaveValue('내가 방금 쓴 답')
+  await expect.element(page.getByPlaceholder(FAMILY_INPUT)).toHaveValue(DRAFT_FAMILY)
+})
+
+test('캐시에 예전 저장본이 남아 있어도 서버가 보낸 지금 저장본으로 채운다', async () => {
+  detail = PET
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  client.setQueryData(
+    applicationQueries.draft('p1').queryKey,
+    draftOf({ adoptionPlan: '예전 저장본' }),
+  )
+  draftReply = async () => draftOf({ adoptionPlan: DRAFT_PLAN })
+  await renderGate(client)
+
+  await expect.element(page.getByPlaceholder(PLAN_INPUT)).toHaveValue(DRAFT_PLAN)
+})
+
+test('서버 조회가 실패하면 캐시에 저장본이 있어도 채우지 않는다', async () => {
+  detail = PET
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  client.setQueryData(
+    applicationQueries.draft('p1').queryKey,
+    draftOf({ adoptionPlan: '예전 저장본' }),
+  )
+  draftReply = async () => {
+    throw new ApiError('잠시 후 다시 시도해 주세요.', 503)
+  }
+  await renderGate(client)
+  await expect.element(page.getByPlaceholder(PLAN_INPUT)).toBeVisible()
+  await new Promise((resolve) => setTimeout(resolve, 300))
+
+  await expect.element(page.getByPlaceholder(PLAN_INPUT)).toHaveValue('')
+  await expect
+    .element(page.getByText('임시저장한 신청서를 불러왔어요', { exact: false }))
+    .not.toBeInTheDocument()
+})
+
+test('상담 확인 창을 연 뒤 도착한 저장본은 제출 내용에 섞이지 않는다', async () => {
+  detail = PET
+  customQuestions = [QUESTION]
+  const arrive = holdDraft({
+    adoptionPlan: DRAFT_PLAN,
+    customResponses: [{ questionId: 'q1', answer: DRAFT_ANSWER }],
+  })
+  await renderGate()
+  await fillForm()
+  await page.getByRole('button', { name: /상담 신청하기/ }).click()
+  await expect.element(page.getByRole('button', { name: '상담하기' })).toBeVisible()
+
+  arrive()
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  await page.getByRole('button', { name: '상담하기' }).click()
+  await settled(posts, 1)
+  expect(JSON.stringify(postBodies[0])).not.toContain('[저장본]')
+})
+
+test('저장본만 불러온 상태에서도 브라우저 뒤로가기는 나가기 확인을 띄운다', async () => {
+  detail = PET
+  draftReply = async () => draftOf({ adoptionPlan: DRAFT_PLAN })
+  await renderGate()
+  await expect.element(page.getByPlaceholder(PLAN_INPUT)).toHaveValue(DRAFT_PLAN)
+
+  window.history.back()
+  await expect.element(page.getByText('입양 신청을 그만두시나요?')).toBeVisible()
 })

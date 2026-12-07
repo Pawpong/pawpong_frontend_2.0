@@ -153,23 +153,32 @@ const useApplicationForm = (detail: AdoptionDetailDto, session: AuthReadSession 
     setCustomAnswers((prev) => ({ ...prev, [questionId]: value }))
 
   // 임시저장 — 저장 버튼을 누를 때만 서버에 남긴다 (제출하면 서버가 지운다).
-  // 신청서를 열 때 첫 조회 결과로 한 번만 채운다. 그 뒤 저장으로 다시 받아 온 값은 이미 화면에 있는 값이라 건너뛴다.
+  // 신청서를 연 뒤 서버에서 받은 첫 응답으로 한 번만 채운다. 그 뒤 저장으로 다시 받아 온 값은 이미 화면에 있는 값이라 건너뛴다.
   const draftQuery = useQuery(applicationQueries.draft(detail.listingId))
   const { mutate: saveDraftMutate, isPending: isSavingDraft } = useSaveApplicationDraft()
   const [draftRestored, setDraftRestored] = useState(false)
   const draftChecked = useRef(false)
+  const draftArrived = draftQuery.isFetchedAfterMount && !draftQuery.isFetching
   useEffect(() => {
-    if (draftChecked.current || !draftQuery.isFetched) return
+    // 캐시에 남은 예전 저장본으로 먼저 채우면 서버의 새 저장본을 "이미 채움"으로 놓친다 — 연 뒤 받은 응답만 본다
+    if (draftChecked.current || !draftArrived) return
     draftChecked.current = true
-    if (!draftQuery.data) return
+    // 서버 조회가 실패하면 캐시가 있어도 채우지 않는다.
+    // 상담 확인 창을 연 뒤 온 저장본은 이미 담아 둔 답과 섞여 제출되므로 버린다
+    if (!draftQuery.isSuccess || !draftQuery.data || showConsultConfirm) return
     const { customResponses = [], ...values } = draftQuery.data.form
+    // keepDirtyValues — 저장본이 오기 전에 사용자가 고친 칸은 그대로 둔다(썼다 지워 빈칸이 된 칸은 안 고친 칸으로 보고 채운다).
     // keepDefaultValues — 불러온 값도 '수정됨'으로 쳐서 나가기 확인이 그대로 동작한다
-    reset({ ...getValues(), ...values }, { keepDefaultValues: true })
-    // 서버에서 받은 저장본을 폼 바깥 상태(브리더 질문 답)에 한 번 옮겨 담는다
+    reset({ ...getValues(), ...values }, { keepDefaultValues: true, keepDirtyValues: true })
+    // 폼 바깥 상태(브리더 질문 답)도 같다 — 이미 쓴 답이 저장본을 이긴다
+    const restored = Object.fromEntries(customResponses.map((r) => [r.questionId, r.answer]))
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCustomAnswers(Object.fromEntries(customResponses.map((r) => [r.questionId, r.answer])))
+    setCustomAnswers((typed) => ({
+      ...restored,
+      ...Object.fromEntries(Object.entries(typed).filter(([, answer]) => answer.trim())),
+    }))
     setDraftRestored(true)
-  }, [draftQuery.isFetched, draftQuery.data, reset, getValues])
+  }, [draftArrived, draftQuery.isSuccess, draftQuery.data, showConsultConfirm, reset, getValues])
 
   const saveDraft = () => {
     if (busy.current || sessionChanged()) return
