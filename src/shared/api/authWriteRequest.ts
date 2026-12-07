@@ -43,3 +43,12 @@ export async function withAuthWriteSession<T>(
     throw new AuthWriteRetryRequiredError()
   }
 }
+
+/**
+ * 세션을 넘기면 그 계정 그대로일 때만 보낸다(withAuthWriteSession), 넘기지 않으면 평소처럼 보낸다.
+ * 화면을 연 뒤 계정이 바뀔 수 있는 편집 화면이 쓰고, 다른 호출부의 동작은 그대로 둔다.
+ */
+export const writeWithSession = <T>(
+  session: AuthReadSession | null | undefined,
+  write: (config: ApiRequestConfig) => Promise<T>,
+): Promise<T> => (session === undefined ? write({}) : withAuthWriteSession(write, session))

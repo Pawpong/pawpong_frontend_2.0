@@ -1,4 +1,10 @@
-import { apiClient, API_VERSION, unwrap } from '@/shared/api'
+import {
+  apiClient,
+  API_VERSION,
+  unwrap,
+  writeWithSession,
+  type AuthReadSession,
+} from '@/shared/api'
 import type {
   ApiResponseFull,
   BreederUploadDocumentType,
@@ -22,14 +28,18 @@ import type {
   BreederAccountDeleteResponse,
 } from '@/shared/types'
 
-/** 브리더 프로필 수정 */
-export const updateBreederProfile = (data: ProfileUpdateRequestDto) =>
-  apiClient
-    .patch<ApiResponseFull<BreederProfileUpdateResponseDto>>(
+/** 브리더 프로필 수정 — session 을 넘기면 그 계정 그대로일 때만 보낸다(프로필 편집 화면) */
+export const updateBreederProfile = (
+  data: ProfileUpdateRequestDto,
+  session?: AuthReadSession | null,
+) =>
+  writeWithSession(session, (config) =>
+    apiClient.patch<ApiResponseFull<BreederProfileUpdateResponseDto>>(
       `${API_VERSION}/breeder-management/profile`,
       data,
-    )
-    .then(unwrap)
+      config,
+    ),
+  ).then(unwrap)
 
 // ==================== 인증 서류 재제출 ====================
 

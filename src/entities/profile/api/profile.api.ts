@@ -1,4 +1,10 @@
-import { apiClient, API_VERSION, unwrap } from '@/shared/api'
+import {
+  apiClient,
+  API_VERSION,
+  unwrap,
+  writeWithSession,
+  type AuthReadSession,
+} from '@/shared/api'
 import type {
   ApiResponseFull,
   PaginationResponse,
@@ -9,11 +15,16 @@ import type {
   UpdateMyProfileRequest,
 } from '@/shared/types'
 
-/** 내 프로필 수정 — profile 관련 기능과 가입 완료 후 보강에서 공유하는 entity API. */
-export const updateMyProfile = async (data: UpdateMyProfileRequest): Promise<MyProfile> => {
-  const response = await apiClient.patch<ApiResponseFull<MyProfile>>(
-    `${API_VERSION}/profile/me`,
-    data,
+/**
+ * 내 프로필 수정 — profile 관련 기능과 가입 완료 후 보강에서 공유하는 entity API.
+ * session 을 넘기면 그 계정 그대로일 때만 보낸다(프로필 편집 화면).
+ */
+export const updateMyProfile = async (
+  data: UpdateMyProfileRequest,
+  session?: AuthReadSession | null,
+): Promise<MyProfile> => {
+  const response = await writeWithSession(session, (config) =>
+    apiClient.patch<ApiResponseFull<MyProfile>>(`${API_VERSION}/profile/me`, data, config),
   )
   return unwrap(response, '프로필 수정에 실패했습니다.')
 }

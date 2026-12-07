@@ -104,15 +104,27 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
   })
   const myProfile = myProfileQuery.data
   const isBreeder = myProfile?.role === 'breeder'
+  // 세 응답 모두 지금 로그인한 계정의 것만 쓴다 — 계정 변경 신호와 캐시 비우기의 순서에 기대지 않고
+  // 앞 계정 캐시를 보이거나 폼에 채우지 않는다(토큰 identity 는 [역할, 사용자 ID])
+  const isSessionProfile =
+    !!session &&
+    !!myProfile &&
+    session.identity === JSON.stringify([myProfile.role, myProfile.userId])
 
   // 입양자 활동명·로그인 이메일
+  // 역할을 안 뒤에야 켜지는 조회라 켜질 때 캐시가 신선하면 다시 받지 않는다 — 앞 계정 캐시가 남아 있으면
+  // 지금 계정 것을 끝내 못 받으므로, 편집 화면은 켜질 때마다 새로 받는다(staleTime 0)
   const adopterProfileQuery = useQuery({
     ...adopterQueries.profile(),
     enabled: myProfile?.role === 'adopter',
     refetchOnMount: 'always',
+    staleTime: 0,
     throwOnError: false,
   })
-  const adopterProfile = adopterProfileQuery.data
+  const adopterProfile =
+    isSessionProfile && adopterProfileQuery.data?.adopterId === myProfile.userId
+      ? adopterProfileQuery.data
+      : undefined
 
   // 브리더 관리 프로필: 분양 동물·품종·마케팅 동의·로그인 정보
   // (대표사진은 여기서 60분 서명 URL로 와 저장값으로 쓰면 안 되므로 /profile/me 의 공개 URL을 쓴다)
@@ -120,9 +132,13 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
     ...breederQueries.myProfile(),
     enabled: isBreeder,
     refetchOnMount: 'always',
+    staleTime: 0,
     throwOnError: false,
   })
-  const breederProfile = breederProfileQuery.data
+  const breederProfile =
+    isSessionProfile && breederProfileQuery.data?.breederId === myProfile.userId
+      ? breederProfileQuery.data
+      : undefined
 
   // ── 서버 원본값 — 폼 시드와 변경 감지의 기준 ──
   const savedName = (isBreeder ? myProfile?.nickname : adopterProfile?.nickname) ?? ''
@@ -148,17 +164,10 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
   const [showApply, setShowApply] = useState(false)
   const [isApplying, setIsApplying] = useState(false)
 
-  // 지금 로그인한 계정의 응답일 때만 채운다 — 계정 변경 신호와 캐시 비우기의 순서에 기대지 않고
-  // 앞 계정 캐시로 한 번 채워 잠기는 것을 막는다(토큰 identity 는 [역할, 사용자 ID])
-  const isMine =
-    !!session &&
-    !!myProfile &&
-    session.identity === JSON.stringify([myProfile.role, myProfile.userId]) &&
-    (isBreeder || adopterProfile?.adopterId === myProfile.userId)
-
-  // 조회값으로 폼 초기화 (최초 1회) — effect 대신 렌더 중 동기화(React 권장 패턴)
+  // 조회값으로 폼 초기화 (최초 1회) — effect 대신 렌더 중 동기화(React 권장 패턴).
+  // 지금 계정의 응답이 모였을 때만 채워, 앞 계정 캐시로 한 번 채워 잠기는 것을 막는다
   const [seeded, setSeeded] = useState(false)
-  const seedReady = isMine && (isBreeder ? !!myProfile : !!(adopterProfile && myProfile))
+  const seedReady = isSessionProfile && (isBreeder || !!adopterProfile)
   if (!seeded && seedReady) {
     setName(savedName)
     setBio(savedBio)
@@ -171,7 +180,7 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
 
   // 관리 프로필은 별도 요청이라 늦거나 실패할 수 있다 — 화면을 막지 않고 도착하면 따로 시드한다
   const [breederSeeded, setBreederSeeded] = useState(false)
-  if (!breederSeeded && breederProfile && isMine) {
+  if (!breederSeeded && breederProfile) {
     setBreeds(savedBreeds)
     setMarketingAgreed(savedMarketingAgreed)
     setBreederSeeded(true)
@@ -185,7 +194,9 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
   }
 
   // ── 프로필 사진 — 선택 즉시 업로드하고 적용 시 파일명만 저장한다 ──
-  const uploadFile = useUploadSingleFile()
+  // 업로드·저장은 폼을 연 계정 그대로일 때만 보낸다 — 계정 변경을 알아채기 전이나 사진을 처리하는 사이
+  // 쿠키가 바뀌어도 앞 계정의 수정이 새 계정으로 나가지 않는다(공통 클라이언트는 요청 시작 때의 쿠키로 판단)
+  const uploadFile = useUploadSingleFile(session)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [photoFileName, setPhotoFileName] = useState<string | null>(null)
   // 삭제도 다른 항목처럼 적용을 눌러야 저장된다 — 그전까지는 미리보기만 기본 이미지로 바꾼다
@@ -228,9 +239,9 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
   // 주소는 시/도·시/군구가 짝으로 있어야 서버가 받는다(LocationUpdateDto 필수 필드).
   const isFormValid =
     (isBreeder || name.trim().length > 0) && (!isLocationDirty || (!!city && !!district))
-  const updateAdopterProfile = useUpdateAdopterProfile()
-  const updateBreederProfile = useUpdateBreederProfile()
-  const updateMyProfile = useUpdateMyProfile()
+  const updateAdopterProfile = useUpdateAdopterProfile(session)
+  const updateBreederProfile = useUpdateBreederProfile(session)
+  const updateMyProfile = useUpdateMyProfile(session)
   const isSaving =
     updateAdopterProfile.isPending ||
     updateBreederProfile.isPending ||
@@ -257,7 +268,7 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
         ? undefined
         : await resolveRepresentativePhotos(
             pendingPhotos,
-            async (file) => (await uploadSingleFile(file, 'representative')).cdnUrl,
+            async (file) => (await uploadSingleFile(file, 'representative', session)).cdnUrl,
           )
     return {
       // 공개 조회는 representativePhotos, 수정 요청은 profilePhotos 를 사용한다
