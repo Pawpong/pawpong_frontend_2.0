@@ -162,17 +162,18 @@ const useApplicationForm = (detail: AdoptionDetailDto, session: AuthReadSession 
   useEffect(() => {
     // 캐시에 남은 예전 저장본으로 먼저 채우면 서버의 새 저장본을 "이미 채움"으로 놓친다 — 연 뒤 받은 응답만 본다
     if (draftChecked.current || !draftArrived) return
+    // 상담 확인 창이 열려 있으면 보류한다 — 지금 채우면 이미 담아 둔 답과 섞여 제출된다.
+    // 창을 닫고 편집으로 돌아오면(showConsultConfirm 이 바뀌어) 다시 들어와 그때 한 번 채운다
+    if (showConsultConfirm) return
     draftChecked.current = true
-    // 서버 조회가 실패하면 캐시가 있어도 채우지 않는다.
-    // 상담 확인 창을 연 뒤 온 저장본은 이미 담아 둔 답과 섞여 제출되므로 버린다
-    if (!draftQuery.isSuccess || !draftQuery.data || showConsultConfirm) return
+    // 서버 조회가 실패하면 캐시가 있어도 채우지 않는다. 제출에 성공해 떠나는 중이면 채우지 않는다
+    if (!draftQuery.isSuccess || !draftQuery.data || busy.current === 'submitted') return
     const { customResponses = [], ...values } = draftQuery.data.form
     // keepDirtyValues — 저장본이 오기 전에 사용자가 고친 칸은 그대로 둔다(썼다 지워 빈칸이 된 칸은 안 고친 칸으로 보고 채운다).
     // keepDefaultValues — 불러온 값도 '수정됨'으로 쳐서 나가기 확인이 그대로 동작한다
     reset({ ...getValues(), ...values }, { keepDefaultValues: true, keepDirtyValues: true })
     // 폼 바깥 상태(브리더 질문 답)도 같다 — 이미 쓴 답이 저장본을 이긴다
     const restored = Object.fromEntries(customResponses.map((r) => [r.questionId, r.answer]))
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCustomAnswers((typed) => ({
       ...restored,
       ...Object.fromEntries(Object.entries(typed).filter(([, answer]) => answer.trim())),

@@ -6,14 +6,16 @@ import { adopterQueries } from '@/entities/adopter'
 import { communityQueries } from '@/entities/community'
 import { profileQueries, updateMyProfile } from '@/entities/profile'
 import type { UpdateMyProfileRequest } from '@/shared/types'
+import type { AuthReadSession } from '@/shared/api'
 import { patchCachedItem } from '@/shared/lib/patchCachedItem'
 import { followUser, unfollowUser, removeFollower } from './profile.api'
 
-export const useUpdateMyProfile = () => {
+/** session 을 넘기면 그 계정 그대로일 때만 저장한다(프로필 편집 화면) */
+export const useUpdateMyProfile = (session?: AuthReadSession | null) => {
   const qc = useQueryClient()
   return useMutation({
     meta: { activity: true },
-    mutationFn: (data: UpdateMyProfileRequest) => updateMyProfile(data),
+    mutationFn: (data: UpdateMyProfileRequest) => updateMyProfile(data, session),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: profileQueries.me().queryKey })
     },

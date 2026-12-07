@@ -14,6 +14,7 @@ import { communityQueries } from '@/entities/community'
 import { profileQueries } from '@/entities/profile'
 import { patchCachedItem } from '@/shared/lib/patchCachedItem'
 import { postStackChange, subscribeStackChanges } from '@/shared/lib/nativeStack'
+import type { AuthReadSession } from '@/shared/api'
 import { useEffect } from 'react'
 import {
   updateAdopterProfile,
@@ -31,11 +32,12 @@ import type {
   WithdrawReason,
 } from '@/shared/types'
 
-export const useUpdateAdopterProfile = () => {
+/** session 을 넘기면 그 계정 그대로일 때만 저장한다(프로필 편집 화면) */
+export const useUpdateAdopterProfile = (session?: AuthReadSession | null) => {
   const qc = useQueryClient()
   return useMutation({
     meta: { activity: true },
-    mutationFn: (data: AdopterProfileUpdateRequest) => updateAdopterProfile(data),
+    mutationFn: (data: AdopterProfileUpdateRequest) => updateAdopterProfile(data, session),
     onSuccess: async () => {
       // 닉네임/프로필 이미지는 커뮤니티 게시글·댓글에 작성자 snapshot 으로 복제돼 있어,
       // 프로필 변경 시 커뮤니티 목록(내가 쓴 글/피드/상세)도 갱신되도록 무효화한다.

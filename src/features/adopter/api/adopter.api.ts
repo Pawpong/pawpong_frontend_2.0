@@ -1,4 +1,10 @@
-import { apiClient, API_VERSION, unwrap } from '@/shared/api'
+import {
+  apiClient,
+  API_VERSION,
+  unwrap,
+  writeWithSession,
+  type AuthReadSession,
+} from '@/shared/api'
 import type {
   AdopterProfileUpdateRequest,
   FavoriteAddResponseDto,
@@ -9,14 +15,18 @@ import type {
 } from '@/shared/types'
 
 /** 프로필 수정 (name/phone/profileImage/marketingConsent) */
-export const updateAdopterProfile = (data: AdopterProfileUpdateRequest) =>
-  apiClient
-    .patch<{
+// session 을 넘기면 그 계정 그대로일 때만 보낸다(프로필 편집 화면)
+export const updateAdopterProfile = (
+  data: AdopterProfileUpdateRequest,
+  session?: AuthReadSession | null,
+) =>
+  writeWithSession(session, (config) =>
+    apiClient.patch<{
       success: boolean
       data: { adopterId: string; updatedFields: string[]; message: string }
       message?: string
-    }>(`${API_VERSION}/adopter/profile`, data)
-    .then(unwrap)
+    }>(`${API_VERSION}/adopter/profile`, data, config),
+  ).then(unwrap)
 
 /** 회원 탈퇴 */
 export const deleteAdopterAccount = (data: { reason: WithdrawReason; otherReason?: string }) =>

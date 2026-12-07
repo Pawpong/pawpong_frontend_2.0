@@ -6,6 +6,7 @@ import { applicationQueries } from '@/entities/application'
 import { breederQueries } from '@/entities/breeder'
 import { communityQueries } from '@/entities/community'
 import { profileQueries } from '@/entities/profile'
+import type { AuthReadSession } from '@/shared/api'
 import type {
   ProfileUpdateRequestDto,
   ApplicationStatusUpdateRequest,
@@ -32,11 +33,12 @@ import {
   deleteBreederAccount,
 } from './breeder.api'
 
-export const useUpdateBreederProfile = () => {
+/** session 을 넘기면 그 계정 그대로일 때만 저장한다(프로필 편집 화면) */
+export const useUpdateBreederProfile = (session?: AuthReadSession | null) => {
   const qc = useQueryClient()
   return useMutation({
     meta: { activity: true },
-    mutationFn: (data: ProfileUpdateRequestDto) => updateBreederProfile(data),
+    mutationFn: (data: ProfileUpdateRequestDto) => updateBreederProfile(data, session),
     onSuccess: async () => {
       void qc.invalidateQueries({ queryKey: breederQueries.all() })
       // 프로필 이미지는 커뮤니티 작성자 snapshot 으로 복제돼 있어, 변경 시 커뮤니티 목록도 갱신되도록 무효화한다.

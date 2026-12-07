@@ -1,5 +1,7 @@
 import { apiClient, API_VERSION } from './client'
 import { unwrap, unwrapVoid } from './unwrap'
+import { writeWithSession } from './authWriteRequest'
+import type { AuthReadSession } from '../lib/authReadSession'
 import type { UploadResponse } from '@/shared/types'
 
 const UPLOAD_TIMEOUT = 60000
@@ -52,17 +54,18 @@ export const uploadAvailablePetPhoto = async (
   return Array.isArray(result) ? result[0] : result
 }
 
-export const uploadSingleFile = (file: File, folder?: string) => {
+// session 을 넘기면 그 계정 그대로일 때만 보낸다 — 사진을 처리하는 사이 계정이 바뀌면 올리지 않는다(프로필 편집)
+export const uploadSingleFile = (file: File, folder?: string, session?: AuthReadSession | null) => {
   const formData = new FormData()
   formData.append('file', file)
   if (folder) formData.append('folder', folder)
-  return apiClient
-    .post<{
+  return writeWithSession(session, (config) =>
+    apiClient.post<{
       success: boolean
       data: UploadResponse
       message?: string
-    }>(`${API_VERSION}/upload/single`, formData, { timeout: UPLOAD_TIMEOUT })
-    .then(unwrap)
+    }>(`${API_VERSION}/upload/single`, formData, { ...config, timeout: UPLOAD_TIMEOUT }),
+  ).then(unwrap)
 }
 
 export const uploadMultipleFiles = (
