@@ -2,7 +2,6 @@
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { adoptionQueries } from '@/entities/adoption'
-import { breederQueries } from '@/entities/breeder'
 import {
   CommunityMediaCard,
   communityQueries,
@@ -18,6 +17,8 @@ import { mapAdoptionCard } from '@/shared/lib/mapAdoptionCard'
 import { ListingCardGrid, ListingCardGridSkeleton, ListState } from '@/shared/ui'
 import { CARE_FEATURES, usePlayFeatures } from '../../(page)/playground/_ui/PlaygroundContent'
 import { BreederListCard } from '../../home/_ui/BreederCard'
+import { breederExploreQuery } from '../../(page)/explore/_lib/exploreQueries'
+import { DEFAULT_QUERY as EXPLORE_DEFAULT } from '../../(page)/explore/_lib/useExploreQuery'
 import { PlaygroundFeatureCards } from '../../(page)/playground/_ui/PlaygroundFeatureRail'
 
 const PET_COUNT = 5
@@ -69,15 +70,17 @@ export function PreviewPets({ title = '지금 만날 수 있는 친구들' }: { 
 }
 
 /**
- * 브리더 미리보기 — 관심 많은 순 인기 브리더 API(최대 10명) 중 앞의 5명.
+ * 브리더 미리보기 — 조건 없이 연 브리더 탐색(인기순)과 같은 조회의 앞 5명.
+ * 같은 캐시라 '전체 보기'를 누르면 같은 순서가 바로 뜨고, 관심 여부·공개 레벨도 응답에 함께 온다.
+ * 인기 브리더 API(/breeder/popular)는 관심 여부를 늘 false 로, 레벨은 싣지 않아 쓰지 않는다.
  * 지금 운영은 관심 수가 모두 0 이고 분양 중인 브리더도 없어, 제목에 '인기'·'분양 중'을 쓰지 않는다.
  */
 export function PreviewBreeders() {
-  const { data, isPending, isError } = useQuery({
-    ...breederQueries.popular(),
+  const { data, isPending, isError } = useInfiniteQuery({
+    ...breederExploreQuery(EXPLORE_DEFAULT),
     throwOnError: false,
   })
-  const breeders = (data ?? []).slice(0, BREEDER_COUNT)
+  const breeders = flattenPages(data).slice(0, BREEDER_COUNT)
 
   return (
     <section aria-labelledby="preview-breeders-title" className="page-shell">
@@ -107,9 +110,8 @@ export function PreviewBreeders() {
           className={PREVIEW_GRID}
           items={breeders}
           getKey={(breeder) => breeder.breederId}
-          renderItem={(breeder, index) => (
-            <BreederListCard breeder={breeder} preload={index === 0} />
-          )}
+          // 첫 화면 아래라 이미지를 미리 받지 않는다 (배너 이미지와 순서를 다투지 않게)
+          renderItem={(breeder) => <BreederListCard breeder={breeder} preload={false} />}
         />
       </ListState>
     </section>

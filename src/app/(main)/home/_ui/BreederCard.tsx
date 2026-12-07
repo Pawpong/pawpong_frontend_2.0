@@ -45,7 +45,7 @@ const BreederCard = ({ breeder, level, showPopularBadge, preload = false }: Bree
   />
 )
 
-// Breeder(탐색·인기 목록 응답) → BreederCard 뷰 모델
+// Breeder(탐색 목록 응답) → BreederCard 뷰 모델
 const toBreederCardModel = (breeder: Breeder): FavoriteBreeder => ({
   id: breeder.breederId,
   nickname: breeder.breederName,
@@ -58,9 +58,9 @@ const toBreederCardModel = (breeder: Breeder): FavoriteBreeder => ({
 })
 
 /**
- * 목록 응답(Breeder) 한 장 — 브리더 탐색과 홈 미리보기가 같이 쓴다.
+ * 탐색 목록 응답(Breeder) 한 장 — 브리더 탐색과 홈 미리보기(같은 탐색 조회)가 같이 쓴다.
  * 쿼리 캐시의 원본을 받아 안에서 카드 모델·레벨을 만든다. 새 페이지가 붙어도 기존 원본은 같은 객체라
- * memo 가 기존 카드를 건너뛴다. 공개 레벨은 응답에 함께 온다(레벨 공개가 꺼져 있으면 null).
+ * memo 가 기존 카드를 건너뛴다. 관심 여부·공개 레벨은 탐색 응답에 함께 온다(레벨 공개가 꺼져 있으면 null).
  */
 const BreederListCard = memo(function BreederListCard({
   breeder,
