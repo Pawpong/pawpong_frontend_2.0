@@ -442,7 +442,10 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
               </InputField>
 
               <InputField label={`케어하는 품종 (최대 ${BREEDS_MAX_COUNT}개)`}>
+                {/* 칸은 마운트될 때의 값으로만 글자를 정한다 — 관리 프로필은 화면이 뜬 뒤 오므로 채우는 순간 새로 띄운다.
+                    그대로 두면 빈 칸이 남고, 지나가며 포커스가 빠지는 순간 빈 글자로 품종을 덮어쓴다 */}
                 <KeywordTextField
+                  key={breederSeeded ? 'seeded' : 'waiting'}
                   value={breeds}
                   onChange={setBreeds}
                   maxSelected={BREEDS_MAX_COUNT}
