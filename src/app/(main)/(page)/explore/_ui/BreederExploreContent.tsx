@@ -1,7 +1,6 @@
 'use client'
 
-import { toActivityLevel } from '@/entities/gamification'
-import { memo, useMemo } from 'react'
+import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import {
@@ -12,45 +11,10 @@ import {
 } from '@/shared/ui'
 import { dedupeBy } from '@/shared/lib/dedupeBy'
 import { flattenPages } from '@/shared/lib/infiniteList'
-import { BreederCard } from '@/app/(main)/home/_ui/BreederCard'
+import { BreederListCard } from '@/app/(main)/home/_ui/BreederCard'
 import { EXPLORE_GRID, EXPLORE_SECTION_CONTAINER } from '../_lib/constants'
 import { breederExploreQuery } from '../_lib/exploreQueries'
 import type { ExploreQuery } from '../_lib/useExploreQuery'
-import type { Breeder, FavoriteBreeder } from '@/shared/types'
-
-// Breeder(API) → BreederCard 뷰 모델. 카드는 즐겨찾는 브리더 탭과 같은 것을 쓴다.
-const toBreederCardModel = (breeder: Breeder): FavoriteBreeder => ({
-  id: breeder.breederId,
-  nickname: breeder.breederName,
-  imageUrl: breeder.profileImage ?? breeder.representativePhotos[0] ?? null,
-  badges: [],
-  isBreeding: breeder.isAdoptionAvailable,
-  location: breeder.location,
-  date: breeder.createdAt,
-  isFavorited: breeder.isFavorited,
-})
-
-/**
- * 탐색 카드 한 장 — 쿼리 캐시의 원본을 받아 안에서 카드 모델·레벨을 만든다.
- * 새 페이지가 붙어도 기존 원본은 같은 객체라 memo 가 기존 카드를 건너뛴다.
- */
-const ExploreBreederItem = memo(function ExploreBreederItem({
-  breeder,
-  preload,
-}: {
-  breeder: Breeder
-  preload: boolean
-}) {
-  const card = toBreederCardModel(breeder)
-  return (
-    // 공개 레벨은 탐색 응답 카드에 함께 온다 (레벨 공개가 꺼져 있으면 null) — 따로 요청하지 않는다
-    <BreederCard
-      level={toActivityLevel(breeder.level)}
-      breeder={card}
-      preload={preload && Boolean(card.imageUrl)}
-    />
-  )
-})
 
 interface BreederExploreContentProps {
   /** URL 의 탐색 조건 — 카테고리·검색어·필터를 입양 탭과 같은 방식으로 받는다 */
@@ -94,7 +58,7 @@ const BreederExploreContent = ({ query, emptyText, emptyAction }: BreederExplore
             items={breeders}
             getKey={(breeder) => breeder.breederId}
             renderItem={(breeder, index) => (
-              <ExploreBreederItem breeder={breeder} preload={index < 4} />
+              <BreederListCard breeder={breeder} preload={index < 4} />
             )}
           />
         </ListState>

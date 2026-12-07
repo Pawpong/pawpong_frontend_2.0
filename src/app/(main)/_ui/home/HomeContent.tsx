@@ -6,7 +6,13 @@ import { SearchBar } from '@/shared/ui'
 import { CareMapEntry } from '@/widgets/care-map-entry'
 import { HomeSectionHeader } from './HomeSectionHeader'
 import { PreviewBanner } from './PreviewBanner'
-import { PreviewCommunity, PreviewPets, PreviewHallOfFame, PreviewPlayground } from './PreviewFeeds'
+import {
+  PreviewBreeders,
+  PreviewCommunity,
+  PreviewPets,
+  PreviewHallOfFame,
+  PreviewPlayground,
+} from './PreviewFeeds'
 // 정적 import 는 파일 해시가 붙은 주소로 immutable 캐시된다. public 경로 문자열은
 // max-age=0 이라 홈으로 돌아올 때마다 서버 확인을 기다리느라 아이콘이 깜빡였다.
 import catImage from '../../../../../public/images/onboarding/animal-cat-v3.png'
@@ -126,6 +132,7 @@ export function HomeContent({ initial }: { initial: InitialBanners | null }) {
       {/* 구분선은 섹션 간격 한가운데에 둔다 (간격을 두 번 쓰지 않게) */}
       <hr className="-my-[calc(var(--section-space)/2)] border-neutral-150" />
       <PreviewPets title="분양 가능한 동물" />
+      <PreviewBreeders />
       <PreviewHallOfFame />
       <PreviewPlayground />
       <Journey />
