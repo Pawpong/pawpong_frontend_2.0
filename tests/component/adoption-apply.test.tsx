@@ -378,6 +378,26 @@ test('상담 확인 창을 연 뒤 도착한 저장본은 제출 내용에 섞�
   expect(JSON.stringify(postBodies[0])).not.toContain('[저장본]')
 })
 
+test('상담 확인 창을 닫고 편집으로 돌아오면 그때 늦게 온 저장본을 채운다', async () => {
+  detail = PET
+  customQuestions = [QUESTION]
+  const arrive = holdDraft({
+    adoptionPlan: DRAFT_PLAN,
+    customResponses: [{ questionId: 'q1', answer: DRAFT_ANSWER }],
+  })
+  await renderGate()
+  await fillForm()
+  await page.getByRole('button', { name: /상담 신청하기/ }).click()
+  await expect.element(page.getByRole('button', { name: '상담하기' })).toBeVisible()
+
+  arrive()
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  // 창이 열린 동안은 보류 — 창을 닫으면 비워 둔 브리더 답만 채우고 쓴 입양 계획은 그대로
+  await page.getByRole('dialog').getByRole('button', { name: '닫기' }).click()
+  await expect.element(page.getByPlaceholder(ANSWER_INPUT)).toHaveValue(DRAFT_ANSWER)
+  await expect.element(page.getByPlaceholder(PLAN_INPUT)).toHaveValue('주말마다 산책')
+})
+
 test('저장본만 불러온 상태에서도 브라우저 뒤로가기는 나가기 확인을 띄운다', async () => {
   detail = PET
   draftReply = async () => draftOf({ adoptionPlan: DRAFT_PLAN })
