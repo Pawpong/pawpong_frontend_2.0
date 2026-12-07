@@ -16,6 +16,8 @@ import { TEXT, PAGE_TITLE } from '@/shared/config'
 import type { ProfileUpdateRequestDto } from '@/shared/types'
 import { useToast } from '@/shared/lib/useToast'
 import { useExitGuard } from '@/shared/lib/useExitGuard'
+import { useAuthReadSession } from '@/shared/lib/useAuthReadSession'
+import type { AuthReadSession } from '@/shared/api'
 import {
   AlertMessage,
   AsyncState,
@@ -76,8 +78,17 @@ const ToggleRow = ({
   </label>
 )
 
-/** 프로필 편집 — 입양자·브리더 공용. GNB는 MainLayout 제공 */
+/**
+ * 프로필 편집 — 입양자·브리더 공용. GNB는 MainLayout 제공.
+ * 다른 탭에서 계정이 바뀌면 처음부터 다시 띄운다 — 폼은 처음 한 번 채운 뒤 잠기므로,
+ * 그대로 두면 앞 계정 값이 남은 채 새 계정 프로필로 저장된다(입양 신청서와 같은 방식).
+ */
 const ProfileEditContent = () => {
+  const session = useAuthReadSession()
+  return <ProfileEditForm key={session?.scope ?? 'guest'} session={session} />
+}
+
+const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
   const router = useRouter()
   const qc = useQueryClient()
   const toast = useToast()
@@ -137,9 +148,17 @@ const ProfileEditContent = () => {
   const [showApply, setShowApply] = useState(false)
   const [isApplying, setIsApplying] = useState(false)
 
+  // 지금 로그인한 계정의 응답일 때만 채운다 — 계정 변경 신호와 캐시 비우기의 순서에 기대지 않고
+  // 앞 계정 캐시로 한 번 채워 잠기는 것을 막는다(토큰 identity 는 [역할, 사용자 ID])
+  const isMine =
+    !!session &&
+    !!myProfile &&
+    session.identity === JSON.stringify([myProfile.role, myProfile.userId]) &&
+    (isBreeder || adopterProfile?.adopterId === myProfile.userId)
+
   // 조회값으로 폼 초기화 (최초 1회) — effect 대신 렌더 중 동기화(React 권장 패턴)
   const [seeded, setSeeded] = useState(false)
-  const seedReady = isBreeder ? !!myProfile : !!(adopterProfile && myProfile)
+  const seedReady = isMine && (isBreeder ? !!myProfile : !!(adopterProfile && myProfile))
   if (!seeded && seedReady) {
     setName(savedName)
     setBio(savedBio)
@@ -152,7 +171,7 @@ const ProfileEditContent = () => {
 
   // 관리 프로필은 별도 요청이라 늦거나 실패할 수 있다 — 화면을 막지 않고 도착하면 따로 시드한다
   const [breederSeeded, setBreederSeeded] = useState(false)
-  if (!breederSeeded && breederProfile) {
+  if (!breederSeeded && breederProfile && isMine) {
     setBreeds(savedBreeds)
     setMarketingAgreed(savedMarketingAgreed)
     setBreederSeeded(true)

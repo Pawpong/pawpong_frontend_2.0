@@ -260,6 +260,7 @@ test('다른 탭에서 계정이 바뀌면 앞 계정의 신청서를 새 계정
   await renderGate()
   const plan = page.getByPlaceholder('생활패턴, 주거환경, 입양 시기 등을 입력해주세요')
   await plan.fill('앞 계정이 쓴 입양 계획')
+  const historyLength = window.history.length
 
   // 다른 탭에서 계정을 바꿨고 이 탭은 아직 모른다 — 누르는 순간 확인해 보내지 않는다
   loginAs('b'.repeat(24))
@@ -270,6 +271,8 @@ test('다른 탭에서 계정이 바뀌면 앞 계정의 신청서를 새 계정
   // 바뀐 걸 알아채면 새 계정으로 처음부터 판단하고, 앞 계정이 쓴 글은 남기지 않는다
   window.dispatchEvent(new Event('pawpong:auth-state-changed'))
   await expect.element(plan).toHaveValue('')
+  // 신청서를 다시 띄워도 나가기 확인용 기록을 또 쌓지 않는다 — 뒤로가기 한 번에 나간다 (#778)
+  expect(window.history.length).toBe(historyLength)
 })
 
 test('끊긴 채 들어왔다 다시 연결되면 프로필 확인이 끝난 뒤에야 신청서를 연다', async () => {
