@@ -24,6 +24,10 @@ export default defineConfig({
   test: {
     include: ['tests/component/**/*.test.tsx'],
     setupFiles: ['tests/component/setup.ts'],
+    // 파일을 하나씩 돌린다 — 같은 주소의 로그인 쿠키(accessToken·userRole)를 여러 파일이 쓰고 지워서,
+    // 동시에 돌면 다른 파일이 바꾼 쿠키에 '계정이 바뀜'으로 반응해 가끔 실패했다(#784).
+    // WebKit 한 개에서 화면을 여러 개 띄우지 않아 전체 실행도 더 빠르다 (로컬 41초 → 26초)
+    fileParallelism: false,
     browser: {
       enabled: true,
       headless: true,
