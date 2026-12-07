@@ -91,6 +91,11 @@ test('홈 섹션은 공통 글자·간격 토큰을 쓴다 (제목 TEXT.title ·
   const css = source('src/app/globals.css')
   assert.match(css, /--section-space: 3rem;\s*--section-head-gap: 1rem;/)
   assert.match(css, /@utility section-stack \{[^}]*gap: var\(--section-space\);/)
+  // 홈은 큰 배너로 시작해 페이지 위쪽 여백(--page-pad-top) 대신 더 좁은 값을 쓴다
+  assert.match(
+    css,
+    /@utility section-stack \{[^}]*padding-block: var\(--stack-pad-top\) var\(--page-pad-bottom\);/,
+  )
   const header = source('src/app/(main)/_ui/home/HomeSectionHeader.tsx')
   assert.match(header, /TEXT\.title/)
   assert.match(header, /size="responsive"/)

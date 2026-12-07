@@ -1,7 +1,7 @@
 export { apiClient, API_VERSION } from './client'
 export type { ApiRequestConfig } from './client'
 export { withAuthReadSession } from './authReadRequest'
-export { withAuthWriteSession } from './authWriteRequest'
+export { withAuthWriteSession, writeWithSession } from './authWriteRequest'
 export { AuthWriteRetryRequiredError } from './authWriteRetryRequiredError'
 export { getAuthReadSession } from '../lib/authReadSession'
 export type { AuthReadSession } from '../lib/authReadSession'
@@ -22,6 +22,8 @@ export {
   STALE_TIME,
 } from './queryFactory'
 export { getTransientErrorRefetchInterval, transientQueryRecoveryOptions } from './queryRecovery'
+export { isUnavailable, readLoadResult, toUnavailable } from './loadError'
+export type { LoadErrorView, Unavailable } from './loadError'
 export {
   deleteFile,
   uploadAvailablePetPhoto,

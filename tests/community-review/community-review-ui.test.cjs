@@ -165,7 +165,10 @@ test('보류 상세는 두 레이아웃 모두 댓글 작성과 반응 및 공�
       OwnerActionsMenu: () => null,
       DeleteConfirmModal: () => null,
       LoginPromptModal: () => null,
+      LoadErrorState: () => null,
+      LoadErrorBanner: () => null,
     },
+    '@/shared/lib/normalizeReturnUrl': { withReturnUrl: (href) => href },
     '@/entities/community': {
       COMMUNITY_LOGIN_PROMPT: { reaction: '합성 인증 안내' },
       isCommunityPostHeld: model.isCommunityPostHeld,
@@ -173,7 +176,10 @@ test('보류 상세는 두 레이아웃 모두 댓글 작성과 반응 및 공�
       PostMoreMenu: () => null,
     },
     '@/features/auth': { useLoginGuard: () => ({ guard: (value) => value }) },
-    '@/shared/lib/useAuthStatus': { useLoginGuard: () => ({ guard: (value) => value }) },
+    '@/shared/lib/useAuthStatus': {
+      useLoginGuard: () => ({ guard: (value) => value }),
+      useAuthStatus: () => ({ isLoggedIn: true }),
+    },
     '@/shared/lib/useLoginGuard': { useLoginGuard: () => ({ guard: (value) => value }) },
     '@/shared/lib/cn': { cn: (...values) => values.filter(Boolean).join(' ') },
     '@/shared/lib/formatRelativeTime': { formatRelativeTime: () => '방금 전' },

@@ -1,4 +1,4 @@
-import { createQuery, createInfiniteQuery, STALE_TIME } from '@/shared/api'
+import { createQuery, createInfiniteQuery, STALE_TIME, toUnavailable } from '@/shared/api'
 import type { Notice } from '@/shared/types'
 import { getNoticeList, getNoticeDetail } from './notice.api'
 
@@ -15,7 +15,8 @@ export const noticeQueries = {
   detail: (noticeId: string) =>
     createQuery({
       queryKey: [...noticeQueries.all(), 'detail', noticeId],
-      queryFn: () => getNoticeDetail(noticeId),
+      // 없는 공지는 404, 형식이 틀린 ID 는 400 — 둘 다 이 주소의 공지는 없다
+      queryFn: () => getNoticeDetail(noticeId).catch(toUnavailable([404, 400])),
       enabled: !!noticeId,
       staleTime: STALE_TIME.LONG,
     }),

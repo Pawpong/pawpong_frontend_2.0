@@ -17,7 +17,8 @@ export interface ExploreQuery {
   keyword: string
 }
 
-const DEFAULT_QUERY: ExploreQuery = {
+/** 조건 없이 연 탐색(브리더·인기순) — 홈 브리더 미리보기도 이 조회를 그대로 써 '전체 보기'와 캐시·순서가 같다 */
+export const DEFAULT_QUERY: ExploreQuery = {
   type: 'breeder',
   category: 'all',
   status: 'all',

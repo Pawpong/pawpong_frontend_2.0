@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/cn'
 import { useChatRoom } from '@/features/chat-realtime'
 import { adoptionQueries } from '@/entities/adoption'
 import { applicationQueries } from '@/entities/application'
+import { isUnavailable } from '@/shared/api'
 import type { ChatRoomResponseDto } from '@/shared/types'
 import { CHAT_CONTENT_WIDTH, CHAT_GUTTER_X, CHAT_PANEL_HEIGHT } from '../_lib/constants'
 import { findCounterpartReadIndex } from '../_lib/readMarker'
@@ -108,7 +109,7 @@ const ChatRoomPanel = ({ room, currentUserId, onBack, onRoomClosed }: ChatRoomPa
       />
 
       {/* Pet Info Card */}
-      {petQuery.data && <PetInfoCard detail={petQuery.data} />}
+      {petQuery.data && !isUnavailable(petQuery.data) && <PetInfoCard detail={petQuery.data} />}
 
       <div
         ref={scrollRef}

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { communityQueries } from '@/entities/community'
 import { useAccessToken } from '@/shared/lib/useAccessToken'
+import { isUnavailable } from '@/shared/api'
 import { requestCommunityPostReview } from '../api/communityReview.api'
 import { invalidateCommunityPostData } from '../api/community.cache'
 import { captureCommunityWriteSession } from './communityWriteSession'
@@ -24,7 +25,10 @@ export function useCommunityReviewRequest(postId: string) {
         const post = await requestCommunityPostReview(postId, consent, controller.signal)
         assertCurrent()
         inFlight.current = null
-        client.setQueryData(communityQueries.detailKey(postId), post)
+        // 그 사이 상세 조회가 볼 수 없다고 확인했으면 덮지 않는다 — 이어지는 재조회가 성공해야 본문이 돌아온다
+        client.setQueryData(communityQueries.detailKey(postId), (current: unknown) =>
+          isUnavailable(current) ? current : post,
+        )
         await invalidateCommunityPostData(client, postId)
         assertCurrent()
         return post

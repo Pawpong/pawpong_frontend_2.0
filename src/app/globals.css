@@ -39,6 +39,8 @@
   --page-narrow-width: 48rem;
   --page-gutter: 1rem;
   --page-pad-top: 1.5rem;
+  /* 섹션을 쌓는 화면(홈)의 위쪽 여백 — 큰 배너로 시작해 페이지 위쪽 여백을 그대로 쓰면 로고 바에서 떠 보인다 */
+  --stack-pad-top: 0.75rem;
   --page-pad-bottom: 4rem;
   --section-space: 3rem;
   --section-head-gap: 1rem;
@@ -60,6 +62,7 @@ html[data-app]:has([data-gnb][data-app-hidden]) {
 @media (min-width: 768px) {
   :root {
     --page-pad-top: 2.5rem;
+    --stack-pad-top: 1rem;
     --page-pad-bottom: 5rem;
     --section-space: 4rem;
     --section-head-gap: 1.25rem;
@@ -85,8 +88,10 @@ html[data-app]:has([data-gnb][data-app-hidden]) {
   max-width: var(--frame-max-width, var(--page-max-width));
   padding: var(--page-pad-top) var(--page-gutter) var(--page-pad-bottom);
   /* 화면 높이를 채우는 페이지(회원가입 단계 등)는 flex-1 로 늘어난다.
-     mx-auto 로 가운데 둔 좁은 내용도 폭이 줄지 않게 채운다 (넓히는 블록은 제외). */
-  & > :not(.frame-bleed, .frame-bleed-edge) {
+     mx-auto 로 가운데 둔 좁은 내용도 폭이 줄지 않게 채운다 (넓히는 블록은 제외).
+     화면 낭독기용 숨김 제목(sr-only)은 빼야 한다 — 이 규칙이 1px 폭을 덮으면 absolute 라 틀 밖으로
+     화면 폭만큼 넓어져 가로 스크롤이 생긴다 (커뮤니티 PC 제목, #762). */
+  & > :not(.frame-bleed, .frame-bleed-edge, .sr-only) {
     width: 100%;
   }
 }
@@ -123,7 +128,7 @@ html[data-app]:has([data-gnb][data-app-hidden]) {
   display: flex;
   flex-direction: column;
   gap: var(--section-space);
-  padding-block: var(--page-pad-top) var(--page-pad-bottom);
+  padding-block: var(--stack-pad-top) var(--page-pad-bottom);
 }
 /* 배경색이 화면 끝까지 가는 띠 섹션 — 띠 안쪽 위아래 여백도 섹션 간격과 같다 */
 @utility section-band {

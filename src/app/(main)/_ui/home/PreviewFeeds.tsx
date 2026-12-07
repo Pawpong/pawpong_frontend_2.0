@@ -16,11 +16,15 @@ import { flattenPages } from '@/shared/lib/infiniteList'
 import { mapAdoptionCard } from '@/shared/lib/mapAdoptionCard'
 import { ListingCardGrid, ListingCardGridSkeleton, ListState } from '@/shared/ui'
 import { CARE_FEATURES, usePlayFeatures } from '../../(page)/playground/_ui/PlaygroundContent'
+import { BreederListCard } from '../../home/_ui/BreederCard'
+import { breederExploreQuery } from '../../(page)/explore/_lib/exploreQueries'
+import { DEFAULT_QUERY as EXPLORE_DEFAULT } from '../../(page)/explore/_lib/useExploreQuery'
 import { PlaygroundFeatureCards } from '../../(page)/playground/_ui/PlaygroundFeatureRail'
 
 const PET_COUNT = 5
-// 기존 홈 AdoptionShowcase 와 같은 규칙 — 1024px 부터 공통 격자 5열 한 줄, 그보다 좁으면 4장만.
-const PET_GRID = 'tab:grid-cols-4 max-lap:[&>*:nth-child(5)]:hidden'
+const BREEDER_COUNT = 5
+// 동물·브리더 미리보기 공통 — 1024px 부터 공통 격자 5열 한 줄, 그보다 좁으면 4장만.
+const PREVIEW_GRID = 'tab:grid-cols-4 max-lap:[&>*:nth-child(5)]:hidden'
 
 export function PreviewPets({ title = '지금 만날 수 있는 친구들' }: { title?: string }) {
   const { data, isPending, isError } = useInfiniteQuery({
@@ -46,19 +50,68 @@ export function PreviewPets({ title = '지금 만날 수 있는 친구들' }: { 
           <ListingCardGridSkeleton
             label="친구들을 불러오는 중이에요."
             count={PET_COUNT}
-            className={PET_GRID}
+            className={PREVIEW_GRID}
           />
         }
         errorText="친구들을 불러오지 못했어요."
         emptyText="현재 분양 가능한 동물이 없어요. 브리더에게 문의해 보세요."
       >
         <ListingCardGrid
-          className={PET_GRID}
+          className={PREVIEW_GRID}
           items={pets}
           getKey={(pet) => pet.listingId}
           renderItem={(pet, index) => (
             <FavoriteAdoptionGridCard listing={pet} preload={index === 0} />
           )}
+        />
+      </ListState>
+    </section>
+  )
+}
+
+/**
+ * 브리더 미리보기 — 조건 없이 연 브리더 탐색(인기순)과 같은 조회의 앞 5명.
+ * 같은 캐시라 '전체 보기'를 누르면 같은 순서가 바로 뜨고, 관심 여부·공개 레벨도 응답에 함께 온다.
+ * 인기 브리더 API(/breeder/popular)는 관심 여부를 늘 false 로, 레벨은 싣지 않아 쓰지 않는다.
+ * 지금 운영은 관심 수가 모두 0 이고 분양 중인 브리더도 없어, 제목에 '인기'·'분양 중'을 쓰지 않는다.
+ */
+export function PreviewBreeders() {
+  const { data, isPending, isError } = useInfiniteQuery({
+    ...breederExploreQuery(EXPLORE_DEFAULT),
+    throwOnError: false,
+  })
+  const breeders = flattenPages(data).slice(0, BREEDER_COUNT)
+
+  return (
+    <section aria-labelledby="preview-breeders-title" className="page-shell">
+      <HomeSectionHeader
+        id="preview-breeders-title"
+        title="포퐁과 함께하는 브리더"
+        href="/explore?type=breeder"
+        linkLabel="전체 보기"
+      />
+      <ListState
+        appPublicContent
+        isPending={isPending}
+        isError={isError}
+        isEmpty={breeders.length === 0}
+        loadingText="브리더를 불러오는 중이에요."
+        loadingFallback={
+          <ListingCardGridSkeleton
+            label="브리더를 불러오는 중이에요."
+            count={BREEDER_COUNT}
+            className={PREVIEW_GRID}
+          />
+        }
+        errorText="브리더를 불러오지 못했어요."
+        emptyText="아직 소개할 브리더가 없어요."
+      >
+        <ListingCardGrid
+          className={PREVIEW_GRID}
+          items={breeders}
+          getKey={(breeder) => breeder.breederId}
+          // 첫 화면 아래라 이미지를 미리 받지 않는다 (배너 이미지와 순서를 다투지 않게)
+          renderItem={(breeder) => <BreederListCard breeder={breeder} preload={false} />}
         />
       </ListState>
     </section>

@@ -6,12 +6,16 @@ import { ActivityBadgeRow, ActivityLevelBadge, toActivityLevel } from '@/entitie
 import type { ReactNode } from 'react'
 import type { CommunityPostDetail } from '@/shared/types'
 import {
-  AsyncState,
   DeleteConfirmModal,
   ImageCarousel,
+  LoadErrorBanner,
+  LoadErrorState,
   LoginPromptModal,
   ProfileAvatar,
+  type LoadErrorExit,
 } from '@/shared/ui'
+import { useAuthStatus } from '@/shared/lib/useAuthStatus'
+import { withReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 import {
   COMMUNITY_CAROUSEL_STYLE,
   COMMUNITY_LOGIN_PROMPT,
@@ -42,6 +46,8 @@ interface PostDetailPanelProps {
   layout: 'side-by-side' | 'stacked' | 'page'
   /** 헤더 오른쪽 끝 아이콘 — 모달은 닫기(X), mo 페이지는 목록으로 */
   trailingAction?: ReactNode
+  /** 모달 닫기 — 볼 수 없는 글 안내에서 목록으로 가는 대신 이 동작으로 닫는다(커뮤니티는 뒤로, 홈은 홈 위에서) */
+  onClose?: () => void
   className?: string
 }
 
@@ -54,6 +60,7 @@ const PostDetailPanel = ({
   publicPost,
   layout,
   trailingAction,
+  onClose,
   className,
 }: PostDetailPanelProps) => {
   const isPage = layout === 'page'
@@ -61,7 +68,8 @@ const PostDetailPanel = ({
     router,
     post,
     isPending,
-    isError,
+    view,
+    followersOnly,
     refetch,
     isOwner,
     toggleLike,
@@ -77,12 +85,14 @@ const PostDetailPanel = ({
   // 좋아요·북마크는 비로그인 요청이 401로 떨어지므로 먼저 로그인으로 유도한다
   const { guard, isPromptOpen, setPromptOpen } = useLoginGuard()
   // 목록과 입력창이 서로 떨어진 자리에 배치되므로 스레드 상태는 여기서 한 번만 만든다
+  const { isLoggedIn } = useAuthStatus()
+  // 없어졌거나 공개가 제한되면(post 가 빔) 캐시에 글이 남아 있어도 본문·댓글·반응을 모두 내린다
   const held = !!post && isCommunityPostHeld(post)
   const interactive = !!post && post.status === 'published' && !held
   const thread = useCommentThread(postId, interactive)
 
   // 캐시가 없는 직접 진입에서는 상세 응답 전까지 채울 값이 없다 — 빈 패널 대신 상태를 알린다
-  if (!post && isPending && !isError) {
+  if (!post && isPending) {
     // 실제 글과 같은 배치(좌우 모달은 사진 60%·글 40%, 세로는 정사각 사진 아래 글)로 자리를 잡는다.
     const sideBySide = layout === 'side-by-side'
     const lines = (
@@ -129,27 +139,58 @@ const PostDetailPanel = ({
     )
   }
 
+  const postUrl = `/community/post/${postId}`
+  const errorProps = {
+    view: view ?? ('gone' as const),
+    failedMessage: '게시글을 불러오지 못했어요.',
+    onRetry: () => void refetch(),
+    isRetrying,
+    // 홈에서 연 팝업은 주소창이 홈이라 지금 주소 대신 글 상세 주소로 돌아온다
+    returnUrl: postUrl,
+  }
+
   if (!post) {
+    const exit: LoadErrorExit | undefined =
+      followersOnly && !isLoggedIn
+        ? { label: '로그인하기', href: withReturnUrl('/login', postUrl) }
+        : isPage
+          ? { label: '커뮤니티로 가기', href: '/community' }
+          : onClose && { label: '닫기', onClick: onClose }
     return (
       <div
         className={cn(
-          isPage ? 'flex min-h-64 w-full flex-col' : 'flex h-full min-h-0 w-full flex-col',
+          isPage ? 'flex w-full flex-col' : 'flex h-full min-h-0 w-full flex-col',
           className,
         )}
       >
         <div className="flex shrink-0 items-center justify-end px-4 py-2">{trailingAction}</div>
-        <AsyncState
-          status={isError ? 'error' : 'empty'}
-          message={
-            isError ? '게시글을 불러오지 못했어요.' : '삭제되었거나 볼 수 없는 게시글이에요.'
-          }
-          onRetry={isError ? () => void refetch() : undefined}
-          isRetrying={isRetrying}
-          className="min-h-0 flex-1"
-        />
+        {/* 팝업은 닫기 줄 아래 남은 공간의 가운데 — 페이지는 안내 칸이 정한 자리 그대로 */}
+        <div className={isPage ? undefined : 'flex min-h-0 flex-1 flex-col justify-center'}>
+          <LoadErrorState
+            {...errorProps}
+            goneMessage={
+              followersOnly
+                ? '팔로워에게만 공개된 게시글이에요.'
+                : '삭제되었거나 볼 수 없는 게시글이에요.'
+            }
+            exit={exit}
+          />
+        </div>
       </div>
     )
   }
+
+  // 일시 실패(5xx·네트워크·429)는 보이던 글을 그대로 두고 위에 작게 알린다
+  const staleNotice = view && (
+    <LoadErrorBanner
+      {...errorProps}
+      className={
+        isPage
+          ? 'mb-4 flex flex-wrap items-center gap-3'
+          : 'flex flex-wrap items-center gap-3 px-4 py-2'
+      }
+    />
+  )
 
   const hasImages = post.photoUrls.length > 0
   const isSideBySide = layout === 'side-by-side'
@@ -315,6 +356,7 @@ const PostDetailPanel = ({
   if (isPage) {
     return (
       <article className={cn('w-full', className)}>
+        {staleNotice}
         <header className="mb-2 lap:max-w-[calc(100%-20rem)]">
           {/* 제목 없는 글은 대신 문구를 보이지 않고 화면 읽기 프로그램용 제목만 둔다 */}
           <h1
@@ -365,6 +407,7 @@ const PostDetailPanel = ({
             hasImages ? 'w-[40%] border-l border-neutral-100' : 'flex-1',
           )}
         >
+          {staleNotice}
           {header}
           <div className="min-h-0 flex-1 overflow-y-auto">
             {caption}
@@ -387,6 +430,7 @@ const PostDetailPanel = ({
   // stacked — 헤더·액션바만 고정하고 이미지~댓글을 하나의 스크롤 영역으로 묶는다
   return (
     <div className={cn('flex h-full min-h-0 w-full flex-col', className)}>
+      {staleNotice}
       {header}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {imageCarousel}

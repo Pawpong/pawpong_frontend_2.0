@@ -32,6 +32,7 @@ const { fetchForRequest, dehydrateForRequest } = load('src/app/_lib/requestQueri
   '@/shared/api': {
     setServerTokenReader: token.setServerTokenReader,
     isApiError: (error) => error?.name === 'ApiError',
+    isUnavailable: (data) => data?.kind === 'unavailable',
   },
 })
 
@@ -110,6 +111,42 @@ test('만료된 토큰으로 거절되면 익명으로 한 번 더 받아 공개
   assert.deepEqual(calls, ['expired', null])
 })
 
+test("상세 쿼리가 401 을 '로그인 필요' 값으로 돌려줘도 익명으로 한 번 더 받음", async () => {
+  const calls = []
+  const post = {
+    queryKey: ['post'],
+    queryFn: async () => {
+      const who = token.getAccessToken()
+      calls.push(who)
+      return who === 'expired' ? { kind: 'unavailable', view: 'auth' } : `seen-as-${who}`
+    },
+    staleTime: () => 0,
+  }
+  const result = await asRequest('expired', async () => {
+    const [meta, state] = await Promise.all([fetchForRequest(post), dehydrateForRequest([post])])
+    return { meta, page: dataOf(state, 'post') }
+  })
+  assert.deepEqual(result, { meta: 'seen-as-null', page: 'seen-as-null' })
+  assert.deepEqual(calls, ['expired', null])
+})
+
+test("익명으로 다시 받아도 '로그인 필요'면 같은 요청에서 더 부르지 않음", async () => {
+  const calls = []
+  const post = {
+    queryKey: ['post'],
+    queryFn: async () => {
+      calls.push(token.getAccessToken())
+      return { kind: 'unavailable', view: 'auth' }
+    },
+    staleTime: () => 0,
+  }
+  await asRequest('expired', async () => {
+    assert.equal(await fetchForRequest(post), null) // 메타데이터
+    await dehydrateForRequest([post]) // 이어지는 화면 프리패치
+  })
+  assert.deepEqual(calls, ['expired', null])
+})
+
 test('입양자로 먼저 찾고 아니면 브리더 — 찾은 쪽만 화면으로 넘어가고 조회는 한 번씩', async () => {
   const calls = []
   const profile = (kind, ok) => ({
@@ -134,6 +171,24 @@ test('입양자로 먼저 찾고 아니면 브리더 — 찾은 쪽만 화면으
     ['breeder'],
   )
   assert.deepEqual(calls, ['adopter', 'breeder'])
+})
+
+test('서버가 볼 수 없다고 한 값(없음 값)은 null 로 읽고, 같은 요청에서는 다시 부르지 않음', async () => {
+  const calls = []
+  const gone = {
+    queryKey: ['gone'],
+    queryFn: async () => {
+      calls.push('gone')
+      return { kind: 'unavailable', view: 'gone' }
+    },
+    // 브라우저에서는 바로 다시 확인하도록 0 이다 (createQuery)
+    staleTime: () => 0,
+  }
+  await asRequest(null, async () => {
+    assert.equal(await fetchForRequest(gone), null) // 메타데이터
+    assert.equal(await fetchForRequest(gone), null) // 페이지
+  })
+  assert.deepEqual(calls, ['gone'])
 })
 
 test('로그인 전용 쿼리는 로그인 요청에서만 부름', async () => {

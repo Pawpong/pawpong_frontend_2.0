@@ -1,4 +1,4 @@
-import { createQuery, createInfiniteQuery, STALE_TIME } from '@/shared/api'
+import { createQuery, createInfiniteQuery, STALE_TIME, toUnavailable } from '@/shared/api'
 import type { MyReviewItemDto } from '@/shared/types'
 import {
   getAdopterProfile,
@@ -19,7 +19,9 @@ export const adopterQueries = {
   publicProfile: (userId: string) =>
     createQuery({
       queryKey: [...adopterQueries.all(), 'public-profile', userId],
-      queryFn: () => getAdopterPublicProfile(userId),
+      // 없는 입양자만 404. 브리더 ID 로 물으면 400 인데, 그건 '없음'이 아니라 '입양자 아님'이라
+      // 오류로 둔다 — 공개 홈(UserHomeRouter)이 그 400 을 보고 브리더로 찾는다
+      queryFn: () => getAdopterPublicProfile(userId).catch(toUnavailable([404])),
       enabled: !!userId,
       staleTime: STALE_TIME.VERY_LONG,
     }),

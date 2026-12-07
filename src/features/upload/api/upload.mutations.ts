@@ -8,6 +8,7 @@ import {
   uploadParentPetPhoto,
   uploadRepresentativePhotos,
   uploadSingleFile,
+  type AuthReadSession,
 } from '@/shared/api'
 
 export const useUploadRepresentativePhotos = () =>
@@ -39,10 +40,11 @@ export const useUploadAvailablePetPhoto = () =>
     }) => uploadAvailablePetPhoto(petId, file, existingPhotos),
   })
 
-export const useUploadSingleFile = () =>
+/** session 을 넘기면 그 계정 그대로일 때만 올린다(프로필 편집 화면) */
+export const useUploadSingleFile = (session?: AuthReadSession | null) =>
   useMutation({
     mutationFn: ({ file, folder }: { file: File; folder?: string }) =>
-      uploadSingleFile(file, folder),
+      uploadSingleFile(file, folder, session),
   })
 
 export const useUploadMultipleFiles = () =>

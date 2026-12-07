@@ -10,6 +10,7 @@ import {
   useDeleteCommunityPost,
 } from '@/features/community'
 import { useMe } from '@/features/auth'
+import { isUnavailable, readLoadResult } from '@/shared/api'
 import type { CommunityPostCard, CommunityPostDetail, PaginationResponse } from '@/shared/types'
 
 /**
@@ -44,7 +45,9 @@ const usePostDetail = (postId: string, publicPost?: CommunityPostDetail) => {
     refetchOnMount: 'always',
     throwOnError: false,
   })
-  const { data: post, isPending, isError } = postQuery
+  const { isPending } = postQuery
+  // 서버가 볼 수 없다고 확인했거나(값) 로그인이 필요하면(401) 캐시에 예전 본문이 있어도 post 가 비고 view 가 그 안내다
+  const { content: post, view } = readLoadResult(postQuery.data, postQuery.error)
 
   const { toggleLike, isPending: isLikePending } = useToggleCommunityPostLike(
     postId,
@@ -70,7 +73,8 @@ const usePostDetail = (postId: string, publicPost?: CommunityPostDetail) => {
     router,
     post,
     isPending,
-    isError,
+    view,
+    followersOnly: isUnavailable(postQuery.data) && !!postQuery.data.followersOnly,
     refetch: postQuery.refetch,
     isFetching: postQuery.isFetching,
     isOwner,

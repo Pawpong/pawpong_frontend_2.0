@@ -2,6 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+// 가드가 쌓은 기록에 남기는 표시 — 같은 기록에서 다시 마운트되면(계정 전환으로 폼을 새로 띄움 등) 또 쌓지 않는다.
+// 표시 없이 마운트마다 쌓으면 같은 주소 기록이 늘어 뒤로가기를 여러 번 눌러야 화면을 나간다
+const GUARD_KEY = '__pawpongExitGuard'
+
+const withGuardMark = (state: unknown) => ({
+  ...(state && typeof state === 'object' ? state : {}),
+  [GUARD_KEY]: true,
+})
+
+const isGuardEntry = () =>
+  Boolean((window.history.state as Record<string, unknown> | null)?.[GUARD_KEY])
+
 interface UseExitGuardOptions {
   hasChanges: boolean | (() => boolean)
   enabled?: boolean
@@ -41,7 +53,8 @@ const useExitGuard = ({
     const guardedHref = window.location.href
 
     if (!isGuardSeededRef.current) {
-      window.history.pushState(window.history.state, '', window.location.href)
+      if (!isGuardEntry())
+        window.history.pushState(withGuardMark(window.history.state), '', window.location.href)
       isGuardSeededRef.current = true
     }
 
@@ -67,7 +80,7 @@ const useExitGuard = ({
       }
 
       event.preventDefault()
-      window.history.pushState(window.history.state, '', window.location.href)
+      window.history.pushState(withGuardMark(window.history.state), '', window.location.href)
       sourceRef.current = 'browser'
       setShowGuard(true)
     }
