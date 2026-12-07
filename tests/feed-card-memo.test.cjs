@@ -100,14 +100,16 @@ test('탐색 분양·브리더 카드도 기본 비교 memo 로 원본(또는 �
   const fs = require('node:fs')
   const grid = fs.readFileSync('src/features/adoption/ui/FavoriteAdoptionCard.tsx', 'utf8')
   assert.match(grid, /const FavoriteAdoptionGridCard = memo\(function FavoriteAdoptionGridCard\(/)
+  // 브리더 카드는 탐색과 홈 미리보기가 같이 쓴다 (BreederCard.tsx 의 BreederListCard)
+  const card = fs.readFileSync('src/app/(main)/home/_ui/BreederCard.tsx', 'utf8')
+  assert.match(card, /const BreederListCard = memo\(function BreederListCard\(/)
   const breeder = fs.readFileSync(
     'src/app/(main)/(page)/explore/_ui/BreederExploreContent.tsx',
     'utf8',
   )
-  assert.match(breeder, /const ExploreBreederItem = memo\(function ExploreBreederItem\(/)
   // 변환은 memo 경계 안에서 — renderItem 에서 새 객체를 만들어 넘기면 memo 가 소용없다
   assert.match(
     breeder,
-    /renderItem=\{\(breeder, index\) => \(\s*<ExploreBreederItem breeder=\{breeder\} preload=\{index < 4\} \/>/,
+    /renderItem=\{\(breeder, index\) => \(?\s*<BreederListCard breeder=\{breeder\} preload=\{index < 4\} \/>/,
   )
 })
