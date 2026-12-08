@@ -3,7 +3,8 @@
 import { useRef, type MouseEvent } from 'react'
 import { ProfileStarIcon } from '@/shared/assets'
 import { useAddFavorite, useRemoveFavorite } from '@/features/adopter'
-import { IconButton } from '@/shared/ui'
+import { IconButton, LoginPromptModal } from '@/shared/ui'
+import { useLoginGuard } from '@/shared/lib/useLoginGuard'
 
 interface FavoriteBreederIconButtonProps {
   breederId: string
@@ -19,14 +20,19 @@ const VARIANT = {
   card: { tone: 'favorite', size: 'touch', icon: 'size-7.5' },
 } as const
 
-/** 즐겨찾기 켜고 끄기 — 별 버튼과 브리더 홈 ⋮ 메뉴가 같이 쓴다. 처리 중에는 중복 요청을 막는다. */
+/**
+ * 즐겨찾기 켜고 끄기 — 별 버튼과 브리더 홈 ⋮ 메뉴가 같이 쓴다. 처리 중에는 중복 요청을 막는다.
+ * 비로그인이면 요청 없이 로그인 안내 창을 연다(보내면 401 → 갱신 실패 → 로그인 화면으로 강제 이동). 부르는 쪽이 loginPrompt 를 그린다.
+ */
 const useFavoriteBreederToggle = (breederId: string, isFavorited: boolean) => {
   const addFavorite = useAddFavorite()
   const removeFavorite = useRemoveFavorite()
   const requestPending = useRef(false)
+  const { isLoggedIn, openPrompt, isPromptOpen, setPromptOpen } = useLoginGuard()
   const isPending = addFavorite.isPending || removeFavorite.isPending
 
   const toggle = () => {
+    if (!isLoggedIn) return openPrompt()
     if (isPending || requestPending.current) return
     requestPending.current = true
     const mutation = isFavorited ? removeFavorite : addFavorite
@@ -39,7 +45,15 @@ const useFavoriteBreederToggle = (breederId: string, isFavorited: boolean) => {
       })
   }
 
-  return { toggle, isPending }
+  const loginPrompt = (
+    <LoginPromptModal
+      open={isPromptOpen}
+      onOpenChange={setPromptOpen}
+      description="로그인하고 마음에 드는 브리더를 즐겨찾기해 보세요."
+    />
+  )
+
+  return { toggle, isPending, loginPrompt }
 }
 
 /** 브리더 즐겨찾기 — 빈 윤곽선 별을 누르면 별 안쪽만 노랗게 채워진다. */
@@ -48,7 +62,7 @@ const FavoriteBreederIconButton = ({
   isFavorited,
   size = 'profile',
 }: FavoriteBreederIconButtonProps) => {
-  const { toggle, isPending } = useFavoriteBreederToggle(breederId, isFavorited)
+  const { toggle, isPending, loginPrompt } = useFavoriteBreederToggle(breederId, isFavorited)
   const label = isPending
     ? isFavorited
       ? '즐겨찾기 해제 중'
@@ -66,17 +80,20 @@ const FavoriteBreederIconButton = ({
 
   const variant = VARIANT[size]
   return (
-    <IconButton
-      tone={variant.tone}
-      size={variant.size}
-      onClick={handleClick}
-      aria-label={label}
-      aria-pressed={isFavorited}
-      aria-disabled={isPending}
-      aria-busy={isPending}
-    >
-      <ProfileStarIcon filled={isFavorited} className={variant.icon} />
-    </IconButton>
+    <>
+      <IconButton
+        tone={variant.tone}
+        size={variant.size}
+        onClick={handleClick}
+        aria-label={label}
+        aria-pressed={isFavorited}
+        aria-disabled={isPending}
+        aria-busy={isPending}
+      >
+        <ProfileStarIcon filled={isFavorited} className={variant.icon} />
+      </IconButton>
+      {loginPrompt}
+    </>
   )
 }
 
