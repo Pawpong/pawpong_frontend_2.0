@@ -373,10 +373,16 @@ for (const fails of [false, true])
         react: { ...require('react'), useRef: (current) => ({ current }) },
         '@/shared/assets': { ProfileStarIcon: () => null },
         '@/features/adopter': { useAddFavorite: () => mutation, useRemoveFavorite: () => mutation },
-        '@/shared/ui': { IconButton: 'button' },
+        '@/shared/ui': { IconButton: 'button', LoginPromptModal: () => null },
+        // 로그인한 상태 — 비로그인 안내는 tests/component/home-breeders.test.tsx 가 본다
+        '@/shared/lib/useLoginGuard': {
+          useLoginGuard: () => ({ isLoggedIn: true, openPrompt() {}, setPromptOpen() {} }),
+        },
       },
     )
-    const button = FavoriteBreederIconButton({ breederId: 'a', isFavorited: false })
+    // 별 버튼과 로그인 안내 창을 Fragment 로 함께 돌려준다 — 첫 자식이 별 버튼
+    const button = FavoriteBreederIconButton({ breederId: 'a', isFavorited: false }).props
+      .children[0]
     const event = { preventDefault() {}, stopPropagation() {} }
     button.props.onClick(event)
     button.props.onClick(event)

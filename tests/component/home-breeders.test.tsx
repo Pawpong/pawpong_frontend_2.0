@@ -95,6 +95,30 @@ test('관심 등록한 브리더는 별이 켜져 보이고, 공개 레벨 배�
   })
 })
 
+// 비로그인으로 별을 누르면 요청을 보내지 않고 안내 창을 연다.
+// 보내면 401 → 토큰 갱신 실패 → 로그인 화면으로 페이지째 튕겼다 (#787)
+test('비로그인으로 별을 누르면 즐겨찾기 요청 없이 로그인 안내 창이 뜬다', async () => {
+  await renderWith([breeder(1)])
+
+  await page.getByRole('button', { name: '즐겨찾기 등록' }).click()
+
+  await expect.element(page.getByRole('dialog', { name: '로그인이 필요해요' })).toBeVisible()
+  expect(requested.some(({ url }) => url.includes('/adopter/favorite'))).toBe(false)
+})
+
+test('로그인했으면 별을 누를 때 안내 창 없이 즐겨찾기 요청을 보낸다', async () => {
+  const part = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '')
+  const exp = Math.floor(Date.now() / 1000) + 3600
+  document.cookie = `accessToken=${part({ alg: 'none' })}.${part({ sub: 'a'.repeat(24), role: 'adopter', exp })}.x; path=/`
+  document.cookie = 'userRole=adopter; path=/'
+  await renderWith([breeder(1)])
+
+  await page.getByRole('button', { name: '즐겨찾기 등록' }).click()
+
+  await expect.poll(() => requested.some(({ url }) => url.includes('/adopter/favorite'))).toBe(true)
+  await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+})
+
 test('보여 줄 브리더가 없으면 빈 안내', async () => {
   await renderWith([])
 
