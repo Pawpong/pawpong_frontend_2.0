@@ -60,6 +60,7 @@ const PublicProfileActions = ({
         </DropdownMenuContent>
       </DropdownMenu>
       <ShareModal open={shareOpen} onOpenChange={setShareOpen} {...homeShareProps(profile)} />
+      {breeder && favorite.loginPrompt}
       {canReport && report.dialogs}
     </>
   )
