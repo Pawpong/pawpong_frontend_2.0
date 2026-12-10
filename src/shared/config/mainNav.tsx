@@ -81,7 +81,8 @@ const NAV_ITEMS: Omit<MainNavItem, 'Icon'>[] = [
     href: '/explore',
     label: '탐색',
     glyphs: pair(NAV_ICON_DATA.search, NAV_ICON_DATA.searchActive),
-    isActive: (p) => p.startsWith('/explore') || p.startsWith('/care-map'),
+    isActive: (p) =>
+      p.startsWith('/explore') || p.startsWith('/care-map') || p.startsWith('/wanted'),
   },
   {
     href: '/chat',

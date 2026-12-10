@@ -20,6 +20,7 @@ export type NotificationType =
   | 'COMMUNITY_POST_COMMENTED'
   | 'COMMUNITY_COMMENT_REPLIED'
   | 'CHAT_MESSAGE_RECEIVED'
+  | 'WANTED_POST_CONTACT'
 
 /** 백엔드 알림 분류(GET/DELETE /notification ?category=). 화면 필터와 일괄 삭제 단위. */
 export type NotificationCategory = 'chat' | 'community' | 'adoption' | 'account' | 'notice'

@@ -5,6 +5,7 @@ const PAGES = [
   '/',
   '/explore?type=adoption',
   '/explore?type=breeder',
+  '/explore?type=wanted',
   '/community',
   '/hall-of-fame',
   '/faq',
@@ -45,7 +46,7 @@ for (const path of PAGES) {
 }
 
 test('로그인이 필요한 화면은 비로그인이면 로그인으로 보낸다', async ({ page }) => {
-  for (const path of ['/home', '/chat', '/settings']) {
+  for (const path of ['/home', '/chat', '/settings', '/wanted/write', '/wanted/my']) {
     await page.goto(path)
     await page.waitForURL((url) => url.pathname === '/login')
     expect(new URL(page.url()).searchParams.get('returnUrl')).toBe(path)

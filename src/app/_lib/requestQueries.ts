@@ -1,9 +1,15 @@
 import 'server-only'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { cache } from 'react'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { QueryClient, dehydrate, type QueryFunction, type QueryKey } from '@tanstack/react-query'
-import { isApiError, isUnavailable, setServerTokenReader, type Unavailable } from '@/shared/api'
+import {
+  apiClient,
+  isApiError,
+  isUnavailable,
+  setServerTokenReader,
+  type Unavailable,
+} from '@/shared/api'
 
 /** Query Factory 결과를 그대로 받는다. 서버에서는 키와 조회 함수만 쓴다 (staleTime 등은 브라우저 몫) */
 export interface RequestQuery<T = unknown> {
@@ -11,9 +17,19 @@ export interface RequestQuery<T = unknown> {
   queryFn?: QueryFunction<T, QueryKey, never>
 }
 
-// 요청마다 따로 보관되는 토큰. 같은 순간에 들어온 다른 사용자의 요청과 섞이지 않는다.
-const requestToken = new AsyncLocalStorage<string | null>()
-setServerTokenReader(() => requestToken.getStore() ?? null)
+// 요청마다 따로 보관되는 토큰·앱 표시. 같은 순간에 들어온 다른 사용자의 요청과 섞이지 않는다.
+const requestContext = new AsyncLocalStorage<{
+  token: string | null
+  appUserAgent: string | null
+}>()
+setServerTokenReader(() => requestContext.getStore()?.token ?? null)
+// 앱(WebView) 방문이면 서버 조회도 앱 요청으로 보낸다 — 백엔드가 앱 공개 규칙(콘텐츠 이용 동의)을
+// 앱이 직접 부를 때와 똑같이 적용한다. 안 넘기면 앱에서 가려야 할 글이 서버가 그린 화면에 실린다
+apiClient.interceptors.request.use((config) => {
+  const appUserAgent = requestContext.getStore()?.appUserAgent
+  if (appUserAgent) config.headers['User-Agent'] = appUserAgent
+  return config
+})
 
 // 백엔드가 느려도 메타데이터·본문이 끝없이 늘어지지 않게 끊는다. 못 받은 쿼리는 브라우저가 평소대로 받는다.
 const REQUEST_TIMEOUT_MS = 3000
@@ -29,6 +45,11 @@ const getRequestToken = cache(
   async () => (await cookies()).get('accessToken')?.value?.trim() || null,
 )
 
+const getAppUserAgent = cache(
+  async () =>
+    (await headers()).get('user-agent')?.match(/PawpongApp\/(?:iOS|Android)/)?.[0] ?? null,
+)
+
 // 같은 요청 안에서는 한 번 받은 결과를 그대로 쓴다(staleTime Infinity) — '볼 수 없음' 값은 브라우저에서
 // 바로 다시 확인하도록 staleTime 이 0 이라, 그대로 두면 메타데이터와 페이지가 같은 조회를 두 번 보낸다
 const fetchAs = async <T>(
@@ -36,10 +57,13 @@ const fetchAs = async <T>(
   token: string | null,
   staleTime = Infinity,
 ): Promise<T> => {
+  const appUserAgent = await getAppUserAgent()
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     return await Promise.race([
-      requestToken.run(token, () => getRequestQueryClient().fetchQuery({ ...query, staleTime })),
+      requestContext.run({ token, appUserAgent }, () =>
+        getRequestQueryClient().fetchQuery({ ...query, staleTime }),
+      ),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error('server query timeout')), REQUEST_TIMEOUT_MS)
       }),

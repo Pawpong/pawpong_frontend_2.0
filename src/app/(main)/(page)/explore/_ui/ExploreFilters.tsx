@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { ANIMAL_CATEGORIES, CATEGORY_LABEL } from '@/shared/types'
 import type { AnimalCategory } from '@/shared/types'
@@ -9,11 +10,13 @@ import {
   ADOPTION_STATUS_OPTIONS,
   ALL_REGIONS,
   CATEGORY_ICON,
+  EXPLORE_COUNT_UNIT,
   REGION_OPTIONS,
   SORT_OPTIONS,
 } from '../_lib/constants'
 import { useExploreTotal } from '../_lib/exploreQueries'
 import type { ExploreQuery } from '../_lib/useExploreQuery'
+import { WantedBreedSideFilter } from './WantedFilters'
 
 interface ExploreFiltersProps {
   query: ExploreQuery
@@ -43,14 +46,19 @@ const AvailableSwitch = ({ query, onChange }: ExploreFiltersProps) => (
 )
 
 /** PC 왼쪽 필터 — 커뮤니티 사이드바와 같은 목록(SideNav)으로 동물 종류·분양 상태·지역을 고른다 */
-export const ExploreSideFilters = ({ query, onChange }: ExploreFiltersProps) => {
+export const ExploreSideFilters = ({
+  query,
+  onChange,
+  footer,
+}: ExploreFiltersProps & { footer?: ReactNode }) => {
   const isBreeder = query.type === 'breeder'
   return (
     // 스크롤해도 상단바(--header-h) + 고정 탭 바(태블릿 이상 약 4.8rem) 아래에 머문다.
     // 탭 바 높이(Tabs.tsx underline)가 바뀌면 이 값도 같이 바꾼다.
+    // 분양 희망의 품종 목록처럼 화면보다 길어지면 칸 안에서 스크롤한다 (아래 1rem 남김)
     <aside
       aria-label="탐색 조건"
-      className="sticky top-[calc(var(--header-h)+5rem)] hidden flex-col gap-6 lap:flex"
+      className="sticky top-[calc(var(--header-h)+5rem)] hidden max-h-[calc(100dvh-var(--header-h)-6rem)] flex-col gap-6 overflow-y-auto overscroll-contain lap:flex"
     >
       <SideNav
         label="동물 종류"
@@ -63,14 +71,15 @@ export const ExploreSideFilters = ({ query, onChange }: ExploreFiltersProps) => 
           onSelect: () => onChange({ category }),
         }))}
       />
-      {isBreeder ? (
+      {isBreeder && (
         <div>
           <SideNavTitle>분양 상태</SideNavTitle>
           <div className="px-4">
             <AvailableSwitch query={query} onChange={onChange} />
           </div>
         </div>
-      ) : (
+      )}
+      {query.type === 'adoption' && (
         <SideNav
           label="분양 상태"
           title="분양 상태"
@@ -82,8 +91,8 @@ export const ExploreSideFilters = ({ query, onChange }: ExploreFiltersProps) => 
           }))}
         />
       )}
-      {/* 지역은 브리더 탐색만 거를 수 있다 (입양 목록 API 에 지역 조건이 없다) */}
-      {isBreeder && (
+      {/* 입양 목록 API 에는 지역 조건이 없다 */}
+      {query.type !== 'adoption' && (
         <SideNav
           label="지역"
           title="지역"
@@ -95,6 +104,8 @@ export const ExploreSideFilters = ({ query, onChange }: ExploreFiltersProps) => 
           }))}
         />
       )}
+      {query.type === 'wanted' && <WantedBreedSideFilter query={query} onChange={onChange} />}
+      {footer}
     </aside>
   )
 }
@@ -132,7 +143,8 @@ interface ExploreFilterPanelProps extends ExploreFiltersProps {
 }
 
 /**
- * 모바일 필터 펼침 칸 — '총 N명' 줄의 필터 버튼으로 열어 그 아래에 정렬·지역·분양 상태를 고른다.
+ * 모바일 필터 펼침 칸 (브리더·입양 탐색) — '총 N명' 줄의 필터 버튼으로 열어 그 아래에 정렬·지역·분양 상태를 고른다.
+ * 분양 희망은 정렬·분양 상태가 없어 이 칸 대신 품종·지역 칩(WantedFilterChips)을 쓴다.
  * 고르는 즉시 목록에 걸리고(URL), 아래 버튼은 걸린 개수를 보여 주며 칸을 닫는다.
  */
 export const ExploreFilterPanel = ({
@@ -148,7 +160,7 @@ export const ExploreFilterPanel = ({
     <FilterPanel
       id={panelId}
       onReset={() => onChange({ sort: 'popular', status: 'all', region: ALL_REGIONS })}
-      applyLabel={`${total.toLocaleString()}${isBreeder ? '명의 브리더 보기' : '개의 분양글 보기'}`}
+      applyLabel={`${total.toLocaleString()}${EXPLORE_COUNT_UNIT[query.type]} 보기`}
       onApply={onClose}
     >
       <FilterChipRow

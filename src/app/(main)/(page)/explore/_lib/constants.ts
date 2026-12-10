@@ -1,9 +1,11 @@
-import { ANIMAL_FACE_IMAGE } from '@/shared/config'
+import { ANIMAL_FACE_IMAGE, REGION_GROUPS } from '@/shared/config'
 import type { TabBarItem } from '@/shared/ui'
 import type { AdoptionSortType, AnimalCategory } from '@/shared/types'
 
-export type ExploreType = 'adoption' | 'breeder'
+export type ExploreType = 'adoption' | 'breeder' | 'wanted'
 export type ExploreStatus = 'all' | 'available' | 'reserved'
+
+export const WANTED_BREED_FILTER_LIMIT = 10
 
 // 목록 섹션 아래 간격 — mo 20px → tab+ 40px. 위는 '총 N명' 줄과의 줄 간격(gap-3)이 맡고, 좌우는 페이지 틀이 정한다.
 // (그리드/featured 레이아웃 클래스는 단일 소비자인 ExploreListingSection 로컬 상수로 이동)
@@ -15,7 +17,15 @@ export const EXPLORE_GRID = 'lap:grid-cols-3 pc:grid-cols-4'
 export const EXPLORE_TABS: ReadonlyArray<TabBarItem & { value: ExploreType }> = [
   { value: 'breeder', label: '브리더 탐색' },
   { value: 'adoption', label: '입양 탐색' },
+  { value: 'wanted', label: '분양 희망' },
 ]
+
+/** 탭마다 개수 단위 — '총 N명의 브리더', 'N개의 분양글 보기' */
+export const EXPLORE_COUNT_UNIT: Record<ExploreType, string> = {
+  breeder: '명의 브리더',
+  adoption: '개의 분양글',
+  wanted: '개의 분양 희망 글',
+}
 
 // 분양 상태 — 브리더 탐색 API 는 '분양 가능' 하나만 거를 수 있어 예약중이 없다 (브리더는 스위치 하나로 고른다)
 export const ADOPTION_STATUS_OPTIONS: ReadonlyArray<{ value: ExploreStatus; label: string }> = [
@@ -36,33 +46,6 @@ export const CATEGORY_ICON: Record<AnimalCategory, string> = {
 }
 
 export const ALL_REGIONS = 'all'
-
-// 지역은 시·도 묶음으로 고른다 — 탐색 API 가 시·도 여러 개(province 배열)를 한 번에 받는다.
-// 이름은 지역 API(/districts)의 시·도 정식 이름 — '부산'·'전북특별자치도' 처럼 줄이거나 바뀐 이름으로
-// 저장된 브리더는 백엔드가 앞부분으로 맞춰 걸러 준다 (pawpong_backend#332).
-export const REGION_GROUPS = [
-  { value: 'capital', label: '서울·경기·인천', provinces: ['서울특별시', '경기도', '인천광역시'] },
-  {
-    value: 'central',
-    label: '충청·강원',
-    provinces: ['대전광역시', '세종특별자치시', '충청북도', '충청남도', '강원도'],
-  },
-  {
-    value: 'south',
-    label: '영남·호남·제주',
-    provinces: [
-      '부산광역시',
-      '대구광역시',
-      '울산광역시',
-      '경상북도',
-      '경상남도',
-      '광주광역시',
-      '전라북도',
-      '전라남도',
-      '제주특별자치도',
-    ],
-  },
-] as const
 
 export type ExploreRegion = typeof ALL_REGIONS | (typeof REGION_GROUPS)[number]['value']
 

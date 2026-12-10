@@ -22,6 +22,7 @@ import {
   BREEDER_MY_HOME_TABS,
   MY_ACTIVITY_HREF,
   MY_HOME_SIDE_LINKS,
+  ADOPTER_MY_HOME_SIDE_LINKS,
   BREEDER_MY_HOME_SIDE_LINKS,
   BREEDER_ADMIN_LINKS,
   MY_HOME_TAB_PANEL,
@@ -46,7 +47,9 @@ const MyHomeContent = () => {
   const withActivity = <T extends { href: string }>(links: T[]) =>
     links.filter((link) => activityEnabled || link.href !== MY_ACTIVITY_HREF)
   // 태블릿 이상 왼쪽 메뉴 아래 링크 — 모바일은 같은 화면을 '관리' 탭이 묶음으로 보여 준다
-  const sideLinks = withActivity(isBreeder ? BREEDER_MY_HOME_SIDE_LINKS : MY_HOME_SIDE_LINKS)
+  const sideLinks = withActivity(
+    isBreeder ? BREEDER_MY_HOME_SIDE_LINKS : ADOPTER_MY_HOME_SIDE_LINKS,
+  )
 
   // navbar 는 2단(tab+)에서 숨고 sticky 도 아니라 높이를 잴 이유가 없어졌다.
   // sticky 기준은 GNB 하나뿐이고, 그건 HomeTabs 가 스스로 읽는다.
@@ -154,7 +157,7 @@ const MyHomeContent = () => {
         <TabsContent value="manage">
           <MyHomeManage
             adminLinks={isBreeder ? BREEDER_ADMIN_LINKS : []}
-            accountLinks={withActivity(MY_HOME_SIDE_LINKS)}
+            accountLinks={withActivity(isBreeder ? MY_HOME_SIDE_LINKS : ADOPTER_MY_HOME_SIDE_LINKS)}
           />
         </TabsContent>
       </HomeTabs>
