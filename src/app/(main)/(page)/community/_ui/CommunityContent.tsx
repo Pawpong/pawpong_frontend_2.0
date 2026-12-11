@@ -148,8 +148,6 @@ const CommunityContent = ({
   return (
     <>
       {/* PC 는 사이드바가 화면 이름·글쓰기를 맡아 머리를 두지 않는다 */}
-      {/* 화면 대표 제목(h1) — 모바일·태블릿은 머리의 제목, PC 는 머리가 없어 보이지 않는 제목으로 둔다 */}
-      <h1 className="sr-only hidden lap:block">{PAGE_TITLE.community}</h1>
       <RootHeader
         title={PAGE_TITLE.community}
         className="lap:hidden"

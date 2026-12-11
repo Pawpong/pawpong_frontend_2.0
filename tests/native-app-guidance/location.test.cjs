@@ -15,7 +15,7 @@ test('위치 권한 거부 안내는 앱에서는 휴대폰 설정, 웹에서는
     (map.match(/careLocationFailureMessage\(reason, inNativeAppWebView\(\)\)/g) ?? []).length,
     1,
   )
-  const chat = fs.readFileSync('src/app/(main)/chat/_ui/ChatMessageInput.tsx', 'utf8')
+  const chat = fs.readFileSync('src/app/(main)/(page)/chat/_ui/ChatMessageInput.tsx', 'utf8')
   assert.match(
     chat,
     /inNativeAppWebView\(\)\s*\?\s*'위치 권한이 꺼져 있습니다\. 휴대폰 설정에서 포퐁 앱의 위치 권한을 허용해주세요\.'/,

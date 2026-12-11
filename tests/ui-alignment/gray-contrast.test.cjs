@@ -8,7 +8,7 @@ const repo = path.resolve(__dirname, '../..')
 
 // 담당자 영역(채팅·명예의 전당·돌봄 지도·반려동물 키우기)은 각 담당 작업에서 따로 맞춘다.
 const EXCLUDED = [
-  /^src\/app\/\(main\)\/chat\//,
+  /^src\/app\/\(main\)\/\(page\)\/chat\//,
   /^src\/features\/chat-[^/]+\//,
   /^src\/entities\/chat\//,
   /^src\/widgets\/chat[^/]*\//,

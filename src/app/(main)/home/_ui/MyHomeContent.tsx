@@ -67,7 +67,8 @@ const MyHomeContent = () => {
   // 화면 대표 제목(h1) — 앱은 이 머리의 제목, 웹은 머리를 숨겨 보이지 않는 제목으로 둔다
   const appHeader = (
     <>
-      <h1 className="sr-only in-data-app:hidden">{PAGE_TITLE.myHome}</h1>
+      {/* PC 는 머리(제목 바)가 보이지 않는 제목을 남겨 둔다 */}
+      <h1 className="sr-only in-data-app:hidden lap:hidden">{PAGE_TITLE.myHome}</h1>
       <RootHeader
         title={PAGE_TITLE.myHome}
         className="page-shell hidden in-data-app:flex"
