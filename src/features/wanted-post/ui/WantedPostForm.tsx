@@ -131,7 +131,8 @@ export const WantedPostForm = ({ post }: { post?: WantedPost }) => {
   }
 
   return (
-    <div className="flex flex-1 flex-col text-neutral-850">
+    // 폭은 분양글 쓰기 본문과 같은 1056 — 머리·본문·아래 고정 줄이 같은 칸
+    <div className="mx-auto flex w-full max-w-264 flex-1 flex-col text-neutral-850">
       <NavigationBar
         title={post ? '분양 희망 글 수정' : '분양 희망 글 쓰기'}
         gap="tight"

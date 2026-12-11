@@ -61,8 +61,9 @@ const PostFormLayout = ({
   const photoDisabled =
     isSubmitting || form.isProcessingPhotos || form.images.length >= form.maxImages
   return (
-    // flex-1: 본문이 짧아도 화면 높이를 채워 아래 고정 줄이 화면 맨 아래에 붙는다
-    <div className="flex flex-1 flex-col text-neutral-850">
+    // flex-1: 본문이 짧아도 화면 높이를 채워 아래 고정 줄이 화면 맨 아래에 붙는다.
+    // 폭은 분양글 쓰기 본문과 같은 1056 — 머리·본문·아래 고정 줄이 같은 칸
+    <div className="mx-auto flex w-full max-w-264 flex-1 flex-col text-neutral-850">
       <NavigationBar
         title={title}
         mobileTitle={mobileTitle}
