@@ -86,64 +86,71 @@ const NavigationBar = ({
   // 중첩 삼항/중복 조건을 명명 조건으로
   const hasBack = Boolean(onBack || backHref)
 
+  // 제목이 화면의 대표 제목(h1)이면 PC 에서도 화면 낭독기로는 읽히게 남긴다
+  const isPageHeading = Boolean(title) && (titleAs ?? 'h1') === 'h1'
+
   return (
-    // 화면 맨 위 제목 바(data-page-top) — 폭·여백은 페이지 틀이 정하고, 틀 위 여백 자리에 붙는다.
-    // 틀 밖(띠 페이지)에서 쓸 때는 감싸는 쪽이 PageShell 로 여백을 준다.
-    <div
-      data-page-top
-      data-root-header={appRoot || undefined}
-      data-gap={gap === 'tight' ? gap : undefined}
-      className={cn(
-        'flex items-center bg-white',
-        BAR_HEIGHT[height],
-        appRoot && 'in-data-app:h-13 in-data-app:py-0',
-        className,
-      )}
-    >
-      <div className="flex min-w-0 flex-1 items-center">
-        {hasBack && (
-          // flex: 버튼(inline-flex)이 글줄 기준선에 얹혀 제목보다 3~4px 위로 뜨지 않게
-          <div className="flex">
-            {onBack ? (
-              <IconButton size="fit" onClick={onBack} aria-label={backLabel}>
-                {backIcon}
-              </IconButton>
-            ) : (
-              backHref && (
-                <Link
-                  href={backHref}
-                  aria-label={backLabel}
-                  className={iconButtonVariants({ size: 'fit' })}
-                >
-                  {backIcon}
-                </Link>
-              )
-            )}
-          </div>
+    <>
+      {/* 화면 맨 위 제목 바(data-page-top) — 폭·여백은 페이지 틀이 정하고, 틀 위 여백 자리에 붙는다.
+        틀 밖(띠 페이지)에서 쓸 때는 감싸는 쪽이 PageShell 로 여백을 준다.
+        PC(lap)는 상단바가 있어 제목 바를 두지 않는다 — 숨긴 바는 틀의 위 여백을 되살린다(globals.css) */}
+      <div
+        data-page-top
+        data-root-header={appRoot || undefined}
+        data-gap={gap === 'tight' ? gap : undefined}
+        className={cn(
+          'flex items-center bg-white lap:hidden',
+          BAR_HEIGHT[height],
+          appRoot && 'in-data-app:h-13 in-data-app:py-0',
+          className,
         )}
-        {/* 웹 루트 화면은 뒤로가기가 없어 오른쪽 아이콘(24px) 폭만큼 왼쪽을 채워 제목을 가운데로 */}
-        {appRoot && right && <div className="size-6 in-data-app:hidden" />}
-        <TextLabel
-          as={title ? (titleAs ?? 'h1') : 'span'}
-          className={cn(
-            navigationTitle({ variant: titleVariant }),
-            appRoot && 'in-data-app:text-left',
-            titleClassName,
+      >
+        <div className="flex min-w-0 flex-1 items-center">
+          {hasBack && (
+            // flex: 버튼(inline-flex)이 글줄 기준선에 얹혀 제목보다 3~4px 위로 뜨지 않게
+            <div className="flex">
+              {onBack ? (
+                <IconButton size="fit" onClick={onBack} aria-label={backLabel}>
+                  {backIcon}
+                </IconButton>
+              ) : (
+                backHref && (
+                  <Link
+                    href={backHref}
+                    aria-label={backLabel}
+                    className={iconButtonVariants({ size: 'fit' })}
+                  >
+                    {backIcon}
+                  </Link>
+                )
+              )}
+            </div>
           )}
-        >
-          {mobileTitle ? (
-            <>
-              <span className="tab:hidden">{mobileTitle}</span>
-              <span className="hidden tab:inline">{title}</span>
-            </>
-          ) : (
-            title
-          )}
-        </TextLabel>
-        {/* 오른쪽 액션이 없으면 뒤로가기 아이콘 폭만큼 자리를 채워 타이틀을 실제 가운데로 */}
-        {right || (hasBack && <div className={backSize} />)}
+          {/* 웹 루트 화면은 뒤로가기가 없어 오른쪽 아이콘(24px) 폭만큼 왼쪽을 채워 제목을 가운데로 */}
+          {appRoot && right && <div className="size-6 in-data-app:hidden" />}
+          <TextLabel
+            as={title ? (titleAs ?? 'h1') : 'span'}
+            className={cn(
+              navigationTitle({ variant: titleVariant }),
+              appRoot && 'in-data-app:text-left',
+              titleClassName,
+            )}
+          >
+            {mobileTitle ? (
+              <>
+                <span className="tab:hidden">{mobileTitle}</span>
+                <span className="hidden tab:inline">{title}</span>
+              </>
+            ) : (
+              title
+            )}
+          </TextLabel>
+          {/* 오른쪽 액션이 없으면 뒤로가기 아이콘 폭만큼 자리를 채워 타이틀을 실제 가운데로 */}
+          {right || (hasBack && <div className={backSize} />)}
+        </div>
       </div>
-    </div>
+      {isPageHeading && <h1 className="sr-only hidden lap:block">{title}</h1>}
+    </>
   )
 }
 

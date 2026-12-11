@@ -34,10 +34,11 @@ test('페이지 폭·여백 값은 globals.css 에만 있다 (KREAM 방식 1280 
     /data-page-top\s+[\s\S]*?data-gap="snug"\s+className=\{cn\('frame-bleed /,
   )
   assert.match(css, /\.page-frame \[data-page-top\]\[data-gap='snug'\] \{\s*margin-bottom: 1rem;/)
-  // 글쓰기 바는 데스크톱에서 목록 화면처럼 틀의 위 여백 아래에 온다
+  // PC 는 제목 바를 숨기고(lap:hidden) 숨긴 바는 틀의 위 여백을 되살린다
+  assert.match(source('src/shared/ui/NavigationBar.tsx'), /'flex items-center bg-white lap:hidden'/)
   assert.match(
     css,
-    /\.page-frame:has\(\[data-page-top\]\[data-gap='tight'\]\) \{\s*padding-top: var\(--page-pad-top\);/,
+    /\.page-frame:has\(\[data-page-top\]\.lap\\:hidden\) \{\s*padding-top: var\(--page-pad-top\);/,
   )
 })
 

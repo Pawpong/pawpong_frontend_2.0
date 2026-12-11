@@ -64,26 +64,26 @@ export const WantedPostDetail = ({ wantedPostId, viewerRole }: WantedPostDetailP
     ['반려 경험', labels.experience],
   ]
 
+  const ownerMenu = post.isMine && (
+    <OwnerActionsMenu
+      ariaLabel="내 분양 희망 글 메뉴"
+      onEdit={() => router.push(`/wanted/${post.id}/edit`)}
+      onDelete={() => setDeleting(true)}
+    />
+  )
+
   return (
     <article className="pb-20 tab:pb-[5.875rem]">
-      <NavigationBar
-        title="분양 희망"
-        backHref={LIST_HREF}
-        right={
-          post.isMine && (
-            <OwnerActionsMenu
-              ariaLabel="내 분양 희망 글 메뉴"
-              onEdit={() => router.push(`/wanted/${post.id}/edit`)}
-              onDelete={() => setDeleting(true)}
-            />
-          )
-        }
-      />
+      <NavigationBar title="분양 희망" backHref={LIST_HREF} right={ownerMenu} />
 
       {/* 상단 바는 틀 폭, 본문은 공지 상세·알림처럼 가운데 칸 */}
       <div className="mx-auto w-full max-w-[59.25rem]">
         <header className="flex flex-col items-start gap-2 py-3">
-          <WantedPostStatusLabel status={post.status} />
+          <div className="flex w-full items-center justify-between">
+            <WantedPostStatusLabel status={post.status} />
+            {/* PC 는 제목 바가 없어 내 글 메뉴를 여기에 둔다 */}
+            {ownerMenu && <div className="hidden lap:block">{ownerMenu}</div>}
+          </div>
           <h1 className="mt-1 text-2xl leading-tight font-bold break-words text-neutral-850 tab:text-[1.75rem]">
             {labels.title}
           </h1>

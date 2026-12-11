@@ -60,6 +60,16 @@ const PostFormLayout = ({
   const photoInput = useRef<HTMLInputElement>(null)
   const photoDisabled =
     isSubmitting || form.isProcessingPhotos || form.images.length >= form.maxImages
+  const saveDraft = cta.onSaveDraft && (
+    <Button
+      intent="link"
+      size="inline"
+      onClick={cta.onSaveDraft}
+      disabled={cta.isSaveDraftValid === false || isSubmitting}
+    >
+      임시저장
+    </Button>
+  )
   return (
     // flex-1: 본문이 짧아도 화면 높이를 채워 아래 고정 줄이 화면 맨 아래에 붙는다.
     // 폭은 분양글 쓰기 본문과 같은 1056 — 머리·본문·아래 고정 줄이 같은 칸
@@ -70,18 +80,7 @@ const PostFormLayout = ({
         icon="close"
         gap="tight"
         onBack={onBack ?? (() => router.back())}
-        right={
-          cta.onSaveDraft && (
-            <Button
-              intent="link"
-              size="inline"
-              onClick={cta.onSaveDraft}
-              disabled={cta.isSaveDraftValid === false || isSubmitting}
-            >
-              임시저장
-            </Button>
-          )
-        }
+        right={saveDraft}
       />
       <div className="mb-6 space-y-5">
         {beforeContent}
@@ -169,6 +168,8 @@ const PostFormLayout = ({
               }}
             />
             {toolbar}
+            {/* PC 는 제목 바가 없어 임시저장을 아래 줄 끝(공개 범위 옆)에 둔다 */}
+            {saveDraft && <div className="hidden lap:block">{saveDraft}</div>}
           </div>
           {confirm}
           {isSubmitting && (
