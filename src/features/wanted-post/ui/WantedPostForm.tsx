@@ -24,6 +24,7 @@ import {
   Dropdown,
   ExitConfirmModal,
   FilterTab,
+  Input,
   InputField,
   KeywordTextField,
   NavigationBar,
@@ -32,16 +33,19 @@ import {
 } from '@/shared/ui'
 import { useCreateWantedPost, useUpdateWantedPost } from '../api/wanted-post.mutations'
 
+const TITLE_MAX = 40
 const INTRO_MAX = 500
 const BREED_MAX = 10
 
 // 고르는 칸은 빈 값으로 시작해, 안 고른 채 올라가는 일이 없게 한다
 type Draft = { [Key in keyof WantedPostRequest]: WantedPostRequest[Key] | '' } & {
   breeds: string[]
+  title: string
   intro: string
 }
 
 const EMPTY: Draft = {
+  title: '',
   petType: '',
   breeds: [],
   gender: 'any',
@@ -52,6 +56,7 @@ const EMPTY: Draft = {
 }
 
 const toDraft = (post: WantedPost): Draft => ({
+  title: post.title,
   petType: post.petType,
   breeds: post.breeds,
   gender: post.gender,
@@ -62,6 +67,7 @@ const toDraft = (post: WantedPost): Draft => ({
 })
 
 const toRequest = ({
+  title,
   petType,
   gender,
   timing,
@@ -70,8 +76,17 @@ const toRequest = ({
   breeds,
   intro,
 }: Draft): WantedPostRequest | null =>
-  petType && gender && timing && regionGroup && experience
-    ? { petType, gender, timing, regionGroup, experience, breeds, intro: intro.trim() }
+  title.trim() && petType && gender && timing && regionGroup && experience
+    ? {
+        title: title.trim(),
+        petType,
+        gender,
+        timing,
+        regionGroup,
+        experience,
+        breeds,
+        intro: intro.trim(),
+      }
     : null
 
 const CONDITIONS = [
@@ -230,6 +245,18 @@ export const WantedPostForm = ({ post }: { post?: WantedPost }) => {
           </div>
         </div>
 
+        <div className="border-b border-neutral-150">
+          <Input
+            variant="composer"
+            aria-label="제목"
+            aria-required
+            aria-describedby={`${conditionsId}-privacy`}
+            value={draft.title}
+            onChange={(event) => set({ title: event.target.value })}
+            placeholder="제목을 적어 주세요."
+            maxLength={TITLE_MAX}
+          />
+        </div>
         <TextareaField
           aria-label="하고 싶은 말"
           aria-describedby={`${conditionsId}-privacy`}

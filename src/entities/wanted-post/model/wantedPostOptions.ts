@@ -5,6 +5,7 @@ import type {
   CommunityPetType,
   WantedPostExperience,
   WantedPostGender,
+  WantedPostRegion,
   WantedPostRequest,
   WantedPostTiming,
 } from '@/shared/types'
@@ -36,7 +37,11 @@ export const WANTED_POST_TIMINGS: Option<WantedPostTiming>[] = [
   { value: 'any', label: '상관없어요' },
 ]
 
-export const WANTED_POST_REGIONS = REGION_GROUPS.map(({ value, label }) => ({ value, label }))
+// 전국 글은 어느 지역으로 걸러도 함께 나온다 (서버가 거른다)
+export const WANTED_POST_REGIONS: Option<WantedPostRegion>[] = [
+  { value: 'any', label: '전국' },
+  ...REGION_GROUPS.map(({ value, label }) => ({ value, label })),
+]
 
 export const WANTED_POST_EXPERIENCES: Option<WantedPostExperience>[] = [
   { value: 'first', label: '처음이에요' },
@@ -50,7 +55,7 @@ const labelOf = <Value extends string>(options: Option<Value>[], value: Value) =
 export const toWantedPostLabels = (post: WantedPostRequest) => {
   const petType = labelOf(WANTED_POST_PET_TYPES, post.petType)
   return {
-    title: `${post.breeds.join(', ') || petType} 가족을 찾아요`,
+    title: post.title || `${post.breeds.join(', ') || petType} 가족을 찾아요`,
     petType,
     breeds: post.breeds.join(', ') || '상관없어요',
     gender: labelOf(WANTED_POST_GENDERS, post.gender),

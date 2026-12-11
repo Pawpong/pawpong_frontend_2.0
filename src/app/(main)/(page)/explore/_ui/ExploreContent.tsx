@@ -51,7 +51,7 @@ const SEARCH_PLACEHOLDER = {
     desktop: '브리더 이름, 품종, 지역으로 검색해 보세요',
   },
   adoption: { mobile: '검색해서 원하는 동물 찾기', desktop: '검색해서 원하는 동물 찾기' },
-  wanted: { mobile: '분양 희망 글 검색', desktop: '동물·품종·소개글로 검색해 보세요' },
+  wanted: { mobile: '분양 희망 글 검색', desktop: '제목·동물·품종·소개글로 검색해 보세요' },
 } as const
 
 // 탐색 — 탭 · 검색 · 필터(PC 왼쪽 칸 / 모바일 칩 + 펼침) · 목록.
