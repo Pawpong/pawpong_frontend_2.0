@@ -49,8 +49,8 @@ const AvailableSwitch = ({ query, onChange }: ExploreFiltersProps) => (
 export const ExploreSideFilters = ({
   query,
   onChange,
-  footer,
-}: ExploreFiltersProps & { footer?: ReactNode }) => {
+  header,
+}: ExploreFiltersProps & { header?: ReactNode }) => {
   const isBreeder = query.type === 'breeder'
   return (
     // 스크롤해도 상단바(--header-h) + 고정 탭 바(태블릿 이상 약 4.8rem) 아래에 머문다.
@@ -60,6 +60,7 @@ export const ExploreSideFilters = ({
       aria-label="탐색 조건"
       className="sticky top-[calc(var(--header-h)+5rem)] hidden max-h-[calc(100dvh-var(--header-h)-6rem)] flex-col gap-6 overflow-y-auto overscroll-contain lap:flex"
     >
+      {header}
       <SideNav
         label="동물 종류"
         title="동물 종류"
@@ -105,7 +106,6 @@ export const ExploreSideFilters = ({
         />
       )}
       {query.type === 'wanted' && <WantedBreedSideFilter query={query} onChange={onChange} />}
-      {footer}
     </aside>
   )
 }

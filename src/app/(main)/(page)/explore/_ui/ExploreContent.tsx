@@ -120,9 +120,9 @@ const ExploreContent = () => {
           <ExploreSideFilters
             query={query}
             onChange={setQuery}
-            footer={
+            header={
               canWriteWantedPost && (
-                <div className="border-t border-neutral-100 pt-6">
+                <div className="border-b border-neutral-100 pb-6">
                   <Link
                     href="/wanted/write"
                     aria-label="분양 희망 글 쓰기"
@@ -144,6 +144,17 @@ const ExploreContent = () => {
               placeholder={SEARCH_PLACEHOLDER[query.type]}
               onSubmit={(keyword) => setQuery({ keyword })}
             />
+            {canWriteWantedPost && (
+              <div className="flex justify-end lap:hidden">
+                <Link
+                  href="/wanted/write"
+                  aria-label="분양 희망 글 쓰기"
+                  className={buttonVariants({ intent: 'link', size: 'sm' })}
+                >
+                  <PlusIcon aria-hidden className="size-4" />글 쓰기
+                </Link>
+              </div>
+            )}
             <ExploreCategoryChips query={query} onChange={setQuery} />
             {isWanted && <WantedFilterChips query={query} onChange={setQuery} />}
 
@@ -158,17 +169,6 @@ const ExploreContent = () => {
                 {total !== undefined &&
                   `총 ${total.toLocaleString()}${EXPLORE_COUNT_UNIT[query.type]}`}
               </p>
-              {canWriteWantedPost && (
-                <div className="lap:hidden">
-                  <Link
-                    href="/wanted/write"
-                    aria-label="분양 희망 글 쓰기"
-                    className={buttonVariants({ intent: 'link', size: 'sm' })}
-                  >
-                    <PlusIcon aria-hidden className="size-4" />글 쓰기
-                  </Link>
-                </div>
-              )}
               {/* 분양 희망은 최신순 하나뿐이라 정렬이 없다 */}
               {!isWanted && (
                 <div className="-mb-1.5 hidden lap:block">
