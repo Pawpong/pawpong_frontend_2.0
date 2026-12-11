@@ -80,38 +80,41 @@ export const WantedPostDetail = ({ wantedPostId, viewerRole }: WantedPostDetailP
         }
       />
 
-      <header className="flex flex-col items-start gap-2 py-3">
-        <WantedPostStatusLabel status={post.status} />
-        <h1 className="mt-1 text-2xl leading-tight font-bold break-words text-neutral-850 tab:text-[1.75rem]">
-          {labels.title}
-        </h1>
-        <p className="text-xs text-neutral-700 tab:text-sm">
-          {[formatRelativeTime(post.createdAt), `연락 ${post.contactCount}`].join(' · ')}
-        </p>
-      </header>
+      {/* 상단 바는 틀 폭, 본문은 공지 상세·알림처럼 가운데 칸 */}
+      <div className="mx-auto w-full max-w-[59.25rem]">
+        <header className="flex flex-col items-start gap-2 py-3">
+          <WantedPostStatusLabel status={post.status} />
+          <h1 className="mt-1 text-2xl leading-tight font-bold break-words text-neutral-850 tab:text-[1.75rem]">
+            {labels.title}
+          </h1>
+          <p className="text-xs text-neutral-700 tab:text-sm">
+            {[formatRelativeTime(post.createdAt), `연락 ${post.contactCount}`].join(' · ')}
+          </p>
+        </header>
 
-      <section
-        className="mt-6 rounded-xl bg-neutral-50 p-4 tab:p-6"
-        aria-labelledby="wanted-conditions"
-      >
-        <h2 id="wanted-conditions" className="text-sm font-bold text-neutral-850">
-          희망 조건
-        </h2>
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 tab:grid-cols-3">
-          {rows.map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-xs text-neutral-700">{label}</dt>
-              <dd className={`${TEXT.body} mt-1 break-words`}>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+        <section
+          className="mt-6 rounded-xl bg-neutral-50 p-4 tab:p-6"
+          aria-labelledby="wanted-conditions"
+        >
+          <h2 id="wanted-conditions" className="text-sm font-bold text-neutral-850">
+            희망 조건
+          </h2>
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 tab:grid-cols-3">
+            {rows.map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-xs text-neutral-700">{label}</dt>
+                <dd className={`${TEXT.body} mt-1 break-words`}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      {post.intro && (
-        <p className="mt-6 text-base leading-relaxed break-words whitespace-pre-wrap text-neutral-850">
-          {post.intro}
-        </p>
-      )}
+        {post.intro && (
+          <p className="mt-6 text-base leading-relaxed break-words whitespace-pre-wrap text-neutral-850">
+            {post.intro}
+          </p>
+        )}
+      </div>
 
       {post.isMine ? (
         <WantedPostOwnerBar post={post} />
