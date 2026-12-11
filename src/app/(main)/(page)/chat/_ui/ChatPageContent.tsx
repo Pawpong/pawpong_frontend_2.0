@@ -98,20 +98,18 @@ const ChatPageContent = () => {
     )
   }
 
+  const panel = (
+    <ChatRoomPanel
+      key={activeRoom.roomId}
+      room={activeRoom}
+      currentUserId={profileQuery.data.userId}
+      onBack={handleBack}
+      onRoomClosed={() => handleRoomClosed(activeRoom.roomId)}
+    />
+  )
+
   // Mobile: full-screen chat room — 배경이 화면 끝까지 가게 틀 좌우 여백 밖으로 넓힌다 (안쪽 줄이 여백을 다시 준다)
-  if (!isPC) {
-    return (
-      <div className="frame-bleed-edge">
-        <ChatRoomPanel
-          key={activeRoom.roomId}
-          room={activeRoom}
-          currentUserId={profileQuery.data.userId}
-          onBack={handleBack}
-          onRoomClosed={() => handleRoomClosed(activeRoom.roomId)}
-        />
-      </div>
-    )
-  }
+  if (!isPC) return <div className="frame-bleed-edge">{panel}</div>
 
   // PC + room selected: sidebar + chat panel
   // 테두리 상자는 페이지 틀 여백 안쪽에 둬서 상단바 로고·메뉴 끝과 맞춘다
@@ -123,15 +121,7 @@ const ChatPageContent = () => {
           onSelectRoom={handleSelectRoom}
           onRoomClosed={handleRoomClosed}
         />
-        <div className="min-w-0 flex-1">
-          <ChatRoomPanel
-            key={activeRoom.roomId}
-            room={activeRoom}
-            currentUserId={profileQuery.data.userId}
-            onBack={handleBack}
-            onRoomClosed={() => handleRoomClosed(activeRoom.roomId)}
-          />
-        </div>
+        <div className="min-w-0 flex-1">{panel}</div>
       </div>
     </div>
   )

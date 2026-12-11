@@ -164,8 +164,21 @@ html[data-app]:has([data-gnb][data-app-hidden]) {
 .page-frame [data-page-top] [data-page-top] {
   margin-bottom: 0;
 }
+/* 화면 맨 아래 고정 바(data-page-bottom)가 있으면 틀의 아래 여백을 두지 않는다 — 바가 안전 영역까지 아래 여백을 갖는다 */
+.page-frame:has([data-page-bottom]) {
+  padding-bottom: 0;
+}
+/* 틀을 채우는 앱 화면(data-page-fill — 채팅). 높이는 화면이 고정하고 안에서만 스크롤한다.
+   폰·태블릿은 상단바 아래를 꽉 채운다(틀 위아래 여백·제목 바 밑 여백 없음) */
+.page-frame:has([data-page-fill]) {
+  padding-block: 0;
+}
+.page-frame [data-page-fill] [data-page-top] {
+  margin-bottom: 0;
+}
 /* PC 는 제목 바를 두지 않으므로(공통 제목 바는 lap:hidden) 맨 위에 탭 바·고정 머리가 있어도
-   모든 화면이 같은 틀 위 여백을 둔다 — 탐색 탭 바도 상단바에 바로 붙지 않는다 */
+   모든 화면이 같은 틀 위 여백을 둔다 — 탐색 탭 바도 상단바에 바로 붙지 않는다.
+   위 규칙들보다 뒤에 둬야 PC 값이 이긴다 */
 @media (min-width: 1024px) {
   .page-frame:has([data-page-top]) {
     padding-top: var(--page-pad-top);
@@ -174,20 +187,7 @@ html[data-app]:has([data-gnb][data-app-hidden]) {
   .page-frame:has([data-page-top][data-gap='snug']) {
     padding-top: 1.5rem;
   }
-}
-/* 화면 맨 아래 고정 바(data-page-bottom)가 있으면 틀의 아래 여백을 두지 않는다 — 바가 안전 영역까지 아래 여백을 갖는다 */
-.page-frame:has([data-page-bottom]) {
-  padding-bottom: 0;
-}
-/* 틀을 채우는 앱 화면(data-page-fill — 채팅). 높이는 화면이 고정하고 안에서만 스크롤한다.
-   폰·태블릿은 상단바 아래를 꽉 채우고(틀 위아래 여백·제목 바 밑 여백 없음), PC 는 다른 화면과 같은 위아래 여백 안을 채운다 */
-.page-frame:has([data-page-fill]) {
-  padding-block: 0;
-}
-.page-frame [data-page-fill] [data-page-top] {
-  margin-bottom: 0;
-}
-@media (min-width: 1024px) {
+  /* 채팅도 다른 화면과 같은 위아래 여백 안을 채운다 */
   .page-frame:has([data-page-fill]) {
     padding-block: var(--page-pad-top) var(--page-pad-bottom);
   }

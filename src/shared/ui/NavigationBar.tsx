@@ -86,8 +86,7 @@ const NavigationBar = ({
   // 중첩 삼항/중복 조건을 명명 조건으로
   const hasBack = Boolean(onBack || backHref)
 
-  // 제목이 화면의 대표 제목(h1)이면 PC 에서도 화면 낭독기로는 읽히게 남긴다
-  const isPageHeading = Boolean(title) && (titleAs ?? 'h1') === 'h1'
+  const headingTag = title ? (titleAs ?? 'h1') : 'span'
 
   return (
     <>
@@ -129,7 +128,7 @@ const NavigationBar = ({
           {/* 웹 루트 화면은 뒤로가기가 없어 오른쪽 아이콘(24px) 폭만큼 왼쪽을 채워 제목을 가운데로 */}
           {appRoot && right && <div className="size-6 in-data-app:hidden" />}
           <TextLabel
-            as={title ? (titleAs ?? 'h1') : 'span'}
+            as={headingTag}
             className={cn(
               navigationTitle({ variant: titleVariant }),
               appRoot && 'in-data-app:text-left',
@@ -149,7 +148,8 @@ const NavigationBar = ({
           {right || (hasBack && <div className={backSize} />)}
         </div>
       </div>
-      {isPageHeading && <h1 className="sr-only hidden lap:block">{title}</h1>}
+      {/* 제목이 화면의 대표 제목(h1)이면 PC 에서도 화면 낭독기로는 읽히게 남긴다 */}
+      {headingTag === 'h1' && <h1 className="sr-only hidden lap:block">{title}</h1>}
     </>
   )
 }
