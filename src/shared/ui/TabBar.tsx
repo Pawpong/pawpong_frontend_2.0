@@ -49,7 +49,8 @@ const TabBarList = ({ items, barClassName, size, barStyle, ariaLabel }: TabBarLi
     className={cn('frame-bleed overflow-x-clip border-b border-neutral-300 bg-white', barClassName)}
     style={barStyle}
   >
-    <div className="w-full pt-3 tab:pt-4">
+    {/* 폰·태블릿은 바가 상단바에 바로 붙어 위 여백을 둔다. PC 는 틀 위 여백이 그 자리를 맡아 두지 않는다 */}
+    <div className="w-full pt-3 tab:pt-4 lap:pt-0">
       <TabsList variant="underline" aria-label={ariaLabel}>
         {items.map((item) => (
           <TabsTrigger

@@ -40,6 +40,11 @@ test('페이지 폭·여백 값은 globals.css 에만 있다 (KREAM 방식 1280 
     css,
     /@media \(min-width: 1024px\) \{\s*\.page-frame:has\(\[data-page-top\]\) \{\s*padding-top: var\(--page-pad-top\);/,
   )
+  // 맨 위 탭 바가 있는 화면만 PC 위 여백을 한 단계 좁힌다
+  assert.match(
+    css,
+    /\.page-frame:has\(\[data-page-top\]\[data-gap='snug'\]\) \{\s*padding-top: 1\.5rem;/,
+  )
 })
 
 test('페이지 틀은 라우트 레이아웃만 씌운다 — 폴더 위치가 곧 틀', () => {

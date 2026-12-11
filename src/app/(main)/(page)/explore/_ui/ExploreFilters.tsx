@@ -53,12 +53,12 @@ export const ExploreSideFilters = ({
 }: ExploreFiltersProps & { header?: ReactNode }) => {
   const isBreeder = query.type === 'breeder'
   return (
-    // 스크롤해도 상단바(--header-h) + 고정 탭 바(태블릿 이상 약 4.8rem) 아래에 머문다.
-    // 탭 바 높이(Tabs.tsx underline)가 바뀌면 이 값도 같이 바꾼다.
+    // 스크롤해도 상단바(--header-h) + 고정 탭 바(PC 약 3.9rem — TabBar·Tabs.tsx underline) 아래에 머문다.
+    // 탭 바 높이가 바뀌면 이 값도 같이 바꾼다.
     // 분양 희망의 품종 목록처럼 화면보다 길어지면 칸 안에서 스크롤한다 (아래 1rem 남김)
     <aside
       aria-label="탐색 조건"
-      className="sticky top-[calc(var(--header-h)+5rem)] hidden max-h-[calc(100dvh-var(--header-h)-6rem)] flex-col gap-6 overflow-y-auto overscroll-contain lap:flex"
+      className="sticky top-[calc(var(--header-h)+4rem)] hidden max-h-[calc(100dvh-var(--header-h)-5rem)] flex-col gap-6 overflow-y-auto overscroll-contain lap:flex"
     >
       {header}
       <SideNav
