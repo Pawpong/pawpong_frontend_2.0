@@ -49,7 +49,7 @@ test('cva 대신 tailwind-variants 의 tv 를 쓴다', () => {
 // 규칙을 넣을 때(2026-11-17) 이미 있던 곳. 새로 늘리지 않고, Query Factory 로 옮기면 여기서도 지운다.
 const QUERY_KEY_BASELINE = {
   'src/app/(main)/(page)/level/_ui/LevelGuideContent.tsx': 1,
-  'src/app/(main)/chat/_ui/ChatUserSearch.tsx': 1,
+  'src/app/(main)/(page)/chat/_ui/ChatUserSearch.tsx': 1,
   'src/entities/community/api/communityExperience.api.ts': 1,
   'src/entities/community/api/communityReview.api.ts': 1,
   'src/entities/gamification/api/activity.api.ts': 1,

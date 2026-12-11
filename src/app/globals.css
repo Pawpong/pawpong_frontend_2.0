@@ -174,6 +174,19 @@ html[data-app]:has([data-gnb][data-app-hidden]) {
 .page-frame:has([data-page-bottom]) {
   padding-bottom: 0;
 }
+/* 틀을 채우는 앱 화면(data-page-fill — 채팅). 높이는 화면이 고정하고 안에서만 스크롤한다.
+   폰·태블릿은 상단바 아래를 꽉 채우고(틀 위아래 여백·제목 바 밑 여백 없음), PC 는 다른 화면과 같은 위아래 여백 안을 채운다 */
+.page-frame:has([data-page-fill]) {
+  padding-block: 0;
+}
+.page-frame [data-page-fill] [data-page-top] {
+  margin-bottom: 0;
+}
+@media (min-width: 1024px) {
+  .page-frame:has([data-page-fill]) {
+    padding-block: var(--page-pad-top) var(--page-pad-bottom);
+  }
+}
 
 /* 배경색이 있는 화면은 틀 바깥까지 같은 색으로 칠한다 — point: 분양글 작성·수정 */
 main:has([data-page-tint='point']) {
