@@ -14,8 +14,9 @@ const files = walk('src').filter((file) => !/\/(dev|home-preview)\//.test(file))
 const using = (pattern, scope = /./) =>
   files.filter((file) => scope.test(file) && pattern.test(source(file))).sort()
 
-test('페이지 폭·여백 값은 globals.css 에만 있다 (KREAM 방식 1280 · 좁은 틀 768)', () => {
+test('페이지 폭·여백 값은 globals.css 에만 있다 (KREAM 방식 1280 · 좁은 틀 768 · 글쓰기 틀 1056)', () => {
   const css = source('src/app/globals.css')
+  assert.match(css, /--page-composer-width: calc\(66rem \+ 2 \* var\(--page-gutter\)\);/)
   assert.match(css, /--page-max-width: 80rem;\s*--page-narrow-width: 48rem;\s*--page-gutter: 1rem;/)
   assert.match(css, /@media \(min-width: 1024px\) \{\s*:root \{\s*--page-gutter: 2\.5rem;/)
   assert.match(
@@ -42,10 +43,15 @@ test('페이지 틀은 라우트 레이아웃만 씌운다 — 폴더 위치가 
     source('src/app/(main)/(narrow)/layout.tsx'),
     /<PageFrame narrow>\{children\}<\/PageFrame>/,
   )
+  assert.match(
+    source('src/app/(main)/(composer)/layout.tsx'),
+    /<PageFrame composer>\{children\}<\/PageFrame>/,
+  )
   assert.match(source('src/app/signup/layout.tsx'), /<PageFrame narrow>\{children\}<\/PageFrame>/)
   assert.deepEqual(
     using(/<PageFrame\b|\bpage-frame\b/, /^src\/(app|widgets|features|entities)\/.*\.tsx$/),
     [
+      'src/app/(main)/(composer)/layout.tsx',
       'src/app/(main)/(narrow)/layout.tsx',
       'src/app/(main)/(page)/layout.tsx',
       'src/app/signup/layout.tsx',
@@ -54,7 +60,8 @@ test('페이지 틀은 라우트 레이아웃만 씌운다 — 폴더 위치가 
 })
 
 test('틀 안의 화면·컴포넌트는 틀을 직접 만들지 않는다 (예외는 화면 끝까지 가는 고정 바·상단바·푸터)', () => {
-  const inFrame = /^src\/(app\/\(main\)\/\((page|narrow)\)|widgets|features|entities|shared\/ui)\//
+  const inFrame =
+    /^src\/(app\/\(main\)\/\((page|narrow|composer)\)|widgets|features|entities|shared\/ui)\//
   assert.deepEqual(using(/<PageShell\b|["'` ]page-(shell|width)\b/, inFrame), [
     'src/app/(main)/(narrow)/account/content-rights/_ui/AppContentRightsNotice.tsx', // 레이아웃 띠
     'src/app/(main)/(narrow)/adoption/application-form/_ui/ApplicationFormContent.tsx', // 하단 고정 바

@@ -38,6 +38,8 @@
   --page-max-width: 80rem;
   --page-narrow-width: 48rem;
   --page-gutter: 1rem;
+  /* 글쓰기 틀 — 본문이 분양글 쓰기·명예의 전당 참여 본문(max-w-264, 1056)과 같은 폭이 되게 좌우 여백을 더한다 */
+  --page-composer-width: calc(66rem + 2 * var(--page-gutter));
   --page-pad-top: 1.5rem;
   /* 섹션을 쌓는 화면(홈)의 위쪽 여백 — 큰 배너로 시작해 페이지 위쪽 여백을 그대로 쓰면 로고 바에서 떠 보인다 */
   --stack-pad-top: 0.75rem;
