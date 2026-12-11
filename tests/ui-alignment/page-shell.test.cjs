@@ -34,11 +34,11 @@ test('페이지 폭·여백 값은 globals.css 에만 있다 (KREAM 방식 1280 
     /data-page-top\s+[\s\S]*?data-gap="snug"\s+className=\{cn\('frame-bleed /,
   )
   assert.match(css, /\.page-frame \[data-page-top\]\[data-gap='snug'\] \{\s*margin-bottom: 1rem;/)
-  // PC 는 제목 바를 숨기고(lap:hidden) 숨긴 바는 틀의 위 여백을 되살린다
+  // PC 는 제목 바를 숨기고(lap:hidden) 탭 바·고정 머리가 있어도 모든 화면이 같은 틀 위 여백을 둔다
   assert.match(source('src/shared/ui/NavigationBar.tsx'), /'flex items-center bg-white lap:hidden'/)
   assert.match(
     css,
-    /\.page-frame:has\(\[data-page-top\]\.lap\\:hidden\) \{\s*padding-top: var\(--page-pad-top\);/,
+    /@media \(min-width: 1024px\) \{\s*\.page-frame:has\(\[data-page-top\]\) \{\s*padding-top: var\(--page-pad-top\);/,
   )
 })
 
