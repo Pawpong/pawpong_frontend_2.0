@@ -7,11 +7,16 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { useEffect, useState } from 'react'
 import { AUTH_STATE_CHANGED } from './authStateEvents'
 import { createAuthQueryBoundary } from './authQueryBoundary'
-import { getTransientErrorRefetchInterval } from '../api/queryRecovery'
+import { canAutoRefetch, getTransientErrorRefetchInterval } from '../api/queryRecovery'
 
 const shouldRetryRequest = (error: unknown, failureCount: number) => {
   if (isApiError(error) && error.request?.transportCode === 'ERR_CANCELED') return false
-  if (isApiError(error) && error.status && [400, 401, 403, 404].includes(error.status)) {
+  if (
+    isApiError(error) &&
+    error.status !== undefined &&
+    error.status >= 400 &&
+    error.status < 500
+  ) {
     return false
   }
 
@@ -35,7 +40,18 @@ const shouldCaptureError = (error: unknown): error is Error => {
 const captureRequestError = (error: Error) => {
   if (error instanceof ApiError && error.request) {
     Sentry.captureException(error, {
-      contexts: { api_request: { ...error.request, httpStatus: error.status } },
+      contexts: {
+        api_request: {
+          method: error.request.method,
+          endpoint: error.request.endpoint,
+          transportCode: error.request.transportCode,
+          httpStatus: error.status,
+          ...(typeof window !== 'undefined' && {
+            online: window.navigator?.onLine,
+            visibility: window.document?.visibilityState,
+          }),
+        },
+      },
       // SDK의 기본 중복 제거도 서로 다른 API의 같은 메시지를 버리지 않게 한다.
       fingerprint: ['{{ default }}', error.request.method, error.request.endpoint],
     })
@@ -68,8 +84,9 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
             retry: (failureCount, error) => shouldRetryRequest(error, failureCount),
             throwOnError: (error) => shouldThrowToBoundary(error),
             // 일시 단절로 실패한 활성 조회는 재접속·화면 복귀·30초 주기로 복구한다.
-            // 정상 캐시·4xx·취소 요청 및 변경 요청은 자동 재실행하지 않는다.
+            // 4xx·취소 요청 및 실패한 변경 요청은 자동 재실행하지 않는다.
             refetchInterval: getTransientErrorRefetchInterval,
+            refetchOnReconnect: canAutoRefetch,
             refetchOnWindowFocus: (query) => getTransientErrorRefetchInterval(query) !== false,
           },
           mutations: {
@@ -89,7 +106,10 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
     // Next 클라이언트 뒤로가기는 refetchOnMount 가 맡으므로(신선한 캐시는 그대로, 오래된 것만 재조회) 여기서 다루지 않는다.
     const handlePageShow = (event: PageTransitionEvent) => {
       if (!event.persisted) return
-      void queryClient.refetchQueries({ type: 'active' }, { cancelRefetch: true })
+      void queryClient.refetchQueries(
+        { type: 'active', predicate: canAutoRefetch },
+        { cancelRefetch: true },
+      )
     }
 
     const handleAppActive = () => {
