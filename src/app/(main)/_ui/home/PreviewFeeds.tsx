@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { adoptionQueries } from '@/entities/adoption'
+import { WantedPostList, wantedPostQueries } from '@/entities/wanted-post'
 import {
   CommunityMediaCard,
   communityQueries,
@@ -23,6 +24,7 @@ import { PlaygroundFeatureCards } from '../../(page)/playground/_ui/PlaygroundFe
 
 const PET_COUNT = 5
 const BREEDER_COUNT = 5
+const WANTED_POST_COUNT = 3
 // 동물·브리더 미리보기 공통 — 1024px 부터 공통 격자 5열 한 줄, 그보다 좁으면 4장만.
 const PREVIEW_GRID = 'tab:grid-cols-4 max-lap:[&>*:nth-child(5)]:hidden'
 
@@ -39,7 +41,7 @@ export function PreviewPets({ title = '지금 만날 수 있는 친구들' }: { 
         id="preview-pets-title"
         title={title}
         href="/explore?type=adoption"
-        linkLabel="전체 보기"
+        linkLabel="분양글 전체 보기"
       />
       <ListState
         isPending={isPending}
@@ -64,6 +66,36 @@ export function PreviewPets({ title = '지금 만날 수 있는 친구들' }: { 
             <FavoriteAdoptionGridCard listing={pet} preload={index === 0} />
           )}
         />
+      </ListState>
+    </section>
+  )
+}
+
+export function PreviewWantedPosts() {
+  const { data, isPending, isError } = useInfiniteQuery({
+    ...wantedPostQueries.list(),
+    throwOnError: false,
+  })
+  const posts = flattenPages(data).slice(0, WANTED_POST_COUNT)
+
+  return (
+    <section aria-labelledby="preview-wanted-title" className="page-shell">
+      <HomeSectionHeader
+        id="preview-wanted-title"
+        title="분양 희망 글"
+        href="/explore?type=wanted"
+        linkLabel="전체 보기"
+      />
+      <ListState
+        appPublicContent
+        isPending={isPending}
+        isError={isError}
+        isEmpty={posts.length === 0}
+        loadingText="분양 희망 글을 불러오는 중이에요."
+        errorText="분양 희망 글을 불러오지 못했어요."
+        emptyText="등록된 분양 희망 글이 없어요."
+      >
+        <WantedPostList posts={posts} layout="cards" />
       </ListState>
     </section>
   )
