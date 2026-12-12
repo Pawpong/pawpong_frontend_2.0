@@ -49,10 +49,13 @@ const useImageUpload = ({ maxImages = 10, onDirty }: UseImageUploadOptions = {})
 
   const handleAddImages = useCallback(
     (fileList: FileList) => {
+      // 사진 칸은 onAdd 직후 input 값을 비우고, 그러면 같은 FileList 도 비워진다.
+      // 업데이터는 나중에 돌 수 있으니 지금 복사해 둔다
+      const selected = Array.from(fileList)
       setEntries((prev) => {
         const room = maxImages - prev.length
         if (room <= 0) return prev
-        const added = Array.from(fileList)
+        const added = selected
           .slice(0, room)
           .map<ImageEntry>((file) => ({ kind: 'new', url: URL.createObjectURL(file), file }))
         if (added.length === 0) return prev
