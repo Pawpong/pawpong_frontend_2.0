@@ -21,9 +21,15 @@ export const getTransientErrorRefetchInterval = (query: QueryWithErrorState) => 
   return status === undefined || status >= 500 ? TRANSIENT_ERROR_REFETCH_INTERVAL : false
 }
 
+export const canAutoRefetch = (query: QueryWithErrorState) =>
+  query.state.status !== 'error' || getTransientErrorRefetchInterval(query) !== false
+
+const shouldRefreshProfile = (query: QueryWithErrorState) =>
+  canAutoRefetch(query) ? ('always' as const) : false
+
 /** 화면을 다시 보거나 네트워크가 복구될 때 일시 실패한 프로필을 즉시 재확인한다. */
 export const transientQueryRecoveryOptions = {
   refetchInterval: getTransientErrorRefetchInterval,
-  refetchOnReconnect: 'always' as const,
-  refetchOnWindowFocus: 'always' as const,
+  refetchOnReconnect: shouldRefreshProfile,
+  refetchOnWindowFocus: shouldRefreshProfile,
 }
