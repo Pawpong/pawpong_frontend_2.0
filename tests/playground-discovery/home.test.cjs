@@ -54,7 +54,9 @@ test('돌봄 도구는 세 목적지와 위치 공개 안내를 유지하고 링
 test('놀이터 커버는 새 로컬 에셋을 사용하고 스크롤과 모션 줄이기를 지원함', () => {
   const rail = source('src/app/(main)/(page)/playground/_ui/PlaygroundFeatureRail.tsx')
   assert.ok(rail.includes('/images/playground/covers/'))
-  assert.match(rail, /snap-x snap-mandatory/)
+  // 옆으로 밀어 보는 줄은 공통 CardRail 이 맡는다
+  assert.match(rail, /<CardRail/)
+  assert.match(source('src/shared/ui/CardRail.tsx'), /snap-x snap-mandatory/)
   assert.match(rail, /prefers-reduced-motion: reduce/)
   assert.match(rail, /aria-controls=/)
   const { existsSync } = require('node:fs')

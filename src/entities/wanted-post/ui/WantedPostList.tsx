@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { cn } from '@/shared/lib/cn'
 import { formatRelativeTime } from '@/shared/lib/formatRelativeTime'
 import type { WantedPost } from '@/shared/types'
+import { CardRail } from '@/shared/ui'
 import { toWantedPostLabels } from '../model/wantedPostOptions'
 import { WantedPostStatusLabel } from './WantedPostStatusLabel'
 
@@ -13,7 +14,7 @@ const LAYOUT = {
   },
   // 홈 — 카드. 글이 하나뿐이면 옆에 올 카드가 없으니 폭을 다 쓴다
   cards: {
-    item: 'w-[85%] min-w-0 shrink-0 snap-start only:w-full tab:w-auto',
+    item: 'w-[85%] min-w-0 only:w-full tab:w-auto',
     link: 'h-full rounded-xl border border-neutral-150 p-4 hover:border-primary-300',
   },
 } as const
@@ -58,9 +59,7 @@ export const WantedPostList = ({
 
   // 홈 카드는 폰에서 옆으로 밀어 보고(다음 카드가 살짝 보인다) 태블릿부터 세 칸
   return layout === 'cards' ? (
-    <ul className="flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto overscroll-x-contain tab:grid tab:grid-cols-3 tab:gap-4 tab:overflow-visible">
-      {items}
-    </ul>
+    <CardRail scroll="mobile">{items}</CardRail>
   ) : (
     <ul className="flex flex-col">{items}</ul>
   )
