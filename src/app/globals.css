@@ -191,6 +191,10 @@ html[data-app]:has([data-gnb][data-app-hidden]) {
   .page-frame:has([data-page-fill]) {
     padding-block: var(--page-pad-top) var(--page-pad-bottom);
   }
+  /* 아래 고정 바가 있는 글쓰기 화면도 PC 는 다른 화면과 같은 아래 여백을 둔다 (폰·태블릿은 바가 화면 맨 아래에 붙는다) */
+  .page-frame:has([data-page-bottom]) {
+    padding-bottom: var(--page-pad-bottom);
+  }
 }
 
 /* 배경색이 있는 화면은 틀 바깥까지 같은 색으로 칠한다 — point: 분양글 작성·수정 */
