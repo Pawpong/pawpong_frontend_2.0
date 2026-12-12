@@ -89,74 +89,109 @@ test('focus restores an active failed GET with fresh cached data without refetch
   }
 })
 
-test('native app resume retries only active transient reads and never a failed mutation', async () => {
-  const f = fixture()
-  const subscriptions = []
-  const calls = new Map()
-  try {
-    for (const [key, error, active] of [
-      ['network', failure(undefined, 'ERR_NETWORK'), true],
-      ['server', failure(503), true],
-      ['unauthorized', failure(401), true],
-      ['cancelled', failure(undefined, 'ERR_CANCELED'), true],
-      ['inactive', failure(503), false],
-    ]) {
-      calls.set(key, 0)
-      const options = {
-        queryKey: [key],
-        retry: false,
-        queryFn: async () => {
-          const count = calls.get(key) + 1
-          calls.set(key, count)
-          if (count === 1) throw error
-          return 'recovered'
-        },
-      }
-      if (active) {
-        const observer = new query.QueryObserver(f.client, options)
-        subscriptions.push(observer.subscribe(() => {}))
-        await observer.refetch()
-      } else {
-        await assert.rejects(f.client.fetchQuery(options))
-      }
-    }
-    let writes = 0
-    await assert.rejects(
-      f.client
-        .getMutationCache()
-        .build(f.client, {
-          mutationFn: async () => {
-            writes++
-            throw failure(undefined, 'ETIMEDOUT')
-          },
-        })
-        .execute(),
-    )
+for (const trigger of ['resume', 'reconnect', 'pageshow']) {
+  test(
+    trigger + ' retries only active transient failures and never a failed mutation',
+    async () => {
+      const f = fixture()
+      const subscriptions = []
+      const calls = new Map()
+      try {
+        for (const [key, error, active] of [
+          ['network', failure(undefined, 'ERR_NETWORK'), true],
+          ['server', failure(503), true],
+          ['unauthorized', failure(401), true],
+          ['cancelled', failure(undefined, 'ERR_CANCELED'), true],
+          ['inactive', failure(503), false],
+        ]) {
+          calls.set(key, 0)
+          const options = {
+            queryKey: [key],
+            retry: false,
+            queryFn: async () => {
+              const count = calls.get(key) + 1
+              calls.set(key, count)
+              if (count === 1) throw error
+              return 'recovered'
+            },
+          }
+          if (active) {
+            const observer = new query.QueryObserver(f.client, options)
+            subscriptions.push(observer.subscribe(() => {}))
+            await observer.refetch()
+          } else {
+            await assert.rejects(f.client.fetchQuery(options))
+          }
+        }
+        let writes = 0
+        await assert.rejects(
+          f.client
+            .getMutationCache()
+            .build(f.client, {
+              mutationFn: async () => {
+                writes++
+                throw failure(undefined, 'ETIMEDOUT')
+              },
+            })
+            .execute(),
+        )
 
-    f.window.dispatchEvent(new Event('pawpong:app-active'))
-    await tick()
-    await tick()
-    assert.equal(f.identityChecks(), 1)
-    assert.deepEqual(Object.fromEntries(calls), {
-      network: 2,
-      server: 2,
-      unauthorized: 1,
-      cancelled: 1,
-      inactive: 1,
-    })
-    assert.equal(writes, 1)
-    const interval = f.client.getDefaultOptions().queries.refetchInterval
-    assert.equal(interval({ state: { status: 'error', error: failure(503) } }), 30_000)
-    for (const error of [
-      failure(400),
-      failure(401),
-      failure(undefined, 'ERR_CANCELED'),
-      new Error('render bug'),
-    ]) {
-      assert.equal(interval({ state: { status: 'error', error } }), false)
-    }
+        if (trigger === 'resume') {
+          f.window.dispatchEvent(new Event('pawpong:app-active'))
+        } else if (trigger === 'pageshow') {
+          f.window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+        } else {
+          query.onlineManager.setOnline(false)
+          query.onlineManager.setOnline(true)
+        }
+        await tick()
+        await tick()
+        assert.equal(f.identityChecks(), trigger === 'resume' ? 1 : 0)
+        assert.deepEqual(Object.fromEntries(calls), {
+          network: 2,
+          server: 2,
+          unauthorized: 1,
+          cancelled: 1,
+          inactive: 1,
+        })
+        assert.equal(writes, 1)
+        const interval = f.client.getDefaultOptions().queries.refetchInterval
+        assert.equal(interval({ state: { status: 'error', error: failure(503) } }), 30_000)
+        for (const error of [
+          failure(400),
+          failure(401),
+          failure(undefined, 'ERR_CANCELED'),
+          new Error('render bug'),
+        ]) {
+          assert.equal(interval({ state: { status: 'error', error } }), false)
+        }
+      } finally {
+        subscriptions.forEach((unsubscribe) => unsubscribe())
+        f.close()
+      }
+    },
+  )
+}
+
+test('immediate retry excludes client errors including throttling', () => {
+  const f = fixture()
+  try {
+    const retry = f.client.getDefaultOptions().queries.retry
+    for (const status of [401, 403, 409, 422, 429]) assert.equal(retry(0, failure(status)), false)
+    assert.equal(retry(0, failure(503)), true)
+    assert.equal(retry(1, failure(503)), false)
   } finally {
-    subscriptions.forEach((unsubscribe) => unsubscribe())
     f.close()
+  }
+})
+
+test('profile recovery preserves normal refresh and skips cancelled or denied reads', () => {
+  const { refetchOnReconnect, refetchOnWindowFocus } = recovery.transientQueryRecoveryOptions
+  for (const refresh of [refetchOnReconnect, refetchOnWindowFocus]) {
+    assert.equal(refresh({ state: { status: 'success' } }), 'always')
+    assert.equal(refresh({ state: { status: 'error', error: failure(503) } }), 'always')
+    for (const error of [failure(403), failure(undefined, 'ERR_CANCELED')]) {
+      assert.equal(refresh({ state: { status: 'error', error } }), false)
+    }
   }
 })

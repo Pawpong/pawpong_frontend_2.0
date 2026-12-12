@@ -13,7 +13,10 @@ function load(file, dependencies) {
     },
   }).outputText
   const output = {}
-  new Function('exports', 'require', code)(output, (name) => dependencies[name])
+  new Function('exports', 'require', 'window', code)(output, (name) => dependencies[name], {
+    navigator: { onLine: false },
+    document: { visibilityState: 'hidden' },
+  })
   return output
 }
 
@@ -51,7 +54,14 @@ test('failed queries and mutations reach Sentry with safe request context and no
       [
         error,
         {
-          contexts: { api_request: { ...error.request, httpStatus: undefined } },
+          contexts: {
+            api_request: {
+              ...error.request,
+              httpStatus: undefined,
+              online: false,
+              visibility: 'hidden',
+            },
+          },
           fingerprint: ['{{ default }}', 'POST', '/api/v2/adopter/favorite'],
         },
       ],
