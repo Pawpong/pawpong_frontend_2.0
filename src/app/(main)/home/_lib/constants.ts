@@ -33,6 +33,7 @@ const HOME_LINK = {
   bookmarks: { label: '관심 목록', href: '/bookmarks' },
   activity: { label: '신청·후기', href: '/activity' },
   myActivity: { label: '나의 활동', href: MY_ACTIVITY_HREF },
+  myWantedPosts: { label: '내 분양 희망 글', href: '/wanted/my' },
   settings: { label: '설정', href: '/settings' },
   applicationForm: { label: '신청서 질문 관리', href: '/adoption/application-form' },
   verification: { label: '인증 서류 관리', href: '/profile/verification' },
@@ -41,6 +42,15 @@ const HOME_LINK = {
 const MY_HOME_SIDE_LINKS = [
   HOME_LINK.bookmarks,
   HOME_LINK.activity,
+  HOME_LINK.myActivity,
+  HOME_LINK.settings,
+]
+
+// 분양 희망 글은 입양자만 쓴다
+const ADOPTER_MY_HOME_SIDE_LINKS = [
+  HOME_LINK.bookmarks,
+  HOME_LINK.activity,
+  HOME_LINK.myWantedPosts,
   HOME_LINK.myActivity,
   HOME_LINK.settings,
 ]
@@ -80,6 +90,7 @@ export {
   MY_ACTIVITY_HREF,
   MY_HOME_MANAGE_HREF,
   MY_HOME_SIDE_LINKS,
+  ADOPTER_MY_HOME_SIDE_LINKS,
   BREEDER_MY_HOME_SIDE_LINKS,
   BREEDER_ADMIN_LINKS,
   MY_HOME_TAB_PANEL,

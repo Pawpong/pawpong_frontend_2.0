@@ -34,6 +34,17 @@ test('페이지 폭·여백 값은 globals.css 에만 있다 (KREAM 방식 1280 
     /data-page-top\s+[\s\S]*?data-gap="snug"\s+className=\{cn\('frame-bleed /,
   )
   assert.match(css, /\.page-frame \[data-page-top\]\[data-gap='snug'\] \{\s*margin-bottom: 1rem;/)
+  // PC 는 제목 바를 숨기고(lap:hidden) 탭 바·고정 머리가 있어도 모든 화면이 같은 틀 위 여백을 둔다
+  assert.match(source('src/shared/ui/NavigationBar.tsx'), /'flex items-center bg-white lap:hidden'/)
+  assert.match(
+    css,
+    /@media \(min-width: 1024px\) \{\s*\.page-frame:has\(\[data-page-top\]\) \{\s*padding-top: var\(--page-pad-top\);/,
+  )
+  // 맨 위 탭 바가 있는 화면만 PC 위 여백을 한 단계 좁힌다
+  assert.match(
+    css,
+    /\.page-frame:has\(\[data-page-top\]\[data-gap='snug'\]\) \{\s*padding-top: 1\.5rem;/,
+  )
 })
 
 test('페이지 틀은 라우트 레이아웃만 씌운다 — 폴더 위치가 곧 틀', () => {
@@ -61,6 +72,7 @@ test('틀 안의 화면·컴포넌트는 틀을 직접 만들지 않는다 (예�
     'src/app/(main)/(narrow)/profile/edit/_ui/ProfileEditContent.tsx', // 하단 고정 바
     'src/app/(main)/(narrow)/profile/verification/_ui/VerificationContent.tsx', // 하단 고정 바
     'src/app/(main)/(narrow)/settings/_ui/SettingsContent.tsx', // 하단 고정 알림
+    'src/app/(main)/(page)/chat/_lib/constants.ts', // 채팅 방 안 줄(배경이 박스 끝까지 가는 줄의 안쪽 여백)
     'src/features/category-browse/ui/CategoryBrowse.tsx', // 띠 페이지(홈) 섹션
     'src/shared/ui/FooterCtaBar.tsx', // 하단 고정 바
     'src/shared/ui/PageShell.tsx',

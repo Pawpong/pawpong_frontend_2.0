@@ -13,7 +13,7 @@ function load(path, dependencies = {}) {
 }
 
 const { isPinnedToBottom, shouldFollowNewMessage, BOTTOM_PIN_THRESHOLD_PX } = load(
-  'src/app/(main)/chat/_lib/autoScroll.ts',
+  'src/app/(main)/(page)/chat/_lib/autoScroll.ts',
 )
 
 /** 스크롤 높이 2000, 보이는 높이 600 인 목록에서 바닥까지 남은 거리로 상태를 만든다 */

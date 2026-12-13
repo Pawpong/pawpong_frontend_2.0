@@ -81,93 +81,95 @@ const AdoptionPostingForm = ({
   statusText,
   overlay,
 }: AdoptionPostingFormProps) => (
-  <div data-page-tint="point" className="text-neutral-850">
-    <NavigationBar title={navTitle} icon="close" onBack={onClose} className="bg-transparent" />
+  // 폭은 다른 글쓰기와 같은 1056 — 머리·본문이 같은 칸
+  <div data-page-tint="point" className="mx-auto w-full max-w-264 text-neutral-850">
+    <NavigationBar
+      title={navTitle}
+      icon="close"
+      gap="tight"
+      onBack={onClose}
+      className="bg-transparent"
+    />
 
     {/* 고정 하단 버튼에 마지막 입력란이 가려지지 않도록 바 높이만큼 비켜 둔다. lap+ 는 고정 바가 없다 */}
     <div className="pb-20 lap:pb-0">
-      <div className="mx-auto max-w-264">
-        <header className="mb-8">
-          <p className="mb-2 text-sm font-semibold text-primary-600">{eyebrow}</p>
-          <h2 className="font-cafe24 text-2xl font-bold tab:text-3xl">{title}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-700">{description}</p>
-        </header>
-        <div className="grid items-start gap-8 lap:grid-cols-[minmax(0,1fr)_15rem]">
-          {/* CTA 바가 fixed 라 폼 밖에 있다. 폼 경계를 만들어 Enter 제출과 보조기기 인식을 살린다 */}
-          <form onSubmit={onSubmit} className="min-w-0">
-            <fieldset disabled={isBusy} className="flex min-w-0 flex-col gap-6">
-              <FormSection
-                title="아이 사진"
-                step={1}
-                required
-                description="현재 모습을 잘 보여주는 사진을 1~10장 올려주세요. 사진을 눌러 대표사진을 바꿀 수 있어요."
-              >
-                <ImageField
-                  images={petImages.images}
-                  onAdd={petImages.handleAddImages}
-                  onRemove={petImages.handleRemoveImage}
-                  maxImages={PET_IMAGE_MAX}
-                  requirement="필수"
-                  representativeIndex={representativeIndex}
-                  onSetRepresentative={setRepresentativeIndex}
-                />
-              </FormSection>
-              <BasicInfoSection control={control} register={register} errors={errors} />
-              <HealthInfoSection control={control} register={register} errors={errors} />
-              <ParentInfoSection
-                control={control}
-                register={register}
-                errors={errors}
-                parentRows={parentRows}
+      <header className="mb-8">
+        <p className="mb-2 text-sm font-semibold text-primary-600">{eyebrow}</p>
+        <h2 className="font-cafe24 text-2xl font-bold tab:text-3xl">{title}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-neutral-700">{description}</p>
+      </header>
+      <div className="grid items-start gap-8 lap:grid-cols-[minmax(0,1fr)_15rem]">
+        {/* CTA 바가 fixed 라 폼 밖에 있다. 폼 경계를 만들어 Enter 제출과 보조기기 인식을 살린다 */}
+        <form onSubmit={onSubmit} className="min-w-0">
+          <fieldset disabled={isBusy} className="flex min-w-0 flex-col gap-6">
+            <FormSection
+              title="아이 사진"
+              step={1}
+              required
+              description="현재 모습을 잘 보여주는 사진을 1~10장 올려주세요. 사진을 눌러 대표사진을 바꿀 수 있어요."
+            >
+              <ImageField
+                images={petImages.images}
+                onAdd={petImages.handleAddImages}
+                onRemove={petImages.handleRemoveImage}
+                maxImages={PET_IMAGE_MAX}
+                requirement="필수"
+                representativeIndex={representativeIndex}
+                onSetRepresentative={setRepresentativeIndex}
               />
-              <BreedingEnvSection
-                register={register}
-                images={breedingEnvImages.images}
-                onAddImages={breedingEnvImages.handleAddImages}
-                onRemoveImage={breedingEnvImages.handleRemoveImage}
-              />
-              {submitError && (
-                <p role="alert" className="rounded-xl bg-error-50 p-4 text-sm text-error-700">
-                  {submitError}
-                </p>
-              )}
-            </fieldset>
+            </FormSection>
+            <BasicInfoSection control={control} register={register} errors={errors} />
+            <HealthInfoSection control={control} register={register} errors={errors} />
+            <ParentInfoSection
+              control={control}
+              register={register}
+              errors={errors}
+              parentRows={parentRows}
+            />
+            <BreedingEnvSection
+              register={register}
+              images={breedingEnvImages.images}
+              onAddImages={breedingEnvImages.handleAddImages}
+              onRemoveImage={breedingEnvImages.handleRemoveImage}
+            />
+            {submitError && (
+              <p role="alert" className="rounded-xl bg-error-50 p-4 text-sm text-error-700">
+                {submitError}
+              </p>
+            )}
+          </fieldset>
 
-            {/* 암묵적 제출(Enter)은 폼에 submit 버튼이 있어야 동작한다.
+          {/* 암묵적 제출(Enter)은 폼에 submit 버튼이 있어야 동작한다.
                 실제 버튼은 lap+ 사이드바, 그 미만은 하단 고정 바에 있다 */}
-            <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
-          </form>
-          <aside
-            className="sticky top-24 hidden space-y-6 lap:block"
-            aria-label={`${navTitle} 안내`}
-          >
-            <div className="rounded-2xl bg-secondary-200 p-5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-primary-700">솔직한 정보가 신뢰의 시작이에요</h2>
-              <p className="mt-3 text-neutral-700">
-                성격과 생활 습관뿐 아니라 건강 상태와 돌봄 시 주의할 점도 알려주세요.
-              </p>
-              <p className="mt-3 text-neutral-700">
-                확인되지 않은 정보는 임의로 입력하지 말고, 확인 후 등록해주세요.
-              </p>
-            </div>
+          <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
+        </form>
+        <aside className="sticky top-24 hidden space-y-6 lap:block" aria-label={`${navTitle} 안내`}>
+          <div className="rounded-2xl bg-secondary-200 p-5 text-sm leading-relaxed">
+            <h2 className="font-semibold text-primary-700">솔직한 정보가 신뢰의 시작이에요</h2>
+            <p className="mt-3 text-neutral-700">
+              성격과 생활 습관뿐 아니라 건강 상태와 돌봄 시 주의할 점도 알려주세요.
+            </p>
+            <p className="mt-3 text-neutral-700">
+              확인되지 않은 정보는 임의로 입력하지 말고, 확인 후 등록해주세요.
+            </p>
+          </div>
 
-            {/* 사이드바가 좁아 한 줄에 하나씩 둔다 */}
-            <div className="flex flex-col gap-3">
-              {onSaveDraft && (
-                <Button intent="secondary" onClick={onSaveDraft} disabled={isBusy} width="full">
-                  임시저장
-                </Button>
-              )}
-              <Button onClick={() => void onSubmit()} disabled={!canSubmit || isBusy} width="full">
-                {submitLabel}
+          {/* 사이드바가 좁아 한 줄에 하나씩 둔다 */}
+          <div className="flex flex-col gap-3">
+            {onSaveDraft && (
+              <Button intent="secondary" onClick={onSaveDraft} disabled={isBusy} width="full">
+                임시저장
               </Button>
-            </div>
-          </aside>
-        </div>
-        <p className="mt-6 text-sm text-neutral-700" role="status">
-          {statusText}
-        </p>
+            )}
+            <Button onClick={() => void onSubmit()} disabled={!canSubmit || isBusy} width="full">
+              {submitLabel}
+            </Button>
+          </div>
+        </aside>
       </div>
+      <p className="mt-6 text-sm text-neutral-700" role="status">
+        {statusText}
+      </p>
     </div>
 
     {/* lap 부터는 사이드바 버튼이 대신하므로 숨긴다 */}

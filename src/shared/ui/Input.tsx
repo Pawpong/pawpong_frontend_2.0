@@ -14,10 +14,12 @@ const inputVariants = tv({
       error: 'border-error-500',
     },
     // field: 폼 필드용 테두리 상자 (기본)
-    // composer: 글쓰기 화면의 테두리 없는 한 줄 입력
+    // composer: 글쓰기 화면의 테두리 없는 한 줄 입력 — 글자 크기는 본문(Textarea composer)과 같다
+    // composerTag: 태그 입력 — 태블릿부터 옆에 놓인 태그 글자(14)와 맞춘다
     variant: {
       field: '',
-      composer: `${COMPOSER_FIELD} h-11 tab:text-body-md`,
+      composer: `${COMPOSER_FIELD} h-11`,
+      composerTag: `${COMPOSER_FIELD} h-11 tab:text-body-md`,
     },
   },
   defaultVariants: {

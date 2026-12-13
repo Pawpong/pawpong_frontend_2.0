@@ -7,7 +7,8 @@ const { loadTypescript: load } = require('./helpers/load-typescript.cjs')
 
 // Next 처럼 요청 하나를 흉내 낸다 — React cache 와 cookies() 는 요청마다 따로다
 const request = new AsyncLocalStorage()
-const asRequest = (token, fn) => request.run({ token, memo: new Map() }, fn)
+const asRequest = (token, fn, userAgent = 'Mozilla/5.0') =>
+  request.run({ token, userAgent, memo: new Map() }, fn)
 const react = {
   cache: (fn) => () => {
     const { memo } = request.getStore()
@@ -16,6 +17,9 @@ const react = {
   },
 }
 const headers = {
+  headers: async () => ({
+    get: (name) => (name === 'user-agent' ? request.getStore().userAgent : null),
+  }),
   cookies: async () => ({
     get: (name) => {
       const { token } = request.getStore()
@@ -25,11 +29,18 @@ const headers = {
 }
 
 const token = load('src/shared/api/token.ts')
+// 실제 apiClient 처럼 요청 직전 가로채기를 거친 헤더를 돌려준다
+const interceptors = []
+const apiClient = {
+  interceptors: { request: { use: (fn) => interceptors.push(fn) } },
+  headersOf: () => interceptors.reduce((config, fn) => fn(config), { headers: {} }).headers,
+}
 const { fetchForRequest, dehydrateForRequest } = load('src/app/_lib/requestQueries.ts', {
   'server-only': {},
   react,
   'next/headers': headers,
   '@/shared/api': {
+    apiClient,
     setServerTokenReader: token.setServerTokenReader,
     isApiError: (error) => error?.name === 'ApiError',
     isUnavailable: (data) => data?.kind === 'unavailable',
@@ -72,6 +83,23 @@ test('메타데이터와 화면이 한 번의 조회를 같이 쓰고, 동시에
   assert.equal(calls.length, 3)
   // 요청 밖에서는 아무 토큰도 보이지 않는다
   assert.equal(token.getAccessToken(), null)
+})
+
+test('앱(WebView) 방문이면 서버 조회도 앱 요청으로 보내 앱 공개 규칙을 받음', async () => {
+  const userAgentOf = {
+    queryKey: ['ua'],
+    queryFn: async () => apiClient.headersOf()['User-Agent'] ?? null,
+  }
+  const app = await asRequest(
+    null,
+    () => fetchForRequest(userAgentOf),
+    'Mozilla/5.0 (iPhone) AppleWebKit PawpongApp/iOS',
+  )
+  const web = await asRequest(null, () => fetchForRequest(userAgentOf))
+  assert.equal(app, 'PawpongApp/iOS')
+  assert.equal(web, null)
+  // 요청 밖의 조회에는 붙지 않는다
+  assert.equal(apiClient.headersOf()['User-Agent'], undefined)
 })
 
 test('실패한 조회는 다시 부르지 않고 넘기지도 않아 브라우저가 평소대로 받음', async () => {

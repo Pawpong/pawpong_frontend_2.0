@@ -21,10 +21,13 @@ const ChatPage = async ({ searchParams }: ChatPageProps) => {
   await requireAuth(returnUrl)
 
   return (
-    <Suspense fallback={null}>
-      <ChatPageContent />
-      <ChatPushNotice />
-    </Suspense>
+    // 틀을 채우는 앱 화면 — 폰·태블릿은 틀 위아래 여백 없이, PC 는 다른 화면과 같은 여백 안을 채운다 (globals.css)
+    <div data-page-fill>
+      <Suspense fallback={null}>
+        <ChatPageContent />
+        <ChatPushNotice />
+      </Suspense>
+    </div>
   )
 }
 

@@ -2,9 +2,10 @@
 
 import { useCallback, useMemo } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { REGION_GROUPS } from '@/shared/config'
 import { ANIMAL_CATEGORIES } from '@/shared/types'
 import type { AdoptionSortType, AnimalCategory } from '@/shared/types'
-import { ALL_REGIONS, REGION_GROUPS } from './constants'
+import { ALL_REGIONS, EXPLORE_TABS, WANTED_BREED_FILTER_LIMIT } from './constants'
 import type { ExploreRegion, ExploreStatus, ExploreType } from './constants'
 
 export interface ExploreQuery {
@@ -12,8 +13,10 @@ export interface ExploreQuery {
   category: AnimalCategory
   status: ExploreStatus
   sort: AdoptionSortType
-  /** 시·도 묶음. 'all' 이면 지역 미선택 (브리더 탐색 전용) */
+  /** 시·도 묶음. 'all' 이면 지역 미선택 (브리더 탐색·분양 희망) */
   region: ExploreRegion
+  /** 고른 품종 (분양 희망만, URL 에는 쉼표로 이어 둔다) */
+  breeds: string[]
   keyword: string
 }
 
@@ -24,22 +27,36 @@ export const DEFAULT_QUERY: ExploreQuery = {
   status: 'all',
   sort: 'popular',
   region: ALL_REGIONS,
+  breeds: [],
   keyword: '',
 }
 
+/** 탭마다 거를 수 있는 분양 상태 — 예약중은 입양 탐색에만, 분양 희망에는 없다 */
+const STATUSES: Record<ExploreType, ExploreStatus[]> = {
+  breeder: ['available'],
+  adoption: ['available', 'reserved'],
+  wanted: [],
+}
+
+const normalizeBreeds = (breeds: string[]) =>
+  [...new Set(breeds.map((breed) => breed.trim()).filter(Boolean))].slice(
+    0,
+    WANTED_BREED_FILTER_LIMIT,
+  )
+
 const parseQuery = (params: URLSearchParams): ExploreQuery => {
-  const type: ExploreType = params.get('type') === 'adoption' ? 'adoption' : 'breeder'
+  const type: ExploreType =
+    EXPLORE_TABS.find((tab) => tab.value === params.get('type'))?.value ?? 'breeder'
   const category = params.get('category') as AnimalCategory | null
-  const status = params.get('status')
   const region = REGION_GROUPS.find((group) => group.value === params.get('region'))
   return {
     type,
     category: category && ANIMAL_CATEGORIES.includes(category) ? category : 'all',
-    // 예약중은 입양 탐색에만 있다
-    status:
-      status === 'available' || (status === 'reserved' && type === 'adoption') ? status : 'all',
-    sort: params.get('sort') === 'latest' ? 'latest' : 'popular',
-    region: (type === 'breeder' && region?.value) || ALL_REGIONS,
+    status: STATUSES[type].find((status) => status === params.get('status')) ?? 'all',
+    // 분양 희망은 최신순 하나뿐이라 정렬이 없다
+    sort: params.get('sort') === 'latest' && type !== 'wanted' ? 'latest' : 'popular',
+    region: (type !== 'adoption' && region?.value) || ALL_REGIONS,
+    breeds: type === 'wanted' ? normalizeBreeds(params.get('breeds')?.split(',') ?? []) : [],
     keyword: params.get('keyword') ?? '',
   }
 }
@@ -49,6 +66,7 @@ export const hasNarrowedQuery = (query: ExploreQuery) =>
   query.category !== 'all' ||
   query.status !== 'all' ||
   query.region !== ALL_REGIONS ||
+  query.breeds.length > 0 ||
   query.keyword !== ''
 
 /** 필터 버튼의 숫자 — 정렬·분양 상태·지역 중 기본값에서 바꾼 개수 (동물 종류·검색어는 화면에 늘 보여 뺀다) */
@@ -69,7 +87,8 @@ export const useExploreQuery = () => {
 
   const setQuery = useCallback(
     (patch: Partial<ExploreQuery>, options: { replace?: boolean } = {}) => {
-      const next = { ...query, ...patch }
+      // 동물을 바꾸면 고른 품종은 지운다 — 다른 동물의 품종이 남지 않게
+      const next = { ...query, ...(patch.category && { breeds: [] }), ...patch }
       // utm 같은 다른 파라미터는 남기고, 기본값인 조건은 지워 URL 을 짧게 둔다
       const params = new URLSearchParams(searchParams.toString())
       const entries: Array<[keyof ExploreQuery, string]> = [
@@ -78,6 +97,7 @@ export const useExploreQuery = () => {
         ['status', next.status],
         ['sort', next.sort],
         ['region', next.region],
+        ['breeds', normalizeBreeds(next.breeds).join(',')],
         ['keyword', next.keyword.trim()],
       ]
       for (const [key, value] of entries) {

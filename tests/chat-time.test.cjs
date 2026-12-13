@@ -13,7 +13,7 @@ function load(path) {
 }
 
 const { formatChatListTime, formatChatMessageTime, formatChatDayLabel, startsNewChatDay } = load(
-  'src/app/(main)/chat/_lib/utils.ts',
+  'src/app/(main)/(page)/chat/_lib/utils.ts',
 )
 // 로컬 시각 기준 — 2026년 11월 27일(금) 오후 2시
 const now = new Date(2026, 10, 27, 14, 0)
