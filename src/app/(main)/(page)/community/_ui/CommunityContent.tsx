@@ -148,8 +148,6 @@ const CommunityContent = ({
   return (
     <>
       {/* PC 는 사이드바가 화면 이름·글쓰기를 맡아 머리를 두지 않는다 */}
-      {/* 화면 대표 제목(h1) — 모바일·태블릿은 머리의 제목, PC 는 머리가 없어 보이지 않는 제목으로 둔다 */}
-      <h1 className="sr-only hidden lap:block">{PAGE_TITLE.community}</h1>
       <RootHeader
         title={PAGE_TITLE.community}
         className="lap:hidden"
@@ -162,6 +160,16 @@ const CommunityContent = ({
       <div>
         <div className="grid min-w-0 grid-cols-1 lap:grid-cols-[13rem_minmax(0,1fr)] lap:items-start lap:gap-12">
           <aside className="sticky top-24 hidden lap:block" aria-label="커뮤니티 탐색">
+            <div className="mb-6 border-b border-neutral-100 pb-6">
+              <Button onClick={writePost} width="full" size="lg">
+                {writeEntry.label}
+              </Button>
+              <p className="mt-3 px-1 text-xs leading-relaxed text-neutral-700">
+                작은 일상도, 궁금한 것도
+                <br />
+                편하게 나눠주세요.
+              </p>
+            </div>
             <SideNav
               label="동물별 이야기"
               title="동물"
@@ -179,16 +187,6 @@ const CommunityContent = ({
                 <CommunityCategoryNav value={discovery} onChange={setDiscovery} />
               </div>
             )}
-            <div className="mt-6 border-t border-neutral-100 pt-6">
-              <Button onClick={writePost} width="full" size="lg">
-                {writeEntry.label}
-              </Button>
-              <p className="mt-3 px-1 text-xs leading-relaxed text-neutral-700">
-                작은 일상도, 궁금한 것도
-                <br />
-                편하게 나눠주세요.
-              </p>
-            </div>
           </aside>
 
           <section className="min-w-0" aria-label="커뮤니티 게시글">

@@ -50,6 +50,10 @@ const entityQueries = (fetch) => {
       breederQueries: { publicProfile: (id) => query('b', `/profile/breeders/${id}`) },
     },
     '@/entities/notice': { noticeQueries: { detail: (id) => query('n', `/notice/${id}`) } },
+    '@/entities/wanted-post': {
+      wantedPostQueries: { detail: (id) => query('w', `/wanted-posts/${id}`) },
+      toWantedPostLabels: (post) => ({ title: `${post.breeds.join(', ')} 가족을 찾아요` }),
+    },
     './requestQueries': { fetchForRequest: (q) => q.queryFn().catch(() => null) },
   }
 }

@@ -3,6 +3,7 @@ import { adoptionQueries } from '@/entities/adoption'
 import { adopterQueries } from '@/entities/adopter'
 import { breederQueries } from '@/entities/breeder'
 import { noticeQueries } from '@/entities/notice'
+import { toWantedPostLabels, wantedPostQueries } from '@/entities/wanted-post'
 import { getPublicCommunityPost } from './publicCommunityPost'
 import { fetchForRequest } from './requestQueries'
 import { createPageMetadata, summarizeShareText } from '@/shared/lib/metadata'
@@ -27,6 +28,19 @@ export const getAdoptionMetadata = async (id: string) => {
     description: pet.description,
     path,
     image: pet.primaryPhotoUrl || pet.photoUrls?.[0],
+  })
+}
+
+export const getWantedPostMetadata = async (id: string) => {
+  const path = `/wanted/${encodeURIComponent(id)}`
+  const post = await fetchForRequest(wantedPostQueries.detail(id))
+  if (!post) return unavailable(path)
+  return createPageMetadata({
+    title: toWantedPostLabels(post).title,
+    description: post.intro || '가족을 찾는 분양 희망 글이에요.',
+    path,
+    // 개인이 올린 구하는 글이라 검색 엔진에는 싣지 않는다
+    noIndex: true,
   })
 }
 

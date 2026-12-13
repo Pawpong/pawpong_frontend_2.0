@@ -68,7 +68,7 @@ export function CommunityTagField({
         )}
         <div className="min-w-0 flex-1 basis-32">
           <Input
-            variant="composer"
+            variant="composerTag"
             id={id}
             value={draft}
             disabled={disabled || full}

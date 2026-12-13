@@ -12,7 +12,7 @@ function load(path, dependencies = {}) {
   return output
 }
 
-const { findCounterpartReadIndex } = load('src/app/(main)/chat/_lib/readMarker.ts')
+const { findCounterpartReadIndex } = load('src/app/(main)/(page)/chat/_lib/readMarker.ts')
 
 /** mine=true 는 내가 보낸 메시지, read 는 상대가 읽었는지 */
 const log = (...entries) => entries.map(([mine, read]) => ({ isMine: mine, isRead: Boolean(read) }))
