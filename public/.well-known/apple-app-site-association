@@ -5,18 +5,13 @@
         "appIDs": ["BWRD8QZVDN.kr.pawpong.app"],
         "components": [
           {
-            "/": "/.well-known/*",
-            "exclude": true,
-            "comment": "검증 파일 자체는 앱으로 넘기지 않는다"
-          },
-          {
-            "/": "/api/*",
-            "exclude": true,
-            "comment": "API 라우트는 앱이 가로채면 안 된다"
+            "/": "/l/*",
+            "comment": "공유 링크만 앱으로 연결한다"
           },
           {
             "/": "*",
-            "comment": "나머지 모든 경로는 앱이 열 수 있다"
+            "exclude": true,
+            "comment": "검색 유입과 일반 페이지는 웹으로 연다"
           }
         ]
       }
