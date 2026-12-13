@@ -31,7 +31,6 @@ const pages: Record<string, string> = {
   '/account/content-rights': 'content_rights',
   '/account/delete': 'account_delete',
   '/adoption/create': 'adoption_create',
-  '/adoption/create/success': 'adoption_created',
   '/adoption/application-form': 'adoption_application_form',
   '/hall-of-fame': 'hall_of_fame',
   '/hall-of-fame/participate': 'hall_of_fame_participate',

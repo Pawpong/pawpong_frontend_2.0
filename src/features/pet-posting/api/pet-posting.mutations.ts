@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { petPostingQueries } from '@/entities/pet-posting'
 import { adoptionQueries } from '@/entities/adoption'
+import { trackAction } from '@/shared/lib/analyticsEvents'
 import type {
   CreatePetPostingRequest,
   UpdatePetPostingRequest,
@@ -28,7 +29,10 @@ export const useCreatePetPosting = () => {
   return useMutation({
     meta: { activity: true },
     mutationFn: (data: CreatePetPostingRequest) => createPetPosting(data),
-    onSuccess: () => invalidatePostingCaches(qc),
+    onSuccess: () => {
+      trackAction('pawpong_post_publish', 'adoption')
+      invalidatePostingCaches(qc)
+    },
   })
 }
 

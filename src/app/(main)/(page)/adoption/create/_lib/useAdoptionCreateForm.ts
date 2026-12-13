@@ -204,7 +204,7 @@ const useAdoptionCreateForm = () => {
     })
 
     if (petId) {
-      router.replace(`/adoption/create/success?petId=${encodeURIComponent(petId)}`)
+      router.replace(`/adoption/${encodeURIComponent(petId)}`)
     }
   })
 
