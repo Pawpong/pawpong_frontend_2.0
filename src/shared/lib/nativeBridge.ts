@@ -25,6 +25,8 @@ export const NATIVE_MESSAGE = {
   NAVIGATE_TAB: 'NAVIGATE_TAB',
   /** 웹 → 앱: 손끝 진동 */
   HAPTIC: 'HAPTIC',
+  /** 웹 → 앱: 화면 theme-color(#rrggbb, 없으면 null) — 앱이 상태바 자리를 그 색으로 칠한다 */
+  PAGE_COLOR: 'PAGE_COLOR',
 } as const
 
 // requestNative·subscribeNativeMessage 가 같이 쓰는 앱 메시지 확인 — 같은 창·같은 출처의 JSON 만 받는다

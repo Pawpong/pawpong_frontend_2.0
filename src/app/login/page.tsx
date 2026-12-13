@@ -12,7 +12,11 @@ import { CheckRoundedIcon } from '@/shared/assets'
 import { normalizeReturnUrl, withReturnUrl } from '@/shared/lib/normalizeReturnUrl'
 import { LAST_SOCIAL_PROVIDER_COOKIE } from '@/shared/lib/lastSocialProvider'
 import { LogoButton } from '@/widgets/gnb'
+import { PAGE_THEME_COLOR } from '@/shared/config'
 import { LoginScene } from './_ui/LoginScene'
+
+// 앱 상태바 자리를 위쪽 그림(LoginScene)과 같은 버터색으로 칠한다
+export const viewport = { themeColor: PAGE_THEME_COLOR.butter }
 
 /**
  * 소셜 로그인 페이지.
