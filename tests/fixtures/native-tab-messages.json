@@ -35,5 +35,6 @@
     "avatarUrl": "https://cdn.pawpong.kr/profile.png"
   },
   "NAVIGATE_TAB": { "type": "NAVIGATE_TAB", "href": "/community" },
-  "HAPTIC": { "type": "HAPTIC", "style": "light" }
+  "HAPTIC": { "type": "HAPTIC", "style": "light" },
+  "PAGE_COLOR": { "type": "PAGE_COLOR", "color": "#fdf0d2" }
 }
