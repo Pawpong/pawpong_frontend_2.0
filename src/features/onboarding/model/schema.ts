@@ -159,11 +159,32 @@ export type KennelInfoFormData = z.infer<typeof kennelInfoSchema>
 
 // ─── DocumentsStep (브리더) ───────────────────────────────────
 
-export const documentsSchema = z.object({
-  idDocument: z.instanceof(File).optional(),
-  registrationCert: z.instanceof(File).optional(),
-  breederAgreed: z.boolean().refine((v) => v, { error: '서약서에 동의해주세요' }),
-})
+const NUMBER_VERIFY_FIELDS = [
+  'permitNumber',
+  'businessNumber',
+  'representativeName',
+  'openedAt',
+] as const
+
+export const documentsSchema = z
+  .object({
+    // 번호: 가입 직후 공공데이터로 바로 인증 / 서류: 운영팀 심사 (서류는 안 올려도 가입된다)
+    verifyMethod: z.enum(['number', 'upload']),
+    permitNumber: z.string(),
+    businessNumber: z.string(),
+    representativeName: z.string(),
+    openedAt: z.string(),
+    idDocument: z.instanceof(File).optional(),
+    registrationCert: z.instanceof(File).optional(),
+    breederAgreed: z.boolean().refine((v) => v, { error: '서약서에 동의해주세요' }),
+  })
+  .superRefine((data, context) => {
+    if (data.verifyMethod !== 'number') return
+    NUMBER_VERIFY_FIELDS.forEach((field) => {
+      if (!data[field].trim())
+        context.addIssue({ code: 'custom', path: [field], message: '입력해주세요' })
+    })
+  })
 
 export type DocumentsFormData = z.infer<typeof documentsSchema>
 

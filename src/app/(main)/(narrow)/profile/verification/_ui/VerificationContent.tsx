@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { breederQueries } from '@/entities/breeder'
+import { breederQueries, toDisplayVerificationStatus } from '@/entities/breeder'
 import { useSubmitVerificationDocuments, useUploadVerificationDocuments } from '@/features/breeder'
 import { normalizeApiError } from '@/shared/api'
 import { TEXT } from '@/shared/config'
@@ -10,7 +10,24 @@ import { cn } from '@/shared/lib/cn'
 import { useToast } from '@/shared/lib/useToast'
 import { AlertCircleIcon, CheckIcon } from '@/shared/assets'
 import { AlertMessage, AsyncState, Button, PageShell, DocumentFilePicker } from '@/shared/ui'
+import { RadioCardGroup } from '@/shared/ui/RadioCardGroup'
 import type { BreederUploadDocumentType, BreederVerificationStatus } from '@/shared/types'
+import { NumberVerificationForm } from './NumberVerificationForm'
+
+type VerifyMethod = 'number' | 'upload'
+
+const METHOD_OPTIONS = [
+  {
+    value: 'number',
+    label: '번호로 인증하기',
+    description: '허가번호와 사업자 정보가 공공데이터와 맞으면 바로 인증돼요.',
+  },
+  {
+    value: 'upload',
+    label: '서류로 인증하기',
+    description: '허가증·신분증을 올리면 운영팀이 확인해요. 사업자등록이 없을 때 골라 주세요.',
+  },
+]
 
 const DOCUMENT_FIELDS: { type: BreederUploadDocumentType; label: string }[] = [
   { type: 'idCard', label: '신분증 사본' },
@@ -34,7 +51,7 @@ const STATUS_CONTENT: Record<
   not_submitted: {
     label: '제출 전',
     title: '브리더 인증을 시작해볼까요?',
-    description: '인증에 필요한 서류를 등록해주세요. 제출한 서류를 확인한 뒤 결과를 알려드릴게요.',
+    description: '허가번호로 바로 인증하거나, 서류를 올려 운영팀 확인을 받을 수 있어요.',
     step: 0,
   },
   pending: {
@@ -52,7 +69,8 @@ const STATUS_CONTENT: Record<
   approved: {
     label: '인증 완료',
     title: '브리더 인증이 완료됐어요',
-    description: '제출한 서류 확인이 끝났어요. 아래에서 등록한 서류를 확인할 수 있어요.',
+    // 번호 인증으로 끝난 브리더는 서류가 없어 서류 이야기를 하지 않는다
+    description: '이제 탐색에 노출되고 입양 신청을 받을 수 있어요.',
     step: 2,
   },
   rejected: {
@@ -73,6 +91,8 @@ const VerificationContent = () => {
   const uploadDocs = useUploadVerificationDocuments()
   const submitDocs = useSubmitVerificationDocuments()
 
+  // 고르기 전엔 상태로 정한다 — 반려는 서류 보완 이야기라 서류 쪽을 먼저 연다
+  const [pickedMethod, setMethod] = useState<VerifyMethod | null>(null)
   const [files, setFiles] = useState<Partial<Record<BreederUploadDocumentType, File>>>({})
   // 새로 고른 이미지 파일의 로컬 미리보기(blob:) — 언마운트 시 한 번에 해제한다
   const [localPreviews, setLocalPreviews] = useState<
@@ -167,13 +187,19 @@ const VerificationContent = () => {
     )
   }
 
-  const displayStatus = verification.status
+  const displayStatus = toDisplayVerificationStatus(verification)
   const statusContent = STATUS_CONTENT[displayStatus]
   const isComplete = displayStatus === 'approved'
   const needsRevision = displayStatus === 'rejected'
+  const method = pickedMethod ?? (needsRevision ? 'upload' : 'number')
   // 심사 대기/심사 중/인증 완료 상태에서는 서류를 바꿀 수 없다 — 반려됐을 때만 재제출 가능
   const canEdit = displayStatus === 'not_submitted' || needsRevision
   const displayRejectionReason = needsRevision ? verification.rejectionReason : undefined
+  const isUploading = canEdit && method === 'upload'
+  // 고칠 수 없는 상태에선 낸 서류가 있을 때만 서류 칸을 보여준다 (번호 인증 완료는 서류가 없다)
+  const showDocuments = canEdit ? isUploading : hasAnyDocument
+  // 서류 심사를 기다리는 중에도 번호가 맞으면 바로 끝낼 수 있게 열어 둔다
+  const isWaitingReview = displayStatus === 'pending' || displayStatus === 'reviewing'
 
   return (
     <div className="flex w-full flex-col">
@@ -181,7 +207,7 @@ const VerificationContent = () => {
         className={cn(
           'flex flex-col gap-8 tab:gap-10',
           // 하단 고정 바만큼 비켜 둔다
-          canEdit && 'pb-20',
+          isUploading && 'pb-20',
         )}
       >
         <header className="flex flex-col items-start gap-4">
@@ -241,42 +267,73 @@ const VerificationContent = () => {
           </section>
         )}
 
-        <section aria-labelledby="verification-documents">
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <h2 id="verification-documents" className={TEXT.section}>
-              인증 서류
-            </h2>
-            <span className={TEXT.meta}>이미지 또는 PDF</span>
-          </div>
-          <div className="flex flex-col gap-4">
-            {DOCUMENT_FIELDS.map(({ type, label }) => {
-              const existing = getExisting(type)
-              const selectedFileName =
-                files[type]?.name ?? existing?.originalFileName ?? existing?.fileName
-              const existingImageUrl =
-                existing && isImageFile(existing.originalFileName ?? existing.fileName)
-                  ? existing.url
-                  : undefined
-              const previewUrl = localPreviews[type] ?? existingImageUrl
-              return (
-                <DocumentFilePicker
-                  key={type}
-                  label={label}
-                  selectedFileName={selectedFileName}
-                  previewUrl={previewUrl}
-                  disabled={isSubmitting || !canEdit}
-                  onFileSelect={handleFileSelect(type)}
-                />
-              )
-            })}
-          </div>
-          <p className={cn(TEXT.meta, 'mt-4')}>
-            서류의 글자와 사진이 선명하게 보이도록 등록해주세요.
-          </p>
-        </section>
+        {canEdit && (
+          <RadioCardGroup
+            name="verify-method"
+            label="인증 방법"
+            required={false}
+            value={method}
+            options={METHOD_OPTIONS}
+            onChange={(value) => setMethod(value === 'upload' ? 'upload' : 'number')}
+          />
+        )}
+
+        {canEdit && method === 'number' && (
+          <NumberVerificationForm onUploadInstead={() => setMethod('upload')} />
+        )}
+
+        {showDocuments && (
+          <section aria-labelledby="verification-documents">
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <h2 id="verification-documents" className={TEXT.section}>
+                인증 서류
+              </h2>
+              <span className={TEXT.meta}>이미지 또는 PDF</span>
+            </div>
+            <div className="flex flex-col gap-4">
+              {DOCUMENT_FIELDS.map(({ type, label }) => {
+                const existing = getExisting(type)
+                const selectedFileName =
+                  files[type]?.name ?? existing?.originalFileName ?? existing?.fileName
+                const existingImageUrl =
+                  existing && isImageFile(existing.originalFileName ?? existing.fileName)
+                    ? existing.url
+                    : undefined
+                const previewUrl = localPreviews[type] ?? existingImageUrl
+                return (
+                  <DocumentFilePicker
+                    key={type}
+                    label={label}
+                    selectedFileName={selectedFileName}
+                    previewUrl={previewUrl}
+                    disabled={isSubmitting || !canEdit}
+                    onFileSelect={handleFileSelect(type)}
+                  />
+                )
+              })}
+            </div>
+            <p className={cn(TEXT.meta, 'mt-4')}>
+              서류의 글자와 사진이 선명하게 보이도록 등록해주세요.
+            </p>
+          </section>
+        )}
+
+        {isWaitingReview && (
+          <section aria-labelledby="verification-by-number" className="flex flex-col gap-5">
+            <div className="flex flex-col gap-2">
+              <h2 id="verification-by-number" className={TEXT.section}>
+                기다리지 않고 번호로 인증하기
+              </h2>
+              <p className={TEXT.meta}>
+                허가번호와 사업자 정보가 공공데이터와 맞으면 심사를 기다리지 않고 바로 인증돼요.
+              </p>
+            </div>
+            <NumberVerificationForm />
+          </section>
+        )}
       </div>
 
-      {canEdit && (
+      {isUploading && (
         <div className="fixed inset-x-0 bottom-0 z-sticky border-t border-neutral-100 bg-white pb-[env(safe-area-inset-bottom)]">
           <div className="page-shell flex items-center justify-between gap-4 py-4">
             <p className="hidden text-body-md text-neutral-700 tab:block">

@@ -14,8 +14,10 @@ export const BREEDER_DOCUMENT_FIELDS = [
   uploadType: BreederUploadDocumentType
 }>
 
+// 번호 인증을 고르면 서류 칸이 숨는다 — 바꾸기 전에 골라 둔 파일이 몰래 올라가지 않게 비운다
 export const getSelectedBreederDocuments = (data: DocumentsFormData) =>
   BREEDER_DOCUMENT_FIELDS.flatMap(({ field, uploadType }) => {
+    if (data.verifyMethod === 'number') return []
     const file = data[field]
     return file ? [{ type: uploadType, file }] : []
   })
