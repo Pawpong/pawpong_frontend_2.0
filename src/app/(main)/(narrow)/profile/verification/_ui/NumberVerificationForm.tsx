@@ -139,6 +139,7 @@ const NumberVerificationForm = ({ onUploadInstead }: NumberVerificationFormProps
       {verify.isError && (
         <AlertMessage
           status="error"
+          size="sm"
           icon={AlertCircleIcon}
           message={
             normalizeApiError(verify.error, '확인하지 못했어요. 잠시 후 다시 시도해 주세요.')

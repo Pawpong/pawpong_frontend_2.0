@@ -91,7 +91,8 @@ const VerificationContent = () => {
   const uploadDocs = useUploadVerificationDocuments()
   const submitDocs = useSubmitVerificationDocuments()
 
-  const [method, setMethod] = useState<VerifyMethod>('number')
+  // 고르기 전엔 상태로 정한다 — 반려는 서류 보완 이야기라 서류 쪽을 먼저 연다
+  const [pickedMethod, setMethod] = useState<VerifyMethod | null>(null)
   const [files, setFiles] = useState<Partial<Record<BreederUploadDocumentType, File>>>({})
   // 새로 고른 이미지 파일의 로컬 미리보기(blob:) — 언마운트 시 한 번에 해제한다
   const [localPreviews, setLocalPreviews] = useState<
@@ -190,6 +191,7 @@ const VerificationContent = () => {
   const statusContent = STATUS_CONTENT[displayStatus]
   const isComplete = displayStatus === 'approved'
   const needsRevision = displayStatus === 'rejected'
+  const method = pickedMethod ?? (needsRevision ? 'upload' : 'number')
   // 심사 대기/심사 중/인증 완료 상태에서는 서류를 바꿀 수 없다 — 반려됐을 때만 재제출 가능
   const canEdit = displayStatus === 'not_submitted' || needsRevision
   const displayRejectionReason = needsRevision ? verification.rejectionReason : undefined
