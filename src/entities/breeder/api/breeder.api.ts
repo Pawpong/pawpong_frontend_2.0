@@ -16,6 +16,8 @@ import type {
   BreederApplicationFormDto,
   BreederMyReviewItem,
   MyReviewsParams,
+  VerifyBreederByPublicDataRequest,
+  VerifyBreederByPublicDataResponse,
 } from '@/shared/types'
 
 /** 브리더 공개 프로필 조회 (브리더홈) */
@@ -33,6 +35,18 @@ export const getBreederProfile = (breederId: string) =>
     .get<ApiResponseFull<BreederProfileResponseDto>>(`${API_VERSION}/breeder/${breederId}`, {
       skipAuth: true,
     } as ApiRequestConfig)
+    .then(unwrap)
+
+/**
+ * 번호 인증 — 허가번호·사업자 정보가 공공데이터와 모두 맞으면 서버가 바로 인증 완료로 바꾼다.
+ * 인증 화면(features/breeder)과 가입 직후 처리(features/onboarding)에서 공유하는 entity API.
+ */
+export const verifyBreederByPublicData = (data: VerifyBreederByPublicDataRequest) =>
+  apiClient
+    .post<ApiResponseFull<VerifyBreederByPublicDataResponse>>(
+      `${API_VERSION}/breeder-management/verification/public-verify`,
+      data,
+    )
     .then(unwrap)
 
 /** 내 브리더 프로필 조회 */

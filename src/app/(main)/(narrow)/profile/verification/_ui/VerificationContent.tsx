@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { breederQueries } from '@/entities/breeder'
+import { breederQueries, toDisplayVerificationStatus } from '@/entities/breeder'
 import { useSubmitVerificationDocuments, useUploadVerificationDocuments } from '@/features/breeder'
 import { normalizeApiError } from '@/shared/api'
 import { TEXT } from '@/shared/config'
@@ -187,7 +187,7 @@ const VerificationContent = () => {
     )
   }
 
-  const displayStatus = verification.status
+  const displayStatus = toDisplayVerificationStatus(verification)
   const statusContent = STATUS_CONTENT[displayStatus]
   const isComplete = displayStatus === 'approved'
   const needsRevision = displayStatus === 'rejected'
@@ -198,6 +198,8 @@ const VerificationContent = () => {
   const isUploading = canEdit && method === 'upload'
   // 고칠 수 없는 상태에선 낸 서류가 있을 때만 서류 칸을 보여준다 (번호 인증 완료는 서류가 없다)
   const showDocuments = canEdit ? isUploading : hasAnyDocument
+  // 서류 심사를 기다리는 중에도 번호가 맞으면 바로 끝낼 수 있게 열어 둔다
+  const isWaitingReview = displayStatus === 'pending' || displayStatus === 'reviewing'
 
   return (
     <div className="flex w-full flex-col">
@@ -313,6 +315,20 @@ const VerificationContent = () => {
             <p className={cn(TEXT.meta, 'mt-4')}>
               서류의 글자와 사진이 선명하게 보이도록 등록해주세요.
             </p>
+          </section>
+        )}
+
+        {isWaitingReview && (
+          <section aria-labelledby="verification-by-number" className="flex flex-col gap-5">
+            <div className="flex flex-col gap-2">
+              <h2 id="verification-by-number" className={TEXT.section}>
+                기다리지 않고 번호로 인증하기
+              </h2>
+              <p className={TEXT.meta}>
+                허가번호와 사업자 정보가 공공데이터와 맞으면 심사를 기다리지 않고 바로 인증돼요.
+              </p>
+            </div>
+            <NumberVerificationForm />
           </section>
         )}
       </div>

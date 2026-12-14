@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { adoptionQueries } from '@/entities/adoption'
 import { applicationQueries } from '@/entities/application'
-import { breederQueries } from '@/entities/breeder'
+import { breederQueries, verifyBreederByPublicData } from '@/entities/breeder'
 import { communityQueries } from '@/entities/community'
 import { profileQueries } from '@/entities/profile'
 import type { AuthReadSession } from '@/shared/api'
@@ -31,7 +31,6 @@ import {
   updateSimpleApplicationForm,
   uploadVerificationDocuments,
   submitVerificationDocuments,
-  verifyBreederByPublicData,
   deleteBreederAccount,
 } from './breeder.api'
 
