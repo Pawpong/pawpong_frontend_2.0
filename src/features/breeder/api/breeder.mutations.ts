@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { adoptionQueries } from '@/entities/adoption'
 import { applicationQueries } from '@/entities/application'
-import { breederQueries } from '@/entities/breeder'
+import { breederQueries, verifyBreederByPublicData } from '@/entities/breeder'
 import { communityQueries } from '@/entities/community'
 import { profileQueries } from '@/entities/profile'
 import type { AuthReadSession } from '@/shared/api'
@@ -15,6 +15,7 @@ import type {
   ReviewReplyRequest,
   SimpleApplicationFormUpdateRequest,
   SubmitVerificationDocumentsRequest,
+  VerifyBreederByPublicDataRequest,
   BreederUploadDocumentType,
   BreederAccountDeleteRequest,
 } from '@/shared/types'
@@ -55,6 +56,16 @@ export const useUploadVerificationDocuments = () =>
     mutationFn: (files: { type: BreederUploadDocumentType; file: File }[]) =>
       uploadVerificationDocuments(files),
   })
+
+export const useVerifyBreederByPublicData = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (data: VerifyBreederByPublicDataRequest) => verifyBreederByPublicData(data),
+    onSuccess: ({ approved }) => {
+      if (approved) void qc.invalidateQueries({ queryKey: breederQueries.all() })
+    },
+  })
+}
 
 export const useSubmitVerificationDocuments = () => {
   const qc = useQueryClient()
