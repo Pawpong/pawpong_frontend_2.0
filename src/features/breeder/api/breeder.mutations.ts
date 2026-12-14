@@ -15,6 +15,7 @@ import type {
   ReviewReplyRequest,
   SimpleApplicationFormUpdateRequest,
   SubmitVerificationDocumentsRequest,
+  VerifyBreederByPublicDataRequest,
   BreederUploadDocumentType,
   BreederAccountDeleteRequest,
 } from '@/shared/types'
@@ -30,6 +31,7 @@ import {
   updateSimpleApplicationForm,
   uploadVerificationDocuments,
   submitVerificationDocuments,
+  verifyBreederByPublicData,
   deleteBreederAccount,
 } from './breeder.api'
 
@@ -55,6 +57,16 @@ export const useUploadVerificationDocuments = () =>
     mutationFn: (files: { type: BreederUploadDocumentType; file: File }[]) =>
       uploadVerificationDocuments(files),
   })
+
+export const useVerifyBreederByPublicData = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (data: VerifyBreederByPublicDataRequest) => verifyBreederByPublicData(data),
+    onSuccess: ({ approved }) => {
+      if (approved) void qc.invalidateQueries({ queryKey: breederQueries.all() })
+    },
+  })
+}
 
 export const useSubmitVerificationDocuments = () => {
   const qc = useQueryClient()

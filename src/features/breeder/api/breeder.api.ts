@@ -24,6 +24,8 @@ import type {
   SubmitVerificationDocumentsRequest,
   UploadVerificationDocumentsResponse,
   VerificationSubmitResponse,
+  VerifyBreederByPublicDataRequest,
+  VerifyBreederByPublicDataResponse,
   BreederAccountDeleteRequest,
   BreederAccountDeleteResponse,
 } from '@/shared/types'
@@ -63,6 +65,15 @@ export const submitVerificationDocuments = (data: SubmitVerificationDocumentsReq
   apiClient
     .post<ApiResponseFull<VerificationSubmitResponse>>(
       `${API_VERSION}/breeder-management/verification/submit`,
+      data,
+    )
+    .then(unwrap)
+
+/** 번호 인증 — 허가번호·사업자 정보가 공공데이터와 모두 맞으면 서버가 바로 인증 완료로 바꾼다 */
+export const verifyBreederByPublicData = (data: VerifyBreederByPublicDataRequest) =>
+  apiClient
+    .post<ApiResponseFull<VerifyBreederByPublicDataResponse>>(
+      `${API_VERSION}/breeder-management/verification/public-verify`,
       data,
     )
     .then(unwrap)
