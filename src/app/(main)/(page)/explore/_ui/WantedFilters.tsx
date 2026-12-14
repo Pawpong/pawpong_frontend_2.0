@@ -7,11 +7,11 @@ import { ChevronDownIcon } from '@/shared/assets'
 import { CATEGORY_TO_PET_TYPE } from '@/shared/lib/petCategory'
 import type { AnimalCategory, BreedPetType } from '@/shared/types'
 import { Button, Checkbox, FilterTab, Input, Sheet, SideNavTitle } from '@/shared/ui'
-import { ALL_REGIONS, REGION_OPTIONS, WANTED_BREED_FILTER_LIMIT } from '../_lib/constants'
-import type { ExploreRegion } from '../_lib/constants'
+import { WANTED_BREED_FILTER_LIMIT } from '../_lib/constants'
 import type { ExploreQuery } from '../_lib/useExploreQuery'
 
-// 분양 희망 탭의 품종·지역 고르기 — 폰은 [품종 ▾][지역 ▾] 칩 → 시트, PC 는 왼쪽 칸에 펼친 체크 목록
+// 분양 희망 탭의 품종 고르기 — 폰은 [품종 ▾] 칩 → 시트, PC 는 왼쪽 칸에 펼친 체크 목록.
+// 지역은 다른 탭처럼 필터 펼침 칸(ExploreFilterPanel)에서 고른다
 
 interface WantedFiltersProps {
   query: ExploreQuery
@@ -83,54 +83,37 @@ const SheetFooter = ({
   </div>
 )
 
-/** 모바일 — 동물 칩 아래 [품종 ▾][지역 ▾]. 시트 안에서 고른 값은 '적용'해야 목록에 걸린다 */
+/** 모바일 — 동물 칩 아래 [품종 ▾]. 시트 안에서 고른 값은 '적용'해야 목록에 걸린다 */
 export const WantedFilterChips = ({ query, onChange }: WantedFiltersProps) => {
   const groups = useBreedGroups(query.category)
-  const [open, setOpen] = useState<'breed' | 'region' | null>(null)
+  const [open, setOpen] = useState(false)
   const [breeds, setBreeds] = useState<string[]>([])
   const [keyword, setKeyword] = useState('')
-  const [region, setRegion] = useState<ExploreRegion>(ALL_REGIONS)
-  const close = () => setOpen(null)
+  const close = () => setOpen(false)
   const shown = searchGroups(groups, keyword)
-  const regionLabel = REGION_OPTIONS.find((option) => option.value === query.region)?.label
+  // 도마뱀은 품종 목록이 없다
+  if (query.category === 'lizard') return null
 
   return (
     <div className="lap:hidden">
-      <div
-        role="group"
-        aria-label="품종·지역"
-        className="-mx-1 -my-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 py-1"
-      >
-        {/* 도마뱀은 품종 목록이 없다 */}
-        {query.category !== 'lizard' && (
-          <FilterTab
-            selected={query.breeds.length > 0}
-            aria-haspopup="dialog"
-            onClick={() => {
-              setBreeds(query.breeds)
-              setKeyword('')
-              setOpen('breed')
-            }}
-          >
-            {query.breeds.length > 0 ? `품종 ${query.breeds.length}` : '품종'}
-            <ChevronDownIcon className="size-3" />
-          </FilterTab>
-        )}
+      {/* 포커스 테두리가 잘리지 않게 둔 여백(p-1)은 바깥 간격에 셈하지 않는다(-m-1) */}
+      <div className="-m-1 flex p-1">
         <FilterTab
-          selected={query.region !== ALL_REGIONS}
+          selected={query.breeds.length > 0}
           aria-haspopup="dialog"
           onClick={() => {
-            setRegion(query.region)
-            setOpen('region')
+            setBreeds(query.breeds)
+            setKeyword('')
+            setOpen(true)
           }}
         >
-          {query.region === ALL_REGIONS ? '지역' : regionLabel}
+          {query.breeds.length > 0 ? `품종 ${query.breeds.length}` : '품종'}
           <ChevronDownIcon className="size-3" />
         </FilterTab>
       </div>
 
       <Sheet
-        open={open === 'breed'}
+        open={open}
         onOpenChange={(next) => !next && close()}
         title="품종"
         footer={
@@ -175,34 +158,6 @@ export const WantedFilterChips = ({ query, onChange }: WantedFiltersProps) => {
             </div>
           ))}
           {groups.length > 0 && shown.length === 0 && <NoBreed />}
-        </div>
-      </Sheet>
-
-      <Sheet
-        open={open === 'region'}
-        onOpenChange={(next) => !next && close()}
-        title="지역"
-        footer={
-          <SheetFooter
-            onReset={() => setRegion(ALL_REGIONS)}
-            applyLabel="적용"
-            onApply={() => {
-              onChange({ region })
-              close()
-            }}
-          />
-        }
-      >
-        <div role="group" aria-label="지역" className="flex flex-wrap gap-1.5">
-          {REGION_OPTIONS.map((option) => (
-            <FilterTab
-              key={option.value}
-              selected={region === option.value}
-              onClick={() => setRegion(option.value)}
-            >
-              {option.label}
-            </FilterTab>
-          ))}
         </div>
       </Sheet>
     </div>

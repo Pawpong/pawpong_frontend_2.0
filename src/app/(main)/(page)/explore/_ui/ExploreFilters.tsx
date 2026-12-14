@@ -143,8 +143,8 @@ interface ExploreFilterPanelProps extends ExploreFiltersProps {
 }
 
 /**
- * 모바일 필터 펼침 칸 (브리더·입양 탐색) — '총 N명' 줄의 필터 버튼으로 열어 그 아래에 정렬·지역·분양 상태를 고른다.
- * 분양 희망은 정렬·분양 상태가 없어 이 칸 대신 품종·지역 칩(WantedFilterChips)을 쓴다.
+ * 모바일 필터 펼침 칸 — '총 N명' 줄의 필터 버튼으로 열어 그 아래에 정렬·지역·분양 상태를 고른다.
+ * 분양 희망은 정렬·분양 상태가 없어 지역만 있다 (품종은 위 칩 → 시트, WantedFilterChips).
  * 고르는 즉시 목록에 걸리고(URL), 아래 버튼은 걸린 개수를 보여 주며 칸을 닫는다.
  */
 export const ExploreFilterPanel = ({
@@ -163,13 +163,16 @@ export const ExploreFilterPanel = ({
       applyLabel={`${total.toLocaleString()}${EXPLORE_COUNT_UNIT[query.type]} 보기`}
       onApply={onClose}
     >
-      <FilterChipRow
-        label="정렬"
-        options={SORT_OPTIONS}
-        value={query.sort}
-        onSelect={(sort) => onChange({ sort })}
-      />
-      {isBreeder && (
+      {query.type !== 'wanted' && (
+        <FilterChipRow
+          label="정렬"
+          options={SORT_OPTIONS}
+          value={query.sort}
+          onSelect={(sort) => onChange({ sort })}
+        />
+      )}
+      {/* 입양 목록 API 에는 지역 조건이 없다 */}
+      {query.type !== 'adoption' && (
         <FilterChipRow
           label="지역"
           options={REGION_OPTIONS}
@@ -177,9 +180,8 @@ export const ExploreFilterPanel = ({
           onSelect={(region) => onChange({ region })}
         />
       )}
-      {isBreeder ? (
-        <AvailableSwitch query={query} onChange={onChange} />
-      ) : (
+      {isBreeder && <AvailableSwitch query={query} onChange={onChange} />}
+      {query.type === 'adoption' && (
         <FilterChipRow
           label="분양 상태"
           options={ADOPTION_STATUS_OPTIONS}
