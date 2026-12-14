@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { termsQueries } from '@/entities/term'
 import { useRegisterBreeder, useUploadBreederDocuments } from '../api/onboarding.mutations'
 import { updateMyProfile } from '@/entities/profile'
+import { verifyBreederByPublicData } from '@/entities/breeder'
 import { useOnboarding } from './OnboardingContext'
 import { useSignupCompletion } from './useSignupCompletion'
 import { existingProviderOf } from './existingProvider'
@@ -138,11 +139,26 @@ export const useBreederSignup = () => {
       // 토큰 쿠키가 심긴 뒤 · 화면 이동 전에 실행돼야 해서 complete 의 콜백으로 넘긴다
       const intro = kennel.introduction?.trim()
       await complete(tokens, async () => {
-        if (!intro) return
-        try {
-          await updateMyProfile({ bio: intro })
-        } catch {
-          // bio 저장 실패는 무시 — 마이홈에서 다시 입력 가능
+        if (intro) {
+          try {
+            await updateMyProfile({ bio: intro })
+          } catch {
+            // bio 저장 실패는 무시 — 마이홈에서 다시 입력 가능
+          }
+        }
+        // 번호 인증도 로그인한 브리더만 부를 수 있어 가입 직후에 한다.
+        // 안 맞거나 실패해도 가입은 끝났으니 막지 않는다 — 완료 화면이 결과를 보고 인증 화면으로 안내한다
+        if (documentsData.verifyMethod === 'number') {
+          try {
+            await verifyBreederByPublicData({
+              permitNumber: documentsData.permitNumber,
+              businessNumber: documentsData.businessNumber,
+              representativeName: documentsData.representativeName,
+              openedAt: documentsData.openedAt,
+            })
+          } catch {
+            // 인증 화면에서 이유를 보고 다시 할 수 있다
+          }
         }
       })
     } catch (err) {

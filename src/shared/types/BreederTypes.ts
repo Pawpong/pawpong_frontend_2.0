@@ -105,6 +105,31 @@ export interface VerificationSubmitResponse {
   message: string
 }
 
+/** 번호 인증 요청 (POST /breeder-management/verification/public-verify) — '-'·공백은 서버가 지운다 */
+export interface VerifyBreederByPublicDataRequest {
+  permitNumber: string
+  businessNumber: string
+  representativeName: string
+  /** 개업일자 YYYY-MM-DD 또는 YYYYMMDD */
+  openedAt: string
+}
+
+/** 번호 인증 결과 — approved 면 서버가 인증 완료로 저장했다. 화면에 쓰는 필드만 둔다 */
+export interface VerifyBreederByPublicDataResponse {
+  animalProduction: {
+    status: 'active' | 'suspended' | 'closed' | 'revoked' | 'other' | 'not_found' | 'unavailable'
+    statusName: string | null
+    businessName: string | null
+    permittedAt: string | null
+  }
+  business: {
+    status: 'active' | 'suspended' | 'closed' | 'not_registered' | 'unavailable'
+    statusName: string | null
+    identityMatched: boolean | null
+  } | null
+  approved: boolean
+}
+
 // ==================== 반려동물 ====================
 
 /** 반려동물 공통 베이스 */
