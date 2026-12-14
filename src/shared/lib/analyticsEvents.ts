@@ -10,7 +10,7 @@ export const ANALYTICS_ACTIONS = {
   sign_up: ['adopter', 'breeder'],
   generate_lead: ['adoption_application'],
   pawpong_chat_open: ['chat'],
-  pawpong_post_publish: ['community'],
+  pawpong_post_publish: ['community', 'adoption'],
   pawpong_play_start: ['outing', 'taste', 'bti'],
   pawpong_play_complete: ['outing', 'taste', 'bti'],
   share: ['outing', 'taste', 'bti'],
