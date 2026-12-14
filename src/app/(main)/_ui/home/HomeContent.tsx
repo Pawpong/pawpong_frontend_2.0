@@ -10,6 +10,7 @@ import {
   PreviewBreeders,
   PreviewCommunity,
   PreviewPets,
+  PreviewWantedPosts,
   PreviewHallOfFame,
   PreviewPlayground,
 } from './PreviewFeeds'
@@ -118,6 +119,7 @@ export const HomeContent = ({ initial }: { initial: InitialBanners | null }) => 
         <HomeShortcuts />
       </section>
       <PreviewPets title="분양 가능한 동물" />
+      <PreviewWantedPosts />
       <PreviewBreeders />
       <PreviewHallOfFame />
       <PreviewPlayground />

@@ -160,11 +160,7 @@ const ExploreContent = () => {
 
             {/* 목록 머리 — 개수 · (PC) 정렬 · (모바일) 필터. 목록 밖에 둬서 0건이어도 필터를 풀 수 있다.
                 줄 높이는 32px. 개수·정렬·필터를 모두 아래쪽(카드 쪽)에 붙이고, 버튼은 아래로 넘쳐 가운데가 글자 가운데와 맞는다 */}
-            <div
-              className={`flex min-h-8 justify-between gap-3 ${
-                isWanted ? 'items-center' : 'items-end'
-              }`}
-            >
+            <div className="flex min-h-8 items-end justify-between gap-3">
               <p className={TEXT.meta}>
                 {total !== undefined &&
                   `총 ${total.toLocaleString()}${EXPLORE_COUNT_UNIT[query.type]}`}
@@ -181,22 +177,19 @@ const ExploreContent = () => {
                   />
                 </div>
               )}
-              {/* 모바일 정렬은 필터 펼침 칸에 있다. 둘레 여백만큼 바깥으로 빼 아이콘 끝을 본문 끝에 맞춘다.
-                  분양 희망은 품종·지역 칩이 위에 있어 필터 버튼이 없다 */}
-              {!isWanted && (
-                <div className="-mr-2 -mb-2.5 lap:hidden">
-                  <FilterButton
-                    label="필터"
-                    count={countExploreFilters(query)}
-                    aria-expanded={filterOpen}
-                    aria-controls={filterPanelId}
-                    onClick={() => setFilterOpen((open) => !open)}
-                  />
-                </div>
-              )}
+              {/* 모바일 정렬·지역은 필터 펼침 칸에 있다. 둘레 여백만큼 바깥으로 빼 아이콘 끝을 본문 끝에 맞춘다 */}
+              <div className="-mr-2 -mb-2.5 lap:hidden">
+                <FilterButton
+                  label="필터"
+                  count={countExploreFilters(query)}
+                  aria-expanded={filterOpen}
+                  aria-controls={filterPanelId}
+                  onClick={() => setFilterOpen((open) => !open)}
+                />
+              </div>
             </div>
             {/* PC 는 왼쪽 필터가 같은 조건을 맡는다 */}
-            {filterOpen && !isWanted && (
+            {filterOpen && (
               <div className="lap:hidden">
                 <ExploreFilterPanel
                   query={query}

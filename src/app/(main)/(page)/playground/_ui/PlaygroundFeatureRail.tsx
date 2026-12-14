@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { PixelArrowRightIcon } from '@/shared/assets'
 import { TEXT } from '@/shared/config'
+import { CardRail } from '@/shared/ui'
 
 export interface PlaygroundFeature {
   key: string
@@ -110,15 +111,11 @@ export function PlaygroundFeatureCards({
   id?: string
 }) {
   return (
-    <ul
-      ref={ref}
-      id={id}
-      className="flex snap-x snap-mandatory [scrollbar-width:thin] gap-3 overflow-x-auto overscroll-x-contain pb-3 tab:gap-4"
-    >
+    <CardRail ref={ref} id={id}>
       {items.map((item, index) => (
         <li
           key={item.key}
-          className="w-[56%] max-w-52 shrink-0 snap-start tab:w-[calc((100%-2rem)/3.25)] tab:max-w-none pc:w-[calc((100%-4rem)/4.5)]"
+          className="w-[56%] max-w-52 tab:w-[calc((100%-2rem)/3.25)] tab:max-w-none pc:w-[calc((100%-4rem)/4.5)]"
         >
           <Link
             href={item.href}
@@ -145,6 +142,6 @@ export function PlaygroundFeatureCards({
           </Link>
         </li>
       ))}
-    </ul>
+    </CardRail>
   )
 }
