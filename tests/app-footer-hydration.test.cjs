@@ -42,6 +42,7 @@ test('하이드레이션이 깨져 <html> 속성이 지워져도 앱 표시를 �
       { userAgent },
       {
         documentElement: { dataset },
+        querySelectorAll: () => [],
       },
     )
     return dataset
@@ -52,4 +53,23 @@ test('하이드레이션이 깨져 <html> 속성이 지워져도 앱 표시를 �
     nativeStack: '',
   })
   assert.deepEqual(run('iPhone Safari'), {})
+})
+
+test('iOS 앱은 첫 화면을 그리기 전부터 하단까지 채우고, 다른 브라우저는 건드리지 않는다', () => {
+  const { APP_FLAGS_SCRIPT } = load('src/shared/lib/appFlags.ts')
+  const original = 'width=device-width, initial-scale=1'
+  const run = (userAgent) => {
+    const meta = { content: original }
+    new Function('navigator', 'document', APP_FLAGS_SCRIPT)(
+      { userAgent },
+      {
+        documentElement: { dataset: {} },
+        querySelectorAll: (selector) => (selector === 'meta[name="viewport"]' ? [meta] : []),
+      },
+    )
+    return meta.content
+  }
+  assert.match(run('iPhone PawpongApp/iOS PawpongTabs/1 PawpongStack/1'), /viewport-fit=cover/)
+  assert.equal(run('iPhone Safari'), original)
+  assert.equal(run('PawpongApp/Android PawpongTabs/1'), original)
 })
