@@ -25,7 +25,7 @@ const StepNavButtons = ({
 }: StepNavButtonsProps) => (
   <div
     className={cn(
-      'sticky bottom-0 z-sticky mt-auto flex w-full shrink-0 flex-col items-center gap-4 bg-base-white pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]',
+      'sticky bottom-0 z-sticky mt-auto flex w-full shrink-0 flex-col items-center gap-4 bg-base-white pt-5 pb-[calc(1.25rem+var(--safe-bottom))]',
       className,
     )}
   >

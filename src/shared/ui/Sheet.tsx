@@ -34,7 +34,7 @@ const Sheet = ({ open, onOpenChange, title, badge, children, footer }: SheetProp
       {/* 앱은 하단 탭 바를 웹 위에 그린다 — 그 높이만큼 띄워야 아래 버튼이 가리지 않는다 */}
       <DialogBareContent
         aria-describedby={undefined}
-        className="fixed inset-x-0 bottom-0 z-modal mx-auto flex max-h-[85dvh] w-full max-w-[40rem] flex-col rounded-t-[1.25rem] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-0.4375rem_0.4375rem_0_rgba(55,55,55,0.1)] transition-transform duration-200 in-data-native-tabs:pb-[calc(4.75rem+env(safe-area-inset-bottom))] data-[state=closed]:translate-y-full data-[state=open]:translate-y-0"
+        className="fixed inset-x-0 bottom-0 z-modal mx-auto flex max-h-[85dvh] w-full max-w-[40rem] flex-col rounded-t-[1.25rem] bg-white pb-(--safe-bottom) shadow-[0_-0.4375rem_0.4375rem_0_rgba(55,55,55,0.1)] transition-transform duration-200 in-data-native-tabs:pb-(--bottom-nav-space) data-[state=closed]:translate-y-full data-[state=open]:translate-y-0"
       >
         <div className="flex shrink-0 items-center gap-2 px-4 pt-5 pb-3">
           <DialogBareTitle className="text-base leading-[1.5] font-bold text-neutral-850">

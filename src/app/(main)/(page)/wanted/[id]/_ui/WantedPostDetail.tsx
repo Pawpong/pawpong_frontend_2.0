@@ -73,7 +73,7 @@ export const WantedPostDetail = ({ wantedPostId, viewerRole }: WantedPostDetailP
   )
 
   return (
-    <article className="pb-20 tab:pb-[5.875rem]">
+    <article className="pb-(--footer-cta-space)">
       <NavigationBar title="분양 희망" backHref={LIST_HREF} right={ownerMenu} />
 
       {/* 상단 바는 틀 폭, 본문은 공지 상세·알림처럼 가운데 칸 */}

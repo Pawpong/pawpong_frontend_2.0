@@ -144,7 +144,7 @@ const ApplicationForm = ({ detail, session }: ApplicationFormProps) => {
       <form onSubmit={handleSubmit(onSubmit)}>
         {/* 페이지 틀 아래 여백에 더해 fixed CTA 바 높이(mo 80 / tab+ 64)만큼 비켜 둔다 */}
         {/* 아래 여백 = 고정 바 높이 (mo 80 / tab+ 94) */}
-        <div className="pb-20 tab:pb-[5.875rem]">
+        <div className="pb-(--footer-cta-space)">
           <div className="mx-auto max-w-[55rem]">
             {/* 폼 박스 — 섹션 간 gap 40 */}
             <div className="flex flex-col gap-10 tab:rounded-xl tab:bg-point-50 tab:p-10">

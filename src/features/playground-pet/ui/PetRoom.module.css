@@ -1236,7 +1236,7 @@
   }
   .gameLayout[data-compact='true'] .itemDetail {
     position: sticky;
-    bottom: calc(var(--pet-sticky-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--pet-sticky-bottom, 0px) + var(--safe-bottom));
     z-index: 4;
     border-style: solid;
     box-shadow: 0 -3px 0 #e3d1a9;

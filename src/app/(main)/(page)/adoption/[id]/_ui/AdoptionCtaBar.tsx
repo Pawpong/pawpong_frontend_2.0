@@ -3,7 +3,7 @@ import { ApplicationChatButton } from '@/features/send-message'
 import { FavoriteIcon } from '@/shared/assets'
 import { buttonVariants, ToggleIconButton, Button } from '@/shared/ui'
 import { cn } from '@/shared/lib/cn'
-import { getActionLayout } from '../_lib/actionLayout'
+import { FIXED_ACTION_BAR, getActionLayout } from '../_lib/actionLayout'
 
 interface AdoptionCtaBarProps {
   listingId: string
@@ -51,15 +51,7 @@ const AdoptionCtaBar = ({
   const ACTION_LAYOUT = getActionLayout(isInline)
 
   return (
-    <div
-      className={cn(
-        'flex items-center gap-[0.625rem]',
-        isInline
-          ? 'w-full'
-          : // 바는 전폭이지만 내용은 페이지 틀에 맞춘다 — 뷰포트가 틀보다 넓어도 버튼이 창 끝에 붙지 않게
-            'fixed right-0 bottom-0 left-0 z-10 justify-center bg-white page-inset-x py-[1rem] tab:justify-end tab:gap-[1.25rem] tab:py-[0.75rem]',
-      )}
-    >
+    <div className={cn('flex items-center gap-[0.625rem]', isInline ? 'w-full' : FIXED_ACTION_BAR)}>
       {/* 탭·pc 우측 정렬용 좌측 스페이서 (피그마 flex-1 h-45) */}
       {!isInline && <div className="hidden tab:block tab:h-[2.8125rem] tab:flex-1" />}
 

@@ -104,7 +104,7 @@ const ApplicationFormContent = () => {
 
   return (
     <div className="flex w-full flex-col">
-      <div className="flex flex-col gap-8 pb-20 tab:gap-10">
+      <div className="flex flex-col gap-8 pb-[calc(5rem+var(--safe-bottom))] tab:gap-10">
         <header>
           <p className={cn(TEXT.meta, 'mb-2')}>입양 신청서 설정</p>
           <h2 className={TEXT.display}>입양자에게 궁금한 점을 물어보세요</h2>
@@ -205,7 +205,7 @@ const ApplicationFormContent = () => {
         </p>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-sticky border-t border-neutral-100 bg-white pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed inset-x-0 bottom-0 z-sticky border-t border-neutral-100 bg-white pb-(--safe-bottom)">
         <div className="page-shell flex items-center justify-between gap-4 py-4">
           <p role="status" className="hidden text-body-md text-neutral-700 tab:block">
             {updateForm.isPending

@@ -33,11 +33,9 @@ interface FooterCtaBarProps {
  * - 버튼: 모바일 h-48 풀 너비(보조·주 반반), tab+ h-40 · 170 · gap 20 (그룹 360)
  */
 const FooterCtaBar = ({ leftSlot, secondary, primary, children, className }: FooterCtaBarProps) => (
-  <div className={cn('fixed inset-x-0 bottom-0 z-sticky bg-white', className)}>
+  <div className={cn('fixed inset-x-0 bottom-0 z-sticky bg-white pb-(--safe-bottom)', className)}>
     {children && (
-      <PageShell className="absolute inset-x-0 bottom-20 tab:bottom-[5.875rem]">
-        {children}
-      </PageShell>
+      <PageShell className="absolute inset-x-0 bottom-(--footer-cta-space)">{children}</PageShell>
     )}
 
     <PageShell className="flex items-center py-4 tab:h-[5.875rem] tab:justify-between tab:py-0">

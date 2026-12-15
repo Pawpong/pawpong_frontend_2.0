@@ -98,7 +98,7 @@ const AdoptionDetailContent = ({ detail }: AdoptionDetailContentProps) => {
   }
 
   return (
-    <div className="pb-20 lap:pb-0">
+    <div className="pb-[calc(5rem+var(--safe-bottom))] lap:pb-0">
       <div className="lap:flex lap:items-start lap:gap-8 pc:gap-10">
         <AdoptionDetailRail
           detail={detail}
