@@ -231,7 +231,12 @@ const ChatMessageInput = ({ onSend, disabled, unavailableMessage }: ChatMessageI
 
   if (unavailableMessage) {
     return (
-      <div className={cn('shrink-0 border-t border-neutral-150 bg-white py-4', CHAT_GUTTER_X)}>
+      <div
+        className={cn(
+          'shrink-0 border-t border-neutral-150 bg-white pt-4 pb-[max(1rem,var(--safe-bottom))]',
+          CHAT_GUTTER_X,
+        )}
+      >
         <p
           role="status"
           className={cn(
@@ -246,7 +251,12 @@ const ChatMessageInput = ({ onSend, disabled, unavailableMessage }: ChatMessageI
   }
 
   return (
-    <div className={cn('shrink-0 border-t border-neutral-150 bg-white py-3', CHAT_GUTTER_X)}>
+    <div
+      className={cn(
+        'shrink-0 border-t border-neutral-150 bg-white pt-3 pb-[max(0.75rem,var(--safe-bottom))]',
+        CHAT_GUTTER_X,
+      )}
+    >
       <div className={cn(CHAT_CONTENT_WIDTH, 'flex flex-col gap-2')}>
         {attachmentError && (
           <p role="alert" className="text-xs text-error-700">

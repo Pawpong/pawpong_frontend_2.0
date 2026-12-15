@@ -26,7 +26,7 @@ const PostDetailDialog = ({
       title="게시글"
       className={
         mobileFullScreen
-          ? 'h-dvh w-screen max-w-none rounded-none border-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] tab:h-[min(44rem,calc(100dvh-2rem))] tab:w-[calc(100vw-2rem)] tab:max-w-6xl tab:rounded-2xl tab:border tab:p-0'
+          ? 'h-dvh w-screen max-w-none rounded-none border-0 pt-[env(safe-area-inset-top)] pb-(--safe-bottom) tab:h-[min(44rem,calc(100dvh-2rem))] tab:w-[calc(100vw-2rem)] tab:max-w-6xl tab:rounded-2xl tab:border tab:p-0'
           : 'max-w-6xl'
       }
     >

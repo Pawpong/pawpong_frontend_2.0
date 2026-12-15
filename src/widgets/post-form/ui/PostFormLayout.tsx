@@ -142,7 +142,7 @@ const PostFormLayout = ({
       {/* 하단 고정 줄 — 도구 모음 · 확인 한 줄 · 올리기. 본문이 길어져도 손이 닿는 자리에 둔다 */}
       <div
         data-page-bottom
-        className="sticky bottom-0 z-sticky mt-auto border-t border-neutral-150 bg-white pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className="sticky bottom-0 z-sticky mt-auto border-t border-neutral-150 bg-white pt-2 pb-[max(0.75rem,var(--safe-bottom))]"
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-5">

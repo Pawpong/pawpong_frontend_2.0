@@ -368,7 +368,7 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
       <NavigationBar title={PAGE_TITLE.profileEdit} onBack={handleClose} />
 
       {/* 페이지 틀의 아래 여백에 더해 하단 고정 바(약 80px)만큼 비켜 둔다 */}
-      <div className="flex flex-col gap-10 pb-20 tab:gap-12">
+      <div className="flex flex-col gap-10 pb-[calc(5rem+var(--safe-bottom))] tab:gap-12">
         {/* ── 프로필 헤더: 사진 · 이름 · 계정 ── */}
         <header className="flex items-center gap-4 tab:gap-6">
           <ProfilePhotoPicker
@@ -513,7 +513,7 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
       </div>
 
       {/* ── 하단 고정 바 — 브리더 심사와 같은 구성 ── */}
-      <div className="fixed inset-x-0 bottom-0 z-sticky border-t border-neutral-100 bg-white pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed inset-x-0 bottom-0 z-sticky border-t border-neutral-100 bg-white pb-(--safe-bottom)">
         {toast.current && (
           <div className="absolute inset-x-0 bottom-full page-shell pb-3">
             <AlertMessage

@@ -189,7 +189,7 @@ const SupportChat = ({
               onSubmit={() => void controller.submit(topic)}
             />
 
-            <footer className="shrink-0 border-t border-primary-100 bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] tab:px-6">
+            <footer className="shrink-0 border-t border-primary-100 bg-white px-4 pt-3 pb-[max(1rem,var(--safe-bottom))] tab:px-6">
               {submission || atLimit ? (
                 <div>
                   {atLimit && !submission && (

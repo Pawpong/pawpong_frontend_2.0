@@ -180,7 +180,7 @@ const FollowersModal = ({
             </Tabs>
 
             {/* 앱 탭 바는 WebView 위에 앱이 그려 덮을 수 없다 — 탭 바 높이만큼 아래를 비워 마지막 줄이 가려지지 않게 한다 */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] in-data-native-tabs:pb-[calc(4.75rem+env(safe-area-inset-bottom))] tab:px-6 lap:pb-4">
+            <div className="flex-1 overflow-y-auto px-4 py-3 pb-[max(0.75rem,var(--safe-bottom))] in-data-native-tabs:pb-(--bottom-nav-space) tab:px-6 lap:pb-4">
               <ListState
                 isPending={list.isPending}
                 isError={list.isError}
