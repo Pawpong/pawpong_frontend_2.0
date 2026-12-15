@@ -59,7 +59,10 @@ const ctaBar = (props) => {
         Button: ({ disabled, children }) => createElement('button', { disabled }, children),
       },
       '@/shared/lib/cn': { cn: (...values) => values.filter(Boolean).join(' ') },
-      '../_lib/actionLayout': { getActionLayout: () => '' },
+      '../_lib/actionLayout': loadTypescript(
+        'src/app/(main)/(page)/adoption/[id]/_lib/actionLayout.ts',
+        { '@/shared/lib/cn': { cn: (...values) => values.filter(Boolean).join(' ') } },
+      ),
     },
   )
   return renderToStaticMarkup(
@@ -74,6 +77,11 @@ const ctaBar = (props) => {
 }
 
 // 신청 주소로 바로 들어온 브리더 차단은 tests/component/adoption-apply.test.tsx 에서 확인한다
+
+test('분양 상세의 고정 버튼에만 홈 표시줄 여백을 넣는다', () => {
+  assert.match(ctaBar({}), /var\(--safe-bottom\)/)
+  assert.doesNotMatch(ctaBar({ variant: 'inline' }), /var\(--safe-bottom\)/)
+})
 
 test('브리더에게는 신청 버튼만 이유와 함께 비활성으로 바꾸고 문의하기는 남긴다', () => {
   assert.match(ctaBar({}), /href="\/adoption\/pet-1\/apply"/)

@@ -55,7 +55,7 @@ const EditApplicationFormFields = ({ applicationId, detail }: EditApplicationFor
 
       <form onSubmit={handleSubmit(onSubmit)}>
         {/* 아래 여백 = 고정 바 높이 (mo 80 / tab+ 94) */}
-        <div className="pb-20 tab:pb-[5.875rem]">
+        <div className="pb-(--footer-cta-space)">
           <div className="mx-auto max-w-[55rem]">
             <div className="flex flex-col gap-10 tab:rounded-xl tab:bg-point-50 tab:p-10">
               <CountedTextareaField {...ADOPTION_PLAN_FIELD} register={register} watch={watch} />

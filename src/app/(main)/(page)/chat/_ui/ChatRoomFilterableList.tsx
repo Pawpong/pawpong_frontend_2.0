@@ -79,6 +79,7 @@ const ChatRoomFilterableList = ({
           className={cn(
             // 검색·필터는 고정, 방 목록만 스크롤 — 목록 화면·사이드바가 같다
             'flex-1 divide-y divide-neutral-150 overflow-y-auto bg-white lap:space-y-1 lap:divide-y-0',
+            'max-lap:scroll-pb-(--bottom-nav-space) max-lap:pb-(--bottom-nav-space)',
             gutterClassName,
           )}
         >

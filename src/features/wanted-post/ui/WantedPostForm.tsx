@@ -271,7 +271,7 @@ export const WantedPostForm = ({ post }: { post?: WantedPost }) => {
 
       <div
         data-page-bottom
-        className="sticky bottom-0 z-sticky mt-auto flex flex-col gap-2 border-t border-neutral-150 bg-white pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className="sticky bottom-0 z-sticky mt-auto flex flex-col gap-2 border-t border-neutral-150 bg-white pt-2 pb-[max(0.75rem,var(--safe-bottom))]"
       >
         <p id={`${conditionsId}-privacy`} className="text-body-sm text-neutral-700">
           글에 적은 전화번호와 카카오톡 아이디는 가려져요.

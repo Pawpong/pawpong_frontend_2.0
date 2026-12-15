@@ -92,7 +92,7 @@ const AdoptionPostingForm = ({
     />
 
     {/* 고정 하단 버튼에 마지막 입력란이 가려지지 않도록 바 높이만큼 비켜 둔다. lap+ 는 고정 바가 없다 */}
-    <div className="pb-20 lap:pb-0">
+    <div className="pb-(--footer-cta-space) lap:pb-0">
       <header className="mb-8">
         <p className="mb-2 text-sm font-semibold text-primary-600">{eyebrow}</p>
         <h2 className="font-cafe24 text-2xl font-bold tab:text-3xl">{title}</h2>

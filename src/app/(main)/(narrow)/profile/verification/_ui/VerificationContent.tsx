@@ -207,7 +207,7 @@ const VerificationContent = () => {
         className={cn(
           'flex flex-col gap-8 tab:gap-10',
           // 하단 고정 바만큼 비켜 둔다
-          isUploading && 'pb-20',
+          isUploading && 'pb-[calc(5rem+var(--safe-bottom))]',
         )}
       >
         <header className="flex flex-col items-start gap-4">
@@ -334,7 +334,7 @@ const VerificationContent = () => {
       </div>
 
       {isUploading && (
-        <div className="fixed inset-x-0 bottom-0 z-sticky border-t border-neutral-100 bg-white pb-[env(safe-area-inset-bottom)]">
+        <div className="fixed inset-x-0 bottom-0 z-sticky border-t border-neutral-100 bg-white pb-(--safe-bottom)">
           <div className="page-shell flex items-center justify-between gap-4 py-4">
             <p className="hidden text-body-md text-neutral-700 tab:block">
               {isSubmitting ? '서류를 제출하고 있어요.' : '등록한 서류를 확인하고 제출해주세요.'}

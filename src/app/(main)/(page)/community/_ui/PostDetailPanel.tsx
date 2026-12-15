@@ -52,8 +52,7 @@ interface PostDetailPanelProps {
 }
 
 // 두 레이아웃 분기에 같은 값이 있어 상수로
-const COMPOSER_CLASS =
-  'shrink-0 border-t border-neutral-150 bg-base-white px-4 pb-[env(safe-area-inset-bottom)]'
+const COMPOSER_CLASS = 'shrink-0 border-t border-neutral-150 bg-base-white px-4 pb-(--safe-bottom)'
 
 const PostDetailPanel = ({
   postId,

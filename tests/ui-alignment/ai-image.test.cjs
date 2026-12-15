@@ -56,10 +56,7 @@ test('AI 필터는 모바일에서 사진 칸을 낮추고 만들기 버튼이 �
     /const showFloatingCta =\s*isLoggedIn &&\s*canConvert &&\s*ctaPosition === 'below' &&\s*!ai\.isWorking &&\s*!awaitingResult &&\s*!result/,
   )
   assert.match(studio, /<div ref=\{ctaRef\}>/)
-  assert.match(
-    studio,
-    /fixed inset-x-0 bottom-\[calc\(4\.75rem\+env\(safe-area-inset-bottom\)\)\][^"]*tab:hidden/,
-  )
+  assert.match(studio, /fixed inset-x-0 bottom-\(--bottom-nav-space\)[^"]*tab:hidden/)
   // 두 버튼은 같은 문구와 같은 만들기 동작을 쓴다.
   assert.equal(studio.match(/\{generateLabel\}/g).length, 2)
   const field = source('src/shared/ui/PhotoUploadField.tsx')

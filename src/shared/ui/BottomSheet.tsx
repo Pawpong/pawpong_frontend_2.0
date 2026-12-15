@@ -46,7 +46,7 @@ const BottomSheet = ({
         aria-describedby={undefined}
         className={cn(
           // 앱은 하단 탭 바를 웹 위에 그린다 — 그 높이만큼 띄워야 취소 버튼이 가리지 않는다
-          'fixed inset-x-0 bottom-0 z-modal flex flex-col rounded-t-[1.25rem] bg-white shadow-[0_-0.4375rem_0.4375rem_0_rgba(55,55,55,0.1)] transition-transform duration-200 in-data-native-tabs:pb-[calc(4.75rem+env(safe-area-inset-bottom))] data-[state=closed]:translate-y-full data-[state=open]:translate-y-0',
+          'fixed inset-x-0 bottom-0 z-modal flex flex-col rounded-t-[1.25rem] bg-white shadow-[0_-0.4375rem_0.4375rem_0_rgba(55,55,55,0.1)] transition-transform duration-200 in-data-native-tabs:pb-(--bottom-nav-space) data-[state=closed]:translate-y-full data-[state=open]:translate-y-0',
           className,
         )}
       >
