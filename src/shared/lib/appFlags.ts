@@ -11,7 +11,12 @@ export const APP_UA_FLAGS = [
   ['PawpongStack/', 'nativeStack'],
 ] as const
 
-/** 첫 페인트 전 인라인 스크립트용 — 위 목록 그대로 dataset 에 붙인다 */
+export const APP_VIEWPORT =
+  'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+
+// Next가 head 앞에 넣은 viewport를 첫 페인트 전에 맞춘다. iOS 앱 밖에서는 확대 설정을 바꾸지 않는다.
+const IOS_VIEWPORT_SCRIPT = `if(u.indexOf('PawpongApp/iOS')>-1)document.querySelectorAll('meta[name="viewport"]').forEach(function(m){m.content='${APP_VIEWPORT}'});`
+
 export const APP_FLAGS_SCRIPT = `var u=navigator.userAgent,d=document.documentElement.dataset;${APP_UA_FLAGS.map(
   ([marker, key]) => `if(u.indexOf('${marker}')>-1)d.${key}='';`,
-).join('')}`
+).join('')}${IOS_VIEWPORT_SCRIPT}`
