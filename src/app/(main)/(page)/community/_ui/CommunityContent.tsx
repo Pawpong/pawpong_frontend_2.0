@@ -150,6 +150,7 @@ const CommunityContent = ({
       {/* PC 는 사이드바가 화면 이름·글쓰기를 맡아 머리를 두지 않는다 */}
       <RootHeader
         title={PAGE_TITLE.community}
+        titleAs="span"
         className="lap:hidden"
         right={
           <IconButton tone="brand" edge="both" aria-label="커뮤니티 글쓰기" onClick={writePost}>

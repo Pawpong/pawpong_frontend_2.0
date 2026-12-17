@@ -2,8 +2,11 @@ import type { ComponentProps } from 'react'
 import { NavigationBar } from './NavigationBar'
 
 // 탭 첫 화면은 뒤로가기를 두지 않는다 — onBack·backHref 를 받지 않아 타입으로 막는다
-// 제목은 항상 화면의 h1 (NavigationBar 기본값) — 탭 첫 화면은 본문에 따로 대표 제목을 두지 않는다
-type RootHeaderProps = Pick<ComponentProps<typeof NavigationBar>, 'title' | 'right' | 'className'>
+// 본문에 따로 대표 제목이 있는 경우에만 titleAs="span"을 사용한다.
+type RootHeaderProps = Pick<
+  ComponentProps<typeof NavigationBar>,
+  'title' | 'titleAs' | 'right' | 'className'
+>
 
 /**
  * 하단 탭 루트 화면 머리 — 브랜드 서체 제목 + 오른쪽 24px 아이콘 버튼(edge="both").
