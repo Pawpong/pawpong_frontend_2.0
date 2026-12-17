@@ -31,7 +31,7 @@ import { useCommentThread } from '../post/[postId]/_ui/useCommentThread'
 import { CommentList } from '../post/[postId]/_ui/CommentList'
 import { CommentComposerBar } from '../post/[postId]/_ui/CommentComposerBar'
 import { CommunityExperiencePanel } from './CommunityExperiencePanel'
-import { isCommunityPostHeld } from '@/entities/community'
+import { communityPostHeadline, isCommunityPostHeld } from '@/entities/community'
 import { CommunityPostReviewPanel } from './CommunityPostReviewPanel'
 
 /**
@@ -361,10 +361,10 @@ const PostDetailPanel = ({
           <h1
             className={cn(
               'font-cafe24 text-2xl leading-[1.4] break-words text-neutral-850 tab:text-[1.75rem] pc:text-[2rem]',
-              !post.title && 'sr-only',
+              !post.title?.trim() && 'sr-only',
             )}
           >
-            {post.title || '커뮤니티 이야기'}
+            {communityPostHeadline(post)}
           </h1>
           {header}
         </header>

@@ -93,7 +93,11 @@ test('server post reads are anonymous, no-store and keep app consent filtering o
         'next/headers': {
           headers: async () => new Headers({ 'user-agent': ua, cookie: 'private' }),
         },
-        '@/entities/community/server': { mapCommunityPostDetail: (value) => value },
+        '@/shared/config/site': load('src/shared/config/site.ts'),
+        '@/entities/community/server': {
+          mapCommunityPostDetail: (value) => value,
+          ...load('src/entities/community/model/communityReview.ts'),
+        },
       },
       {
         process: { env: { NEXT_PUBLIC_API_BASE_URL: 'https://api.test' } },
@@ -101,7 +105,7 @@ test('server post reads are anonymous, no-store and keep app consent filtering o
           calls.push(options)
           return Response.json({
             success: true,
-            data: { visibility: 'public', status: 'published' },
+            data: { postId: id, body: '본문', visibility: 'public', status: 'published' },
           })
         },
       },

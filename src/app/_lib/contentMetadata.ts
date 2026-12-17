@@ -2,11 +2,12 @@ import 'server-only'
 import { adoptionQueries } from '@/entities/adoption'
 import { adopterQueries } from '@/entities/adopter'
 import { breederQueries } from '@/entities/breeder'
+import { communityPostHeadline } from '@/entities/community/server'
 import { noticeQueries } from '@/entities/notice'
 import { toWantedPostLabels, wantedPostQueries } from '@/entities/wanted-post'
 import { getPublicCommunityPost } from './publicCommunityPost'
 import { fetchForRequest } from './requestQueries'
-import { createPageMetadata, summarizeShareText } from '@/shared/lib/metadata'
+import { createPageMetadata } from '@/shared/lib/metadata'
 
 // 분양·프로필·공지 메타데이터는 화면과 같은 쿼리로 받는다. 같은 요청의 ServerPrefetch 가
 // 결과를 같이 써서 백엔드를 한 번만 부른다. 요청마다 새로 만드는 페이지라 캐시되지 않는다.
@@ -49,10 +50,11 @@ export const getPostMetadata = async (id: string) => {
   const post = await getPublicCommunityPost(id)
   if (!post || post.visibility !== 'public' || post.status !== 'published') return unavailable(path)
   return createPageMetadata({
-    title: post.title || summarizeShareText(post.body, 50) || '커뮤니티 게시글',
+    title: communityPostHeadline(post),
     description: post.body,
-    path,
+    path: `/community/post/${post.postId}`,
     image: post.photoUrls?.[0],
+    type: 'article',
   })
 }
 
