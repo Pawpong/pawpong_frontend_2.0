@@ -5,10 +5,12 @@ import { PawPrintIcon } from '@/shared/assets'
 export function FeatureIntro({
   eyebrow,
   title,
+  titleAs: Title = 'h2',
   children,
 }: {
   eyebrow: string
   title: string
+  titleAs?: 'h1' | 'h2'
   children: ReactNode
 }) {
   return (
@@ -17,9 +19,9 @@ export function FeatureIntro({
         <PawPrintIcon aria-hidden className="size-4 rotate-30 text-secondary-500" />
         {eyebrow}
       </p>
-      <h2 className="mt-2 font-cafe24 text-2xl leading-snug break-keep text-neutral-850 tab:text-3xl">
+      <Title className="mt-2 font-cafe24 text-2xl leading-snug break-keep text-neutral-850 tab:text-3xl">
         {title}
-      </h2>
+      </Title>
       <p className="mt-2 text-sm leading-relaxed break-keep text-neutral-700">{children}</p>
     </header>
   )

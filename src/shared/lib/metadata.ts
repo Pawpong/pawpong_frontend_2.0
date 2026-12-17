@@ -14,16 +14,18 @@ export const createPageMetadata = ({
   description = SITE_DESCRIPTION,
   path,
   image,
+  type = 'website',
   noIndex = false,
 }: {
   title: string
   description?: string
   path?: string
   image?: string
+  type?: 'website' | 'article'
   noIndex?: boolean
 }): Metadata => {
   const fullTitle =
-    title === SITE_NAME ? `${SITE_NAME} | 새로운 가족과의 만남` : `${title} | ${SITE_NAME}`
+    title === SITE_NAME ? `${SITE_NAME} | 반려동물 입양과 브리더 찾기` : `${title} | ${SITE_NAME}`
   const summary = summarizeShareText(description) || SITE_DESCRIPTION
   const candidate = path && !noIndex ? new URL(path, SITE_URL) : undefined
   const url = candidate?.origin === SITE_URL ? candidate.href : undefined
@@ -35,7 +37,7 @@ export const createPageMetadata = ({
     robots: noIndex ? { index: false, follow: false } : undefined,
     ...(url && createMobileAppMetadata(url)),
     openGraph: {
-      type: 'website',
+      type,
       locale: 'ko_KR',
       siteName: SITE_NAME,
       title: fullTitle,

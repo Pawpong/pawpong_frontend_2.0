@@ -51,14 +51,14 @@ const FaqHero = ({ onInquiryClick }: { onInquiryClick: () => void }) => (
   <>
     {/* 위 여백은 페이지 틀이, 아래 간격은 이 섹션이 갖는다 */}
     <div className="flex flex-col items-center justify-center pb-8 tab:pb-10 pc:pb-12">
-      <p
+      <h1
         className={cn(
           cafe24Proup.className,
-          'max-w-[55rem] text-center text-2xl leading-[1.5] text-neutral-850',
+          'max-w-[55rem] text-center text-xl leading-[1.5] text-balance break-keep text-neutral-850 tab:text-2xl',
         )}
       >
-        서비스에 대해서 궁금한 점을 친절하게 알려드립니다.
-      </p>
+        입양과 입점, 무엇이 궁금하세요?
+      </h1>
     </div>
 
     {/* 얇은 밴드, 상하 8px만. CtaBanner 가 자체 max-w-[70.875rem](1134px) 로 가운데 정렬하므로
@@ -77,29 +77,21 @@ const FaqAudienceTabs = ({
   value: FaqAudience
   onChange: (next: FaqAudience) => void
 }) => (
-  <div className="flex flex-col items-start gap-3">
-    <p className={cn(cafe24Proup.className, 'text-base leading-[1.5] text-primary-500')}>
-      자주 묻는 질문
-    </p>
-    <div role="group" aria-label="FAQ 이용자 유형" className="flex items-center gap-2">
-      {FAQ_TABS.map((tab) => (
-        <FilterTab
-          key={tab.value}
-          selected={value === tab.value}
-          onClick={() => onChange(tab.value)}
-        >
-          {tab.label}
-        </FilterTab>
-      ))}
-    </div>
+  <div role="group" aria-label="FAQ 이용자 유형" className="flex items-center gap-2">
+    {FAQ_TABS.map((tab) => (
+      <FilterTab key={tab.value} selected={value === tab.value} onClick={() => onChange(tab.value)}>
+        {tab.label}
+      </FilterTab>
+    ))}
   </div>
 )
 
-const FaqContent = () => {
+const FaqContent = ({ initial }: { initial: FaqDto[] | null }) => {
   const [audience, setAudience] = useState<FaqAudience>('adopter')
   const [inquiryOpen, setInquiryOpen] = useState(false)
   const query = useQuery({
     ...FAQ_QUERY_BY_AUDIENCE[audience](),
+    ...(audience === 'adopter' && initial && { initialData: initial, initialDataUpdatedAt: 0 }),
     refetchOnMount: 'always',
     throwOnError: false,
   })
@@ -117,7 +109,7 @@ const FaqContent = () => {
           <div className="mt-7">
             <ListState
               isPending={query.isPending}
-              isError={query.isError}
+              isError={query.isError && !faqs.length}
               isEmpty={faqs.length === 0}
               loadingText="자주 묻는 질문을 불러오는 중이에요."
               loadingFallback={

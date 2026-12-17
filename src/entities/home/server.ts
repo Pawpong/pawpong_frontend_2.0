@@ -1,3 +1,3 @@
 import 'server-only'
 
-export { getInitialBanners, type InitialBanners } from './api/home.server'
+export { getInitialBanners, getInitialAdopterFaqs, type InitialBanners } from './api/home.server'

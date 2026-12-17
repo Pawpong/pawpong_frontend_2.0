@@ -57,6 +57,11 @@ const entityQueries = (fetch) => {
     './requestQueries': { fetchForRequest: (q) => q.queryFn().catch(() => null) },
   }
 }
+const community = {
+  mapCommunityPostDetail: (value) => value,
+  ...load('src/entities/community/model/communityReview.ts'),
+  ...load('src/entities/community/model/postHeadline.ts'),
+}
 const content = (fetch) =>
   load(
     'src/app/_lib/contentMetadata.ts',
@@ -64,13 +69,15 @@ const content = (fetch) =>
       'server-only': {},
       ...entityQueries(fetch),
       '@/shared/lib/metadata': meta,
+      '@/entities/community/server': community,
       './publicCommunityPost': load(
         'src/app/_lib/publicCommunityPost.ts',
         {
           'server-only': {},
           react: { cache: (fn) => fn },
           'next/headers': { headers: async () => new Headers() },
-          '@/entities/community/server': { mapCommunityPostDetail: (value) => value },
+          '@/shared/config/site': site,
+          '@/entities/community/server': community,
         },
         { fetch, process: { env: { NEXT_PUBLIC_API_BASE_URL: 'https://api.example.test/' } } },
       ),
@@ -140,6 +147,7 @@ test('public post metadata fetches anonymously without caching and uses its own 
   const api = content(async (url, options) => {
     seen.push({ url, options })
     return response({
+      postId: '0123456789abcdef01234567',
       title: '우리 고양이',
       body: '<p>반가워요</p>\n  오늘도',
       photoUrls: ['https://images.example.test/cat.jpg'],
@@ -149,6 +157,7 @@ test('public post metadata fetches anonymously without caching and uses its own 
   })
   const result = await api.getPostMetadata('0123456789abcdef01234567')
   assert.equal(result.title, '우리 고양이 | 포퐁')
+  assert.equal(result.openGraph.type, 'article')
   assert.equal(result.description, '반가워요 오늘도')
   assert.equal(result.openGraph.url, 'https://pawpong.kr/community/post/0123456789abcdef01234567')
   assert.equal(result.openGraph.images[0].url, 'https://images.example.test/cat.jpg')
@@ -169,6 +178,7 @@ test('private, followers-only and draft post metadata never contains private tex
   ]) {
     const result = await content(async () =>
       response({
+        postId: '0123456789abcdef01234567',
         title: 'SECRET',
         body: 'SECRET',
         photoUrls: ['https://secret.test/secret.jpg'],
@@ -179,6 +189,30 @@ test('private, followers-only and draft post metadata never contains private tex
     assert.equal(result.robots.index, false)
     assert.doesNotMatch(JSON.stringify(result), /SECRET|secret\.test/)
     assert.equal(result.openGraph.images[0].url, site.SHARE_IMAGE)
+  }
+})
+
+test('다른 글의 응답이나 보류 중인 글로는 공유 카드와 대표 주소를 만들지 않는다', async () => {
+  const postId = '0123456789abcdef01234567'
+  for (const extra of [
+    { postId: '0123456789abcdef01234568' },
+    { aiReview: { state: 'held' } },
+    { body: null },
+  ]) {
+    const api = content(async () =>
+      response({
+        postId,
+        title: '비노출 제목',
+        body: '비노출 본문',
+        visibility: 'public',
+        status: 'published',
+        ...extra,
+      }),
+    )
+    const result = await api.getPostMetadata(postId)
+    assert.equal(result.robots.index, false)
+    assert.equal(result.alternates, undefined)
+    assert.doesNotMatch(JSON.stringify(result), /비노출/)
   }
 })
 
