@@ -1,0 +1,81 @@
+name: 접속 감시
+
+# pawpong.kr·dev.pawpong.kr 은 집 서버(유동 IP, 두 겹 공유기)가 서빙한다.
+# 집 밖(GitHub 서버)에서 5분마다 접속해 보고, 직전 실행과 결과가 달라질 때만 배포 채널에 알린다.
+# 실행 결과(성공·실패)가 곧 상태다 — 내려가 있으면 이 실행을 실패로 끝내 다음 실행이 비교한다.
+# 알림 시험: workflow_dispatch 에 extra_url 로 없는 주소를 넣으면 "접속 불가", 다음 예약 실행이 "복구됨"을 보낸다.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      extra_url:
+        description: 같이 확인할 주소 (알림 시험용)
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ops
+
+      - name: 접속 확인
+        id: check
+        env:
+          EXTRA_URL: ${{ inputs.extra_url }}
+        run: |
+          failed=""
+          for url in https://pawpong.kr/ https://dev.pawpong.kr/ $EXTRA_URL; do
+            # 일시적인 끊김으로 알림이 오지 않게 몇 번 다시 해 본다
+            if ! curl -fsS -o /dev/null -m 15 --retry 2 --retry-delay 10 --retry-all-errors "$url" 2> err.txt; then
+              failed="$failed$url ($(tail -1 err.txt | cut -c1-80))\n"
+            fi
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          echo "dns=pawpong.kr → $(dig +short A pawpong.kr @1.1.1.1 | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          printf '%b' "$failed"
+
+      - name: 상태가 바뀌었을 때만 알림
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ steps.check.outputs.failed }}
+          DNS: ${{ steps.check.outputs.dns }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WEBHOOK: ${{ secrets.DISCORD_DEPLOY_WEBHOOK_URL }}
+        run: |
+          previous=$(gh run list -R "$GITHUB_REPOSITORY" --workflow uptime.yml --status completed --limit 10 \
+            --json conclusion --jq '[.[] | select(.conclusion == "success" or .conclusion == "failure")][0].conclusion // "success"')
+          now=$([ -n "$FAILED" ] && echo failure || echo success)
+          echo "직전 $previous → 지금 $now"
+          if [ "$previous" != "$now" ]; then
+            cd ops && python3 - <<'PY'
+          import os
+          from notify import send
+          down = bool(os.environ['FAILED'])
+          fields = [
+              ('실패 주소', os.environ['FAILED'].replace('\\n', '\n').strip() or '-'),
+              ('DNS', os.environ['DNS']),
+              ('확인할 것', '집에서 curl ifconfig.me 값이 위 IP 와 다르면 가비아 A 레코드(@, www) 수정\n'
+                           '같으면 모뎀(192.168.219.1) → NAT 설정 → 버츄얼 서버 맵핑의 80·443 규칙 확인'),
+          ] if down else []
+          fields.append(('실행 로그', os.environ['RUN_URL']))
+          send(os.environ['WEBHOOK'], {'embeds': [{
+              'title': '[production] web 접속 불가' if down else '[production] web 복구됨',
+              'description': 'pawpong.kr, dev.pawpong.kr',
+              'color': 15158332 if down else 3066993,
+              'fields': [{'name': k, 'value': v[:1000], 'inline': False} for k, v in fields],
+          }]})
+          PY
+          fi
+          [ "$now" = success ]
