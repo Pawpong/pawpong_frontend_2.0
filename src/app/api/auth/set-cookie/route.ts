@@ -32,6 +32,14 @@ const resolveRequestHost = (req: NextRequest): string | null => {
   return req.headers.get('host')
 }
 
+/**
+ * 실제 요청이 https 인지 — 프록시(nginx·Vercel) 뒤에서는 원래 프로토콜을 실어주는 x-forwarded-proto 를 본다.
+ * 운영 빌드를 http://localhost 로 열 때(배포 E2E 가 새 컨테이너에 붙는 경우) Secure 를 붙이면 브라우저가 쿠키를 버린다.
+ */
+const isHttpsRequest = (req: NextRequest): boolean =>
+  (req.headers.get('x-forwarded-proto')?.split(',')[0].trim() ??
+    req.nextUrl.protocol.replace(':', '')) === 'https'
+
 type JwtPayload = {
   role?: string
   exp?: number
@@ -190,7 +198,7 @@ export async function POST(req: NextRequest) {
   const res = NextResponse.json({ ok: true }, { headers: AUTH_BFF_NO_STORE })
 
   // localhost(HTTP)에서는 Secure 쿠키 사용 불가
-  const isSecure = process.env.NODE_ENV === 'production'
+  const isSecure = process.env.NODE_ENV === 'production' && isHttpsRequest(req)
 
   if (isProductionPawpongHost(resolveRequestHost(req))) {
     appendProductionCookies(res, cookies, isSecure)

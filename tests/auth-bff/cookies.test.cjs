@@ -88,3 +88,21 @@ test('같은 출처 로그아웃은 성공 계약과 쿠키 만료를 유지하�
   )
   assert.match(response.headers.get('cache-control'), /no-store/)
 })
+
+// 배포 E2E 는 운영 빌드 컨테이너를 http://localhost:3000 으로 연다. Secure 쿠키는 http 에서 버려져 로그인이 깨진다
+test('운영 빌드도 실제 요청이 http 면 Secure 없이, https 면 Secure 로 저장함', async () => {
+  const app = setup('set-cookie', { env: 'production' })
+  for (const [proto, secure] of [
+    ['http', false],
+    ['https', true],
+  ]) {
+    const response = await app.POST(app.request(tokens, { 'x-forwarded-proto': proto }))
+    const cookies = response.headers.getSetCookie()
+    assert.equal(response.status, 200, proto)
+    assert.equal(cookies.length, 3, proto)
+    assert.ok(
+      cookies.every((cookie) => /;\s*Secure/i.test(cookie) === secure),
+      proto,
+    )
+  }
+})
