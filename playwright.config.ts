@@ -6,7 +6,7 @@ const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
 
 // 앱은 iOS WKWebView 로 웹을 띄우므로 같은 엔진인 WebKit + iPhone 뷰포트로 돌린다.
 // 기본은 운영 빌드(next build && next start)로 확인한다. 이미 떠 있는 서버나 배포 주소를 쓰려면 E2E_BASE_URL 을 준다.
-// 배포 후 실행은 .github/workflows/e2e.yml 이 Vercel 이 막 만든 배포 주소로 돌린다.
+// 배포 때는 ops/home-deploy.sh 가 집 서버의 새 컨테이너에 붙어 http://localhost:3000 으로 돌린다.
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,

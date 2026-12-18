@@ -6,8 +6,8 @@ const fs = require('node:fs')
 // 화면 동작 테스트(checks.yml)도 같은 이미지의 WebKit 을 쓴다.
 test('배포 E2E·화면 동작 테스트 컨테이너는 설치된 Playwright 와 같은 버전이다', () => {
   const { version } = require('@playwright/test/package.json')
-  for (const file of ['e2e.yml', 'checks.yml']) {
-    const workflow = fs.readFileSync(`.github/workflows/${file}`, 'utf8')
+  for (const file of ['ops/home-deploy.sh', '.github/workflows/checks.yml']) {
+    const workflow = fs.readFileSync(file, 'utf8')
     assert.match(
       workflow,
       new RegExp(`mcr\\.microsoft\\.com/playwright:v${version.replace(/\./g, '\\.')}-`),

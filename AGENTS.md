@@ -31,6 +31,6 @@ pnpm dev                                         # another terminal
 E2E_BASE_URL=http://localhost:3000 pnpm test:e2e # 1–2 min
 ```
 
-- The same E2E runs after every dev/main deploy (`.github/workflows/e2e.yml`), and `main` only reaches pawpong.kr if it passes (Vercel Deployment Checks), so a failure here blocks production.
+- The same E2E runs on every dev/main deploy to the home server (`.github/workflows/deploy-home.yml` → `ops/home-deploy.sh`). For `main` it runs against a candidate container first and pawpong.kr is only switched if it passes, so a failure here blocks production.
 - If you intentionally removed something a test relies on and the feature still works, fix the test in the same commit. When moving the change from `dev` to `main`, move that test fix too.
 - A dev server left running for hours can serve stale server HTML (hydration mismatch on unchanged code). Restart it before trusting a failure.
