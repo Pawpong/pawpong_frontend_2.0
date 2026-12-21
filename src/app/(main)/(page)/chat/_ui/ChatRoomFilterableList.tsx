@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 import type { ChatRoomResponseDto } from '@/shared/types'
-import { RetryButton, EmptyState, SearchBar } from '@/shared/ui'
+import { LoadingSpinner, RetryButton, EmptyState, SearchBar } from '@/shared/ui'
 import { useChatRoomFilter } from '../_lib/useChatRoomFilter'
 import { ChatFilterTabs } from './ChatFilterTabs'
 import { ChatRoomItem } from './ChatRoomItem'
@@ -53,9 +53,7 @@ const ChatRoomFilterableList = ({
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <p className="text-sm font-medium text-neutral-700">채팅방을 불러오는 중입니다.</p>
-        </div>
+        <LoadingSpinner label="채팅방을 불러오는 중이에요." className="py-20" />
       ) : isError ? (
         <div className="flex flex-col items-center justify-center gap-3 py-20">
           <p className="text-sm font-medium text-neutral-700">채팅방을 불러오지 못했습니다.</p>

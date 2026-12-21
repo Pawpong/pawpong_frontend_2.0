@@ -208,6 +208,21 @@ main:has([data-page-tint='point']) {
 }
 
 @theme {
+  /* 로딩 발바닥 — 발가락이 차례로 통통 튀어 걸어가는 느낌을 준다 (LoadingSpinner) */
+  --animate-paw-step: paw-step 1.2s ease-in-out infinite;
+  @keyframes paw-step {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.45;
+    }
+    30% {
+      transform: translateY(-35%);
+      opacity: 1;
+    }
+  }
+
   --breakpoint-mo: 375px;
   --breakpoint-tab: 768px;
   /* Figma 2026 Pawpong의 반응형 구간: Mo 375~767 / Tab 768~1023 / Lap 1024~1439 / PC 1440~.

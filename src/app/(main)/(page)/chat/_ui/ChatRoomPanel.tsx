@@ -1,6 +1,6 @@
 'use client'
 
-import { RetryButton } from '@/shared/ui'
+import { LoadingSpinner, RetryButton } from '@/shared/ui'
 import * as React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { cn } from '@/shared/lib/cn'
@@ -121,9 +121,7 @@ const ChatRoomPanel = ({ room, currentUserId, onBack, onRoomClosed }: ChatRoomPa
         <div className={cn(CHAT_CONTENT_WIDTH, 'flex flex-col gap-6')}>
           <div className="flex flex-col gap-2.5">
             {isLoading ? (
-              <p className="py-10 text-center text-sm text-neutral-700">
-                메시지를 불러오는 중입니다.
-              </p>
+              <LoadingSpinner label="메시지를 불러오는 중이에요." className="py-10" />
             ) : isError ? (
               <div className="flex flex-col items-center gap-3 py-10">
                 <p className="text-sm text-neutral-700">메시지를 불러오지 못했습니다.</p>
