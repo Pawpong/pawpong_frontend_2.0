@@ -43,10 +43,12 @@ export const DialogContent = React.forwardRef<
 >(({ className, children, overlayClassName, closeDisabled, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay className={overlayClassName} />
+    {/* 화면보다 길면 안에서 스크롤한다. 앱은 하단 탭 바를 웹뷰 위에 그려서(data-native-tabs) 탭 바 위 영역의
+        가운데에 두고 그 높이로 제한한다 — 아니면 아래쪽 버튼이 탭 바 뒤에 가려 누를 수 없다 (#834) */}
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed top-1/2 left-1/2 z-modal grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-neutral-150 bg-white p-5 shadow-[0_7px_7px_0_rgba(55,55,55,0.1)] duration-200 data-[state=closed]:opacity-0 data-[state=open]:opacity-100 tab:p-6',
+        'fixed top-1/2 left-1/2 z-modal grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-xl border border-neutral-150 bg-white p-5 shadow-[0_7px_7px_0_rgba(55,55,55,0.1)] duration-200 in-data-native-tabs:top-[calc((100dvh-var(--bottom-nav-space))/2)] in-data-native-tabs:max-h-[calc(100dvh-var(--bottom-nav-space)-2rem)] data-[state=closed]:opacity-0 data-[state=open]:opacity-100 tab:p-6',
         className,
       )}
       {...props}
