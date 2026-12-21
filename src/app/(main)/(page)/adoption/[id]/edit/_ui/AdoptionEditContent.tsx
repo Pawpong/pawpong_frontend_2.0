@@ -1,6 +1,6 @@
 'use client'
 
-import { RetryButton, Button, CtaModal, NavigationBar } from '@/shared/ui'
+import { LoadingSpinner, RetryButton, Button, CtaModal, NavigationBar } from '@/shared/ui'
 import { AdoptionPostingForm } from '../../../_ui/AdoptionPostingForm'
 import { useAdoptionEditForm } from '../_lib/useAdoptionEditForm'
 import { PAGE_TITLE } from '@/shared/config'
@@ -47,12 +47,13 @@ const AdoptionEditContent = ({ petId }: AdoptionEditContentProps) => {
         />
         <div className="flex flex-1 items-center justify-center">
           <div className="flex flex-col items-center gap-4 text-center">
-            <p
-              role={isLoadError ? 'alert' : 'status'}
-              className="text-sm font-medium text-neutral-700"
-            >
-              {isLoadError ? '분양글을 불러오지 못했어요.' : '분양글을 불러오는 중이에요.'}
-            </p>
+            {isLoadError ? (
+              <p role="alert" className="text-sm font-medium text-neutral-700">
+                분양글을 불러오지 못했어요.
+              </p>
+            ) : (
+              <LoadingSpinner label="분양글을 불러오는 중이에요." />
+            )}
             {isLoadError && (
               <div className="flex items-center gap-2">
                 <Button intent="secondary" size="sm" onClick={handleCloseClick}>

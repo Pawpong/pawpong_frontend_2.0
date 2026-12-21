@@ -1,6 +1,6 @@
 'use client'
 
-import { RetryButton, Button, CtaModal, NavigationBar } from '@/shared/ui'
+import { LoadingSpinner, RetryButton, Button, CtaModal, NavigationBar } from '@/shared/ui'
 import { AdoptionPostingForm } from '../../_ui/AdoptionPostingForm'
 import { useAdoptionCreateForm } from '../_lib/useAdoptionCreateForm'
 import { PAGE_TITLE } from '@/shared/config'
@@ -40,14 +40,13 @@ const AdoptionCreateContent = () => {
         />
         <div className="flex flex-1 items-center justify-center">
           <div className="flex flex-col items-center gap-4 text-center">
-            <p
-              role={isDraftLoadError ? 'alert' : 'status'}
-              className="text-sm font-medium text-neutral-700"
-            >
-              {isDraftLoadError
-                ? '임시저장 글을 불러오지 못했어요.'
-                : '임시저장 글을 불러오는 중이에요.'}
-            </p>
+            {isDraftLoadError ? (
+              <p role="alert" className="text-sm font-medium text-neutral-700">
+                임시저장 글을 불러오지 못했어요.
+              </p>
+            ) : (
+              <LoadingSpinner label="임시저장 글을 불러오는 중이에요." />
+            )}
             {isDraftLoadError && (
               <div className="flex items-center gap-2">
                 <Button intent="secondary" size="sm" onClick={handleCloseClick}>

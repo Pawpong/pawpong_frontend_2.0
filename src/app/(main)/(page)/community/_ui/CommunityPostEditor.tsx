@@ -67,6 +67,7 @@ import {
   Badge,
   Button,
   Chip,
+  LoadingSpinner,
   RetryButton,
   NavigationBar,
   Sheet,
@@ -636,9 +637,7 @@ const CommunityPostEditor = ({
       <div className="flex min-h-screen flex-col bg-white">
         <NavigationBar title={PAGE_TITLE.communityEdit} icon="close" backHref="/home" />
         <div className="flex flex-1 items-center justify-center">
-          <p role="status" className="text-sm font-medium text-neutral-700">
-            게시글을 불러오는 중이에요.
-          </p>
+          <LoadingSpinner label="게시글을 불러오는 중이에요." />
         </div>
       </div>
     )
