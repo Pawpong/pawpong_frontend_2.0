@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { LoadingSpinner } from './LoadingSpinner'
 import { isHeifPhoto, MAX_PHOTO_BYTES, preparePhoto } from '@/shared/lib/preparePhoto'
 
 interface Props {
@@ -85,12 +86,10 @@ function PhotoWithFallback({ src, alt, sizes, unoptimized }: Props) {
         }}
       />
       {status === 'converting' && (
-        <span
-          role="status"
-          className="absolute inset-0 flex items-center justify-center bg-neutral-100 text-xs text-neutral-700"
-        >
-          사진을 불러오는 중이에요
-        </span>
+        <LoadingSpinner
+          label="사진을 불러오는 중이에요"
+          className="absolute inset-0 bg-neutral-100"
+        />
       )}
     </>
   )

@@ -336,7 +336,7 @@ const ProfileEditForm = ({ session }: { session: AuthReadSession | null }) => {
       <div className="flex w-full flex-col">
         <NavigationBar title={PAGE_TITLE.profileEdit} backHref="/home" />
         <AsyncState
-          status={profileError ? 'error' : 'loading'}
+          status={profileError ? 'error' : profilePending ? 'loading' : 'empty'}
           message={
             profileError
               ? '프로필을 불러오지 못했어요.'

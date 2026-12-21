@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { getAiImageGenerationSourceImage } from '@/entities/ai-image'
-import { RetryButton, Button } from '@/shared/ui'
+import { LoadingSpinner, RetryButton, Button } from '@/shared/ui'
 
 /** 보관한 사진의 원본은 필요할 때만 인증해서 불러오고 닫힐 때 메모리에서 해제한다. */
 export function ArchivePhotoCompare({
@@ -79,20 +79,22 @@ export function ArchivePhotoCompare({
             sizes="(min-width: 768px) 448px, 100vw"
             className="object-contain"
           />
+        ) : !error ? (
+          <LoadingSpinner label="원본 사진을 불러오는 중이에요." className="size-full px-4" />
         ) : (
           <div
             className="flex size-full flex-col items-center justify-center gap-3 px-4 text-center text-sm text-neutral-700"
-            role={error ? 'alert' : 'status'}
+            role="alert"
           >
-            <p>{error ? '원본 사진을 불러오지 못했어요.' : '원본 사진을 불러오는 중…'}</p>
-            {error && (
+            <p>원본 사진을 불러오지 못했어요.</p>
+            {
               <RetryButton
                 onRetry={() => {
                   setError(false)
                   setAttempt((a) => a + 1)
                 }}
               />
-            )}
+            }
           </div>
         )}
       </div>

@@ -12,7 +12,7 @@ import { CHAT_PANEL_HEIGHT } from '../_lib/constants'
 import { ChatRoomList } from './ChatRoomList'
 import { ChatSidebar } from './ChatSidebar'
 import { ChatRoomPanel } from './ChatRoomPanel'
-import { RetryButton, Button } from '@/shared/ui'
+import { LoadingSpinner, RetryButton, Button } from '@/shared/ui'
 
 // 방을 띄우기 전 상태(불러오는 중·실패·방 없음)는 같은 자리에 같은 모양으로 보인다
 const ChatPanelState = ({ message, children }: { message: string; children?: React.ReactNode }) => (
@@ -66,7 +66,9 @@ const ChatPageContent = () => {
   }
 
   if (roomsQuery.isLoading || profileQuery.isLoading) {
-    return <ChatPanelState message="채팅을 불러오는 중입니다." />
+    return (
+      <LoadingSpinner label="채팅을 불러오는 중이에요." className={cn(CHAT_PANEL_HEIGHT, 'px-5')} />
+    )
   }
 
   if (roomsQuery.isError || profileQuery.isError) {
