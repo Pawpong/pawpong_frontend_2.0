@@ -13,6 +13,7 @@ import {
   postNativeMessage,
   subscribeNativeMessage,
 } from '@/shared/lib/nativeBridge'
+import { isDetailLayer } from '@/shared/lib/nativeStack'
 import { buildTabConfig } from '../model/tabConfig'
 import { resolveActiveHref } from '../model/activeTab'
 
@@ -49,6 +50,15 @@ const NativeTabSync = () => {
       avatarUrl: profileImageUrl && new URL(profileImageUrl, window.location.origin).href,
     })
   }, [activeHref, visible, isChatRoom, chatUnread, profileImageUrl])
+
+  // 탭 바가 지금 보이는지 — 바닥에 붙는 창·알림이 그 높이(--native-tab-space)만큼 비킨다.
+  // 상세 WebView 는 앱이 탭 바 위에 덮어 그려서 탭 바가 없다
+  useEffect(() => {
+    if (!hasNativeTabBar()) return
+    const root = document.documentElement
+    root.toggleAttribute('data-native-tabs-shown', visible && !isChatRoom && !isDetailLayer())
+    return () => root.removeAttribute('data-native-tabs-shown')
+  }, [visible, isChatRoom])
 
   useEffect(() => {
     if (!hasNativeTabBar()) return
