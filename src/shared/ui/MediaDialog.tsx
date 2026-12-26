@@ -35,9 +35,12 @@ export const MediaDialog = ({
         aria-describedby={undefined}
         onKeyDown={onKeyDown}
         className={cn(
-          'fixed top-1/2 left-1/2 z-modal flex w-[calc(100vw-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-neutral-150 bg-white text-neutral-850 shadow-lg',
+          // 앱 탭 바가 보이면 그 위 영역의 가운데에 두고 그 높이로 제한한다 — 아래 댓글 입력창이 가려졌다 (#840)
+          'fixed top-[calc(50%-var(--native-tab-space)/2)] left-1/2 z-modal flex w-[calc(100vw-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-neutral-150 bg-white text-neutral-850 shadow-lg',
           // 두 사진 뷰어가 각자 덮어쓰던 높이 규칙을 prop 으로
-          fitContent ? 'max-h-[calc(100dvh-2rem)]' : 'h-[min(44rem,calc(100dvh-2rem))]',
+          fitContent
+            ? 'max-h-[calc(100dvh-2rem-var(--native-tab-space))]'
+            : 'h-[min(44rem,calc(100dvh-2rem-var(--native-tab-space)))]',
           className,
         )}
       >

@@ -170,7 +170,7 @@ const SettingsContent = ({ userRole }: SettingsContentProps) => {
       </div>
 
       {toast.current && (
-        <PageShell className="fixed inset-x-0 bottom-4 z-header">
+        <PageShell className="fixed inset-x-0 bottom-[calc(1rem+var(--native-tab-space))] z-header">
           <AlertMessage
             status={toast.current.status}
             size="responsive"

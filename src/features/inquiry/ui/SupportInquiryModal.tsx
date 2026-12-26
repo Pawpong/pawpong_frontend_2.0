@@ -36,6 +36,11 @@ interface SupportInquiryModalProps {
   initialTopic?: SupportTopic
 }
 
+// 창을 둘 영역 — 키보드를 뺀 보이는 영역(useSupportViewport)에서 앱 탭 바가 덮는 높이까지 뺀다 (#840)
+const VISIBLE_TOP = 'var(--support-viewport-top, 0px)'
+const VISIBLE_HEIGHT = 'calc(var(--support-viewport-height, 100dvh) - var(--native-tab-space))'
+const PANEL_HEIGHT = `min(46rem, calc(${VISIBLE_HEIGHT} - 1rem))`
+
 const SupportChat = ({
   open,
   onOpenChange,
@@ -123,11 +128,11 @@ const SupportChat = ({
               }
             }}
             style={{
-              height: 'min(46rem, calc(var(--support-viewport-height, 100dvh) - 1rem))',
+              height: PANEL_HEIGHT,
               top:
                 presentation === 'sheet'
-                  ? 'calc(var(--support-viewport-top, 0px) + var(--support-viewport-height, 100dvh) - min(46rem, calc(var(--support-viewport-height, 100dvh) - 1rem)))'
-                  : 'calc(var(--support-viewport-top, 0px) + var(--support-viewport-height, 100dvh) / 2)',
+                  ? `calc(${VISIBLE_TOP} + ${VISIBLE_HEIGHT} - ${PANEL_HEIGHT})`
+                  : `calc(${VISIBLE_TOP} + ${VISIBLE_HEIGHT} / 2)`,
             }}
             className={cn(
               'fixed z-modal flex min-h-0 flex-col overflow-hidden bg-point-50 shadow-[0_7px_7px_0_rgba(55,55,55,0.1)]',

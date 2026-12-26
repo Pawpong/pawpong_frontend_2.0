@@ -448,9 +448,10 @@
 .care-map-directions {
   position: fixed;
   left: 50%;
-  bottom: max(16px, var(--safe-bottom));
+  /* 앱 탭 바가 보이면 그 위에 띄운다 (#840) */
+  bottom: max(16px, var(--safe-bottom), calc(var(--native-tab-space) + 16px));
   width: min(440px, calc(100% - 32px));
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px - var(--native-tab-space));
   overflow-y: auto;
   transform: translateX(-50%);
   border: 2px solid var(--color-primary-500);
@@ -523,7 +524,7 @@
 }
 @media (min-width: 768px) {
   .care-map-directions {
-    top: 50%;
+    top: calc(50% - var(--native-tab-space) / 2);
     bottom: auto;
     transform: translate(-50%, -50%);
     padding: 24px;

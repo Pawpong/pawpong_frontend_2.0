@@ -50,6 +50,19 @@
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--pawpong-native-bottom, 0px));
   --bottom-nav-space: calc(4.75rem + var(--safe-bottom));
   --footer-cta-space: calc(5rem + var(--safe-bottom));
+  /* 앱 탭 바가 지금 덮는 높이 — 화면 바닥에 붙는 창·알림이 이만큼 비킨다. 탭 바는 웹뷰 위에 그려져 z-index 로 못 덮는다 */
+  --native-tab-space: 0px;
+}
+
+/* 앱 탭 바가 보이는 화면(NativeTabSync 가 data-native-tabs-shown 을 붙인다). data-native-tabs 는 탭 바를 그리는
+   앱인지만 뜻해 상세 WebView·탭 없는 화면에서도 켜져 있다. 키보드가 올라오면 앱이 탭 바를 내리므로 글을 쓰는 동안은 비키지 않는다 */
+:root[data-native-tabs-shown] {
+  --native-tab-space: var(--bottom-nav-space);
+}
+:root[data-native-tabs-shown]:has(
+    :is(textarea, input:not([type]), input[type='text'], input[type='search']):focus
+  ) {
+  --native-tab-space: 0px;
 }
 
 @media (min-width: 1024px) {
